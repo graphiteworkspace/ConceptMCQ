@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>ConceptMCQ - কনসেপ্ট ক্লিয়ার, পরীক্ষা জয়</title>
   <!-- GitHub Pages serves the app from /<repo>/, other hosts from the root -->
   <script>document.write('<base href="' + (location.hostname.endsWith('.github.io') ? '/' + location.pathname.split('/')[1] + '/' : '/') + '">');</script>
@@ -13,14 +13,19 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="ConceptMCQ">
   <meta name="theme-color" content="#E0F2FE">
+  <meta name="description" content="ঢাকা বিশ্ববিদ্যালয়, গুচ্ছ ও মেডিকেল ভর্তি পরীক্ষার এমসিকিউ প্রস্তুতি">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <meta name="application-name" content="ConceptMCQ">
   <link rel="manifest" href="manifest.json">
 
   <!-- Typography: Anek Bangla (interface) + Tiro Bangla (reading) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261214_pages">
+  <link rel="stylesheet" href="css/style.css?v=20261214_light">
+  <link rel="stylesheet" href="css/profile.css?v=20261214_light">
   
   <!-- Critical Hero Slider Overlay Styles (Zero-Cache Guarantee) -->
   <style>
@@ -126,13 +131,6 @@
     }
   </style>
   
-  <!-- KaTeX CSS & JS for Mathematical Equation Rendering -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
-
-  <!-- Supabase JS CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="clean-ui">
   <div id="app">
@@ -151,9 +149,9 @@
         <!-- 4 Separate Floating White Rounded Action Blocks (MyBL Inspired Clean Design) -->
         <div class="top-action-bar">
           <!-- 1. Profile Block (Student Avatar Initial) -->
-          <div class="top-bar-block avatar-block avatar-pill" id="header-avatar-btn" title="প্রোফাইল">
+          <button type="button" class="top-bar-block avatar-block avatar-pill" id="header-avatar-btn" title="প্রোফাইল" aria-label="প্রোফাইল">
             <div class="avatar-student-circle">আ</div>
-          </div>
+          </button>
 
           <!-- 2. Search Block (Input + Magnifying Glass on Right) -->
           <div class="top-bar-block search-block" id="header-search-wrap">
@@ -183,6 +181,8 @@
     <!-- Main Content Area -->
     <main class="container main-content">
       
+      <div id="profile-view" class="hidden profile-view"></div>
+
       <!-- VIEW 1: DASHBOARD VIEW -->
       <div id="dashboard-view">
         <div class="dashboard-grid-layout">
@@ -544,7 +544,7 @@
       <!-- VIEW 7: UNIT PRACTICE PAGE (/vocabulary/units/:unitId/practice) -->
       <div id="vocab-practice-view" class="hidden vocab-page-view">
         <div class="vocab-practice-minimal-header">
-          <!-- Minimal Top Bar: Back arrow + Unit Title + Theme toggle -->
+          <!-- Minimal Top Bar: Back arrow + Unit Title -->
           <div class="vocab-minimal-topbar">
             <button class="vocab-circle-back-btn" id="vocab-practice-back-btn" aria-label="ফিরুন">
               <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></svg>
@@ -747,14 +747,6 @@
                 </div>
                 <span class="f-action">পরিবর্তন <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></span>
               </div>
-              <div class="feature-row-item" id="f-item-theme-toggle">
-                <div class="f-icon bg-gray-soft"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" /></svg></div>
-                <div class="f-info">
-                  <strong>ডার্ক মোড / লাইট মোড</strong>
-                  <span>চোখের আরামদায়ক থিম পরিবর্তন করুন</span>
-                </div>
-                <span class="f-action" id="theme-toggle-label">টগল করুন</span>
-              </div>
             </div>
           </div>
         </div>
@@ -933,6 +925,7 @@
   </div>
 
   <script src="js/config.js"></script>
-  <script src="js/app.js?v=20261214_pages"></script>
+  <script src="js/app.js?v=20261214_light"></script>
+  <script src="js/profile.js?v=20261214_light"></script>
 </body>
 </html>

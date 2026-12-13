@@ -33,7 +33,12 @@ const ICON_PATHS = {
   'flag': '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" />',
   'arrow-right': '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />',
   'party-popper': '<path d="M10 2.015a3 3 0 0 1 .836 3.216" /><path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2" /><path d="M15 2h.01" /><path d="M21 16h.01" /><path d="M22 11.764a3 3 0 0 0-4.246.247" /><path d="M22 7h.01" /><path d="M3.828 15.828 8.13 20.13" /><path d="m5.46 11.462 7.001 7" /><path d="M6 3h.01" /><path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z" />',
-  'arrow-left': '<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />'
+  'arrow-left': '<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />',
+  'chevron-right': '<path d="m9 18 6-6-6-6" />',
+  'type': '<path d="M12 4v16" /><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" /><path d="M9 20h6" />',
+  'graduation-cap': '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" /><path d="M22 10v6" /><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />',
+  'download': '<path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" />',
+  'trash-2': '<path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />'
 };
 
 function icon(name, size = 20) {
@@ -907,9 +912,44 @@ function showToast(message, type = "info") {
   }, 3200);
 }
 
-// Trigger KaTeX Math Rendering
+// Math rendering: KaTeX is downloaded only when something on the page needs it
+const KATEX_BASE = "https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/";
+let katexLoading = null;
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+
+function loadKatex() {
+  if (!katexLoading) {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = KATEX_BASE + "katex.min.css";
+    document.head.appendChild(css);
+    katexLoading = loadScript(KATEX_BASE + "katex.min.js")
+      .then(() => loadScript(KATEX_BASE + "contrib/auto-render.min.js"))
+      .catch(err => {
+        katexLoading = null; // offline: try again next time
+        throw err;
+      });
+  }
+  return katexLoading;
+}
+
 function renderMath() {
-  if (window.renderMathInElement) {
+  if (!window.renderMathInElement) {
+    if (/\\\(|\\\[|\$/.test(document.querySelector("main").textContent)) {
+      loadKatex().then(renderMath).catch(err => console.warn("KaTeX load error:", err));
+    }
+    return;
+  }
+  {
     try {
       window.renderMathInElement(document.body, {
         delimiters: [
@@ -1079,6 +1119,7 @@ function startSubjectExam(subjectId, subjectName) {
 }
 
 function startExamSession(durationSeconds = 15 * 60) {
+  document.getElementById("profile-view").classList.add("hidden");
   dashboardView.classList.add("hidden");
   resultView.classList.add("hidden");
   examView.classList.remove("hidden");
@@ -1355,6 +1396,8 @@ function submitExam() {
   let wrongCount = 0;
   let failedQuestions = [];
 
+  recordExamHistory(currentQuestions, userAnswers, document.getElementById("exam-category-badge").textContent);
+
   currentQuestions.forEach((q, idx) => {
     const ans = userAnswers[idx];
     if (ans && ans.selectedIndex !== undefined) {
@@ -1591,14 +1634,13 @@ function closeTargetModalDialog() {
 function setupMobileDock() {
   const dockHome = document.getElementById("dock-home-btn");
   const dockStudy = document.getElementById("dock-study-btn");
-  const dockProfile = document.getElementById("dock-profile-btn");
 
   if (dockHome) {
     dockHome.addEventListener("click", () => {
       clearInterval(examTimer);
       examView.classList.add("hidden");
       resultView.classList.add("hidden");
-      dashboardView.classList.remove("hidden");
+      navigateTo("/");
       setActiveDockItem("dock-home-btn");
     });
   }
@@ -1619,11 +1661,6 @@ function setupMobileDock() {
     });
   }
 
-  if (dockProfile) {
-    dockProfile.addEventListener("click", () => {
-      document.getElementById("all-features-modal-backdrop")?.classList.remove("hidden");
-    });
-  }
 }
 
 function setActiveDockItem(btnId) {
@@ -1825,6 +1862,7 @@ function showPage(viewId) {
     "dashboard-view",
     "exam-view",
     "result-view",
+    "profile-view",
     "vocab-home-view",
     "vocab-units-view",
     "vocab-unit-view",
@@ -1866,6 +1904,13 @@ function handleRoute(pathname) {
 
   if (cleanPath === "/" || cleanPath === "") {
     showPage("dashboard-view");
+    return;
+  }
+
+  if (cleanPath === "/profile") {
+    renderProfilePage();
+    showPage("profile-view");
+    setActiveDockItem("dock-profile-btn");
     return;
   }
 
@@ -3161,7 +3206,7 @@ async function initMobileHeroSlider() {
 
 async function fetchMobileSliders() {
   try {
-    if (supabaseClient) {
+    if (typeof supabaseClient !== "undefined" && supabaseClient) {
       const now = new Date().toISOString();
       const { data, error } = await supabaseClient
         .from('mobile_sliders')
@@ -3202,7 +3247,9 @@ function renderMobileSlider(slides) {
     track.appendChild(slideEl);
 
     // Pagination Dot
-    const dot = document.createElement("div");
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.setAttribute("aria-label", `ব্যানার ${toBnNum(idx + 1)}`);
     dot.className = `slider-dot ${idx === 0 ? 'active' : ''}`;
     dot.dataset.index = idx;
     dot.addEventListener("click", () => goToSlide(idx));
@@ -3247,7 +3294,11 @@ function prevSlide() {
 function startSliderAutoPlay() {
   clearInterval(sliderAutoPlayTimer);
   // Auto-play every 3 seconds (Prompt Requirement)
-  sliderAutoPlayTimer = setInterval(nextSlide, 3000);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // Do no work while the tab or the home screen is not being looked at
+  sliderAutoPlayTimer = setInterval(() => {
+    if (!document.hidden && !dashboardView.classList.contains("hidden")) nextSlide();
+  }, 3000);
 }
 
 function resetSliderAutoPlay() {
@@ -3359,7 +3410,7 @@ function setupSliderAdmin() {
       };
 
       // If Supabase is connected, insert directly
-      if (supabaseClient) {
+      if (typeof supabaseClient !== "undefined" && supabaseClient) {
         try {
           const { error } = await supabaseClient.from("mobile_sliders").insert([newSlide]);
           if (error) console.warn("Supabase insert warning:", error);
@@ -3514,17 +3565,6 @@ function initTelcoHomeScreen() {
       targetSwitcherBtn.click();
     });
   }
-  const fThemeToggle = document.getElementById("f-item-theme-toggle");
-  if (fThemeToggle) {
-    fThemeToggle.addEventListener("click", () => {
-      document.body.classList.toggle("dark-mode");
-      const isDark = document.body.classList.contains("dark-mode");
-      const label = document.getElementById("theme-toggle-label");
-      if (label) label.textContent = isDark ? "লাইট মোড" : "ডার্ক মোড";
-      showToast(isDark ? "ডার্ক মোড সক্রিয় করা হয়েছে" : "লাইট মোড সক্রিয় করা হয়েছে");
-    });
-  }
-
   // Feature Search inside All Features Modal
   const featuresSearchInput = document.getElementById("features-search-input");
   if (featuresSearchInput) {

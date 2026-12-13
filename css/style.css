@@ -1391,7 +1391,6 @@ body {
   }
 }
 
-
 /* Enterprise Utility Badges & KaTeX Support (Zero Emojis) */
 .target-badge {
   background: var(--primary-magenta);
@@ -2543,10 +2542,6 @@ kbd {
     font-size: 13px !important;
   }
 }
-
-
-
-
 
   /* 10MS Clean Single-Row Mobile Header (Zero Overflow / Zero Floating) */
   .header:not(.telco-header) {
@@ -3700,88 +3695,9 @@ body.clean-ui .main-content {
   }
 }
 
-
 /* ==========================================================================
    DARK MODE ADAPTATIONS
    ========================================================================== */
-body.dark-mode .telco-header {
-  background: linear-gradient(135deg, #BE123C 0%, #9F1239 100%);
-}
-
-body.dark-mode .top-bar-block {
-  background: #1E293B;
-  border-color: #334155;
-  color: #F8FAFC;
-}
-
-body.dark-mode .search-block .search-input {
-  color: #F8FAFC;
-}
-
-body.dark-mode .notif-icon-rel {
-  color: #F8FAFC;
-}
-
-body.dark-mode .icon-block.target-switcher-btn .target-label {
-  color: #F8FAFC;
-}
-
-body.dark-mode .live-banner-card.telco-main-card {
-  --folder-line: #F4763B;
-  --folder-face: #1E293B;
-  --folder-back: #151F32;
-  --folder-back-line: #334155;
-  --folder-text: #A8B4C7;
-  --folder-accent: #FF9A62;
-}
-
-body.dark-mode .coin-chip .chip-val-bold,
-body.dark-mode .balance-badge-model {
-  color: #F8FAFC;
-}
-
-body.dark-mode .balance-subtext {
-  color: #CBD5E1;
-}
-
-body.dark-mode .chip-unit,
-body.dark-mode .banner-meta-compact {
-  color: #A8B4C7;
-}
-
-body.dark-mode .stat-chip {
-  background: #0F172A;
-  border-color: #334155;
-  color: #F8FAFC;
-}
-
-body.dark-mode .score-stat-box {
-  background: #2D1520;
-  border-color: #9F1239;
-}
-
-body.dark-mode .shortcut-item,
-body.dark-mode .whats-new-card,
-body.dark-mode .feature-row-item {
-  background: #1E293B;
-  border-color: #334155;
-}
-
-body.dark-mode .telco-floating-dock {
-  background: rgba(30, 41, 59, 0.95);
-  border-color: rgba(244, 63, 94, 0.3);
-}
-
-body.dark-mode .floating-study-buddy-btn {
-  background: #1E293B;
-}
-
-body.dark-mode .all-features-sheet {
-  background: #1E293B;
-  color: #F8FAFC;
-}
-
-
 
 /* ==============================================================================
    VOCABULARY CONTENT MODEL & LESSON UNITS (ADMISSION -> UNIT KHA -> VOCABULARY)
@@ -4038,47 +3954,6 @@ body.dark-mode .all-features-sheet {
 }
 
 /* Dark Mode Overrides for Vocabulary Modal */
-body.dark-mode .vocab-modal-sheet {
-  background: #0F172A;
-  color: #F8FAFC;
-}
-
-body.dark-mode .vocab-intro-box {
-  background: #431407;
-  border-color: #9A3412;
-  color: #FFEDD5;
-}
-
-body.dark-mode .vocab-unit-block {
-  background: #1E293B;
-  border-color: #334155;
-}
-
-body.dark-mode .vocab-unit-title {
-  color: #F8FAFC;
-}
-
-body.dark-mode .vocab-word-card {
-  background: #0F172A;
-  border-color: #334155;
-}
-
-body.dark-mode .vocab-headword {
-  color: #F8FAFC;
-}
-
-body.dark-mode .vocab-meaning-bn {
-  color: #34D399;
-}
-
-body.dark-mode .vocab-meaning-en {
-  color: #94A3B8;
-}
-
-body.dark-mode .vocab-example-box {
-  background: #1E293B;
-  color: #E2E8F0;
-}
 
 /* ==============================================================================
    VOCABULARY MULTI-PAGE VIEW & NAVIGATION STYLES (/vocabulary, /units, /units/:id)
@@ -4721,56 +4596,6 @@ body.dark-mode .vocab-example-box {
 }
 
 /* DARK MODE OVERRIDES FOR VOCABULARY PAGES */
-body.dark-mode .vocab-back-btn,
-body.dark-mode .vocab-home-card,
-body.dark-mode .vocab-compact-unit-card,
-body.dark-mode .vocab-mode-card,
-body.dark-mode .vocab-flashcard,
-body.dark-mode .fc-nav-btn,
-body.dark-mode .vocab-quiz-intro-card,
-body.dark-mode .vocab-empty-mistakes {
-  background: #1E293B;
-  border-color: #334155;
-  color: #F8FAFC;
-}
-
-body.dark-mode .vocab-home-hero {
-  background: rgba(217, 74, 0, 0.12);
-  border-color: #475569;
-}
-
-body.dark-mode .vocab-page-title,
-body.dark-mode .vh-card-title,
-body.dark-mode .vcu-unit-name,
-body.dark-mode .fc-headword,
-body.dark-mode .vqi-title,
-body.dark-mode .vocab-empty-mistakes h4 {
-  color: #F8FAFC;
-}
-
-body.dark-mode .vcu-progress-bar {
-  background: #334155;
-}
-
-body.dark-mode .fc-tap-prompt {
-  background: #0F172A;
-  color: #94A3B8;
-}
-
-body.dark-mode .fc-meaning-bn {
-  color: #34D399;
-}
-
-body.dark-mode .fc-synonyms {
-  background: #064E3B;
-  color: #A7F3D0;
-  border-color: #059669;
-}
-
-body.dark-mode .vocab-mode-card.active {
-  background: linear-gradient(135deg, #FF5A00 0%, #D94A00 100%);
-  color: #FFFFFF;
-}
 
 /* ==============================================================================
    UNIT PRACTICE PAGE STYLES (/vocabulary/units/:unitId/practice)
@@ -5134,54 +4959,6 @@ body.dark-mode .vocab-mode-card.active {
 }
 
 /* DARK MODE OVERRIDES FOR PRACTICE PAGE */
-body.dark-mode .vocab-practice-progress-box,
-body.dark-mode .vocab-practice-q-card,
-body.dark-mode .vocab-filter-chip {
-  background: #1E293B;
-  border-color: #334155;
-  color: #F8FAFC;
-}
-
-body.dark-mode .vocab-toggle-answer-chip.answers-off {
-  background: #0F172A;
-  color: #94A3B8;
-  border-color: #334155;
-}
-
-body.dark-mode .vocab-toggle-answer-chip.answers-on {
-  background: #064E3B;
-  color: #A7F3D0;
-  border-color: #059669;
-}
-
-body.dark-mode .vpq-question-text {
-  color: #F8FAFC;
-}
-
-body.dark-mode .vpq-option {
-  background: #0F172A;
-  border-color: #334155;
-  color: #F8FAFC;
-}
-
-body.dark-mode .vpq-option.correct-option {
-  background: #064E3B;
-  border-color: #059669;
-  color: #A7F3D0;
-}
-
-body.dark-mode .vpq-explanation-card {
-  background: #0F172A;
-  border-color: #334155;
-  border-left-color: #10B981;
-  color: #E2E8F0;
-}
-
-body.dark-mode .vpq-hidden-tap-prompt {
-  background: #172554;
-  border-color: #1E40AF;
-  color: #93C5FD;
-}
 
 /* ==============================================================================
    MINIMAL VOCABULARY UNITS & PRACTICE UI (THEME-ALIGNED WITH REFERENCE SCREENSHOTS)
@@ -5526,35 +5303,6 @@ body.dark-mode .vpq-hidden-tap-prompt {
 }
 
 /* Dark mode overrides for new minimal elements */
-body.dark-mode .vocab-circle-back-btn,
-body.dark-mode .vocab-minimal-unit-card,
-body.dark-mode .vpq-icon-circle-btn {
-  background: #1E293B;
-  border-color: #334155;
-  color: #F8FAFC;
-}
-
-body.dark-mode .vocab-minimal-title,
-body.dark-mode .vmu-title,
-body.dark-mode .vtf-text strong,
-body.dark-mode .vpq-q-title {
-  color: #F8FAFC;
-}
-
-body.dark-mode .vmu-btn-practice {
-  background: #0F172A;
-  border-color: #334155;
-  color: #F8FAFC;
-}
-
-body.dark-mode .vpq-option.wrong-option {
-  background: #4C0519;
-  border-color: #E11D48;
-  color: #FFD3BB;
-}
-
-
-
 
 /* ==============================================================================
  * VOCABULARY COMPACT & RESPONSIVE UNIT DETAIL SCREEN (unit-compact.html + Desktop)
@@ -6266,31 +6014,6 @@ body.vocab-unit-focused .header.telco-header {
   }
 }
 
-body.dark-mode .unit-option {
-  background: #0F172A;
-}
-
-body.dark-mode .unit-option.active {
-  background: #2A1B16;
-}
-
-body.dark-mode .unit-option-icon {
-  background: #1E293B;
-}
-
-body.dark-mode .unit-option-text strong {
-  color: #F8FAFC;
-}
-
-body.dark-mode .subject-icon-box,
-body.dark-mode .shortcut-icon-box,
-body.dark-mode .f-icon,
-body.dark-mode .hub-icon,
-body.dark-mode .tiger-mascot-avatar {
-  background: #2A1B16 !important;
-  color: #FF9A62;
-}
-
 /* --- Page fade and press feedback --- */
 #dashboard-view,
 #vocab-home-view,
@@ -6438,10 +6161,6 @@ button,
   font: inherit;
 }
 
-body.dark-mode #all-features-modal-backdrop > * {
-  background: #1E293B;
-}
-
 #all-features-modal-backdrop .features-quick-chips {
   display: flex;
   flex-wrap: wrap;
@@ -6470,18 +6189,6 @@ body.dark-mode #all-features-modal-backdrop > * {
 #all-features-modal-backdrop .all-features-title {
   font-size: 17px;
   color: var(--text-main);
-}
-
-body.dark-mode .unit-sheet {
-  background: #1E293B;
-}
-
-body.dark-mode .unit-sheet .modal-title {
-  color: #F8FAFC;
-}
-
-body.dark-mode .unit-sheet .modal-subtitle {
-  color: #A8B4C7;
 }
 
 /* ==========================================================================
@@ -6594,18 +6301,6 @@ body.dark-mode .unit-sheet .modal-subtitle {
 .home-row:focus-visible {
   outline: 2px solid var(--primary-magenta);
   outline-offset: 2px;
-}
-
-body.dark-mode .practice-tile,
-body.dark-mode .home-row {
-  background: #1E293B;
-  border-color: #334155;
-  color: #F8FAFC;
-}
-
-body.dark-mode .practice-icon {
-  background: #2A1B16;
-  color: #FF9A62;
 }
 
 @media (min-width: 769px) {
@@ -6729,11 +6424,6 @@ body:has(#result-view:not(.hidden)) .main-content {
   #exam-view .exam-tools-group {
     width: auto;
   }
-}
-
-body.dark-mode #exam-view .exam-top-bar {
-  background: rgba(30, 41, 59, 0.86);
-  border-color: #334155;
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -7022,15 +6712,6 @@ body, button, input, select, textarea {
   }
 }
 
-body.dark-mode .qcard { background: #1E293B; border-color: #334155; }
-body.dark-mode :is(.qopt, .qcard-extra) { border-color: #334155; color: #CBD5E1; }
-body.dark-mode :is(.qcard-question p, .qcard-explanation) { color: #E2E8F0; }
-body.dark-mode .qopt-key { border-color: #475569; }
-body.dark-mode .qopt.correct { background: #064E3B; color: #D1FAE5; }
-body.dark-mode .qopt.wrong { background: #7F1D1D; color: #FEE2E2; }
-body.dark-mode .qcard-twisted li.correct { background: #064E3B; color: #D1FAE5; }
-body.dark-mode #exam-view .exam-sidebar-col { background: #0F172A; }
-
 /* ==========================================================================
    PHONE DENSITY: compact, app-like sizes
    ========================================================================== */
@@ -7304,10 +6985,6 @@ h1, h2, h3, h4, h5, h6, .btn {
 
 #subjects-grid-container .is-soon .subject-icon-box { color: var(--text-light); }
 
-body.dark-mode .live-banner-card.telco-main-card .card-inner-body,
-body.dark-mode #subjects-grid-container .subject-icon-box { background: #1E293B; }
-body.dark-mode #subjects-grid-container .subject-card { color: #E2E8F0; }
-
 @media (max-width: 768px) {
   #stream-folder-tabs { display: none; }
 }
@@ -7414,8 +7091,7 @@ body.dark-mode #subjects-grid-container .subject-card { color: #E2E8F0; }
 #subjects-grid-container .subject-card:focus-visible { outline: 2px solid var(--primary-magenta); outline-offset: -3px; }
 @media (hover: hover) { #subjects-grid-container .subject-card:hover { background: var(--bg-subtle); transform: none; } }
 
-#subjects-grid-container .subject-icon-box,
-body.dark-mode #subjects-grid-container .subject-icon-box {
+#subjects-grid-container .subject-icon-box {
   width: auto;
   height: auto;
   background: none;
@@ -7424,9 +7100,6 @@ body.dark-mode #subjects-grid-container .subject-icon-box {
 }
 
 #subjects-grid-container .subject-icon-box .ico { width: 24px; height: 24px; }
-
-body.dark-mode .subjects-grid#subjects-grid-container { background: #1E293B; border-color: #334155; }
-body.dark-mode #subjects-grid-container .subject-card { box-shadow: 0 0 0 0.5px #334155; }
 
 @media (min-width: 769px) {
   .subjects-grid#subjects-grid-container {
@@ -7589,10 +7262,6 @@ body.dark-mode #subjects-grid-container .subject-card { box-shadow: 0 0 0 0.5px 
   .notif-grabber { display: block; flex: 0 0 100%; height: 5px; }
   .notif-grabber::after { content: ""; display: block; width: 38px; height: 5px; margin: 0 auto; border-radius: 3px; background: #CBD5E1; }
 }
-
-body.dark-mode .notif-backdrop .notif-sheet { background: rgba(15, 23, 42, 0.92); color: #E2E8F0; }
-body.dark-mode .notif-list { background: #1E293B; }
-body.dark-mode .notif-item { color: #E2E8F0; }
 
 @media (prefers-reduced-transparency: reduce) {
   .notif-backdrop .notif-sheet { background: var(--bg-card); -webkit-backdrop-filter: none; backdrop-filter: none; }

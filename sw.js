@@ -1,74 +1,65 @@
-// ConceptMCQ Service Worker for Offline Assessment & App Caching
-const CACHE_NAME = 'conceptmcq-v4.0-pages';
+// ConceptMCQ Service Worker: the app keeps working without a connection
+const CACHE_NAME = 'conceptmcq-v4.2-light';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './css/style.css?v=20261214_pages',
-  './js/app.js?v=20261214_pages',
+  './css/style.css?v=20261214_light',
+  './css/profile.css?v=20261214_light',
   './js/config.js',
+  './js/app.js?v=20261214_light',
+  './js/profile.js?v=20261214_light',
   './manifest.json',
-  'https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css',
-  'https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js',
-  'https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js'
+  './icons/icon-192.png'
 ];
+// Fonts, the math library and banner images are kept the first time they are used
+const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'images.unsplash.com'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS_TO_CACHE).catch(err => {
-        console.warn('Cache addAll non-critical error:', err);
-      });
-    })
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(ASSETS_TO_CACHE))
+      .catch((err) => console.warn('Offline cache not ready:', err))
   );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            console.log('Purging old service worker cache:', key);
-            return caches.delete(key);
-          }
-        })
-      );
-    })
+    caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
   );
   self.clients.claim();
 });
 
+function store(request, response) {
+  // "opaque" is a cross-origin image or stylesheet, which reports status 0
+  if (response.ok || response.type === 'opaque') {
+    const copy = response.clone();
+    caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+  }
+  return response;
+}
+
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
 
-  const url = e.request.url;
-
-  // Network-first for HTML, JS and API routes to ensure live updates
-  if (e.request.destination === 'document' || url.includes('/js/') || url.includes('/css/') || url.includes('app.js')) {
+  // The app's own files: newest from the network, saved copy when offline
+  if (url.origin === self.location.origin) {
     e.respondWith(
       fetch(e.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(e.request, responseClone));
-          }
-          return networkResponse;
-        })
-        .catch(() => {
-          return caches.match(e.request).then(cached => cached || (e.request.destination === 'document' ? caches.match('./index.html') : null));
+        .then((response) => store(e.request, response))
+        .catch(async () => {
+          const saved = await caches.match(e.request);
+          if (saved) return saved;
+          return e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error();
         })
     );
     return;
   }
 
-  // Cache-first for static CDN / fonts / icons
-  e.respondWith(
-    caches.match(e.request).then((cachedResponse) => {
-      if (cachedResponse) return cachedResponse;
-      return fetch(e.request).then((networkResponse) => {
-        return networkResponse;
-      });
-    })
-  );
+  if (RUNTIME_HOSTS.includes(url.hostname)) {
+    e.respondWith(
+      caches.match(e.request).then((saved) => saved || fetch(e.request).then((response) => store(e.request, response)))
+    );
+  }
 });
