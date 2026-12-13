@@ -144,7 +144,6 @@ function renderProfilePage() {
   const profile = getProfile();
   const prefs = getPrefs();
   const stream = TARGET_CONFIGS.admission.streams.find(s => s.id === currentStreamId);
-  const initial = profile.name.trim() ? [...profile.name.trim()][0] : "আ";
   const meta = [stream.label, profile.university, profile.batch && `HSC ${profile.batch}`].filter(Boolean);
   const flagged = getVocabFlaggedQuestions().size;
 
@@ -157,7 +156,7 @@ function renderProfilePage() {
     <div class="pf-grid">
       <div class="pf-col">
         <div class="pf-card pf-identity">
-          <span class="pf-avatar" aria-hidden="true">${escapeText(initial)}</span>
+          <span class="pf-avatar" aria-hidden="true">${icon("user", 28)}</span>
           <div class="pf-who">
             <strong>${escapeText(profile.name) || "আপনার নাম দিন"}</strong>
             <span>${meta.map(escapeText).join(" • ")}</span>
@@ -272,12 +271,6 @@ function onProfileClick(e) {
   }
 }
 
-function updateAvatarInitial() {
-  const name = getProfile().name.trim();
-  const circle = document.querySelector("#header-avatar-btn .avatar-student-circle");
-  if (circle) circle.textContent = name ? [...name][0] : "আ";
-}
-
 applyPrefs();
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -291,7 +284,6 @@ document.addEventListener("DOMContentLoaded", () => {
       university: form.get("university").trim(),
       batch: form.get("batch")
     });
-    updateAvatarInitial();
     renderProfilePage();
     showToast("প্রোফাইল সেভ হয়েছে", "success");
   });
@@ -302,5 +294,4 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("confirm-target-btn")?.addEventListener("click", () => {
     if (!root.classList.contains("hidden")) renderProfilePage();
   });
-  updateAvatarInitial();
 });

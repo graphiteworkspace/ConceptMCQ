@@ -24,91 +24,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com">
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261214_light">
-  <link rel="stylesheet" href="css/profile.css?v=20261214_light">
+  <link rel="stylesheet" href="css/style.css?v=20261214_glass">
+  <link rel="stylesheet" href="css/profile.css?v=20261214_glass">
+  <link rel="stylesheet" href="css/header.css?v=20261214_glass">
   
   <!-- Critical Hero Slider Overlay Styles (Zero-Cache Guarantee) -->
   <style>
     body.clean-ui .main-content {
       padding-top: 0 !important;
-    }
-    .header.telco-header {
-      background: transparent !important;
-      border: none !important;
-      box-shadow: none !important;
-      position: absolute !important;
-      top: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      width: 100% !important;
-      height: auto !important;
-      max-height: none !important;
-      overflow: visible !important;
-      z-index: 60 !important;
-      padding: max(22px, env(safe-area-inset-top, 22px)) 0 10px 0 !important;
-      pointer-events: none;
-    }
-    .telco-header .header-container {
-      height: auto !important;
-      min-height: auto !important;
-      max-height: none !important;
-      overflow: visible !important;
-      padding: 0 12px !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-    }
-    .top-action-bar {
-      display: flex !important;
-      align-items: center !important;
-      gap: 8px !important;
-      width: 100% !important;
-      overflow: visible !important;
-      pointer-events: auto;
-    }
-    .top-bar-block {
-      pointer-events: auto;
-      height: 48px !important;
-      background: rgba(255, 255, 255, 0.96) !important;
-      border-radius: 18px !important;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06) !important;
-      border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      box-sizing: border-box !important;
-      display: flex !important;
-      align-items: center !important;
-    }
-    .avatar-block {
-      width: 48px !important;
-      height: 48px !important;
-      border-radius: 18px !important;
-      justify-content: center !important;
-      flex-shrink: 0 !important;
-    }
-    .avatar-student-circle {
-      width: 34px !important;
-      height: 34px !important;
-      border-radius: 50% !important;
-    }
-    .search-block {
-      height: 48px !important;
-      border-radius: 18px !important;
-      padding: 0 14px !important;
-    }
-    .icon-block.notif-btn {
-      width: 48px !important;
-      height: 48px !important;
-      border-radius: 18px !important;
-      justify-content: center !important;
-      flex-shrink: 0 !important;
-      overflow: visible !important;
-    }
-    .icon-block.target-switcher-btn {
-      height: 48px !important;
-      border-radius: 18px !important;
-      padding: 0 10px !important;
-      flex-shrink: 0 !important;
     }
     .mobile-hero-slider-section {
       display: block !important;
@@ -150,12 +73,12 @@
         <div class="top-action-bar">
           <!-- 1. Profile Block (Student Avatar Initial) -->
           <button type="button" class="top-bar-block avatar-block avatar-pill" id="header-avatar-btn" title="প্রোফাইল" aria-label="প্রোফাইল">
-            <div class="avatar-student-circle">আ</div>
+            <svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>
           </button>
 
           <!-- 2. Search Block (Input + Magnifying Glass on Right) -->
           <div class="top-bar-block search-block" id="header-search-wrap">
-            <input type="text" id="header-search-input" class="search-input" placeholder="বিষয়, অধ্যায় বা টপিক খুঁজুন" autocomplete="off" title="বিষয়, চ্যাপ্টার বা টপিক খুঁজুন">
+            <input type="text" id="header-search-input" class="search-input" placeholder="বিষয় বা টপিক খুঁজুন" aria-label="বিষয় বা টপিক খুঁজুন" autocomplete="off" title="বিষয়, চ্যাপ্টার বা টপিক খুঁজুন">
             <svg class="ico search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg>
           </div>
 
@@ -925,7 +848,7 @@
   </div>
 
   <script src="js/config.js"></script>
-  <script src="js/app.js?v=20261214_light"></script>
-  <script src="js/profile.js?v=20261214_light"></script>
+  <script src="js/app.js?v=20261214_glass"></script>
+  <script src="js/profile.js?v=20261214_glass"></script>
 </body>
 </html>
