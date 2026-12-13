@@ -229,7 +229,8 @@ let VOCAB_ITEMS = [
     created_at: "2026-11-25T00:00:00Z",
     updated_at: "2026-11-25T00:00:00Z",
     content_version: 1
-  }
+  },
+  ...VOCAB_QUESTION_ITEMS
 ];
 
 // Helper to extract lesson units ordered by sort_order and then lesson_unit
@@ -999,7 +1000,8 @@ async function fetchVocabItemsFromSupabase() {
         .order('sort_order', { ascending: true })
         .order('lesson_unit', { ascending: true });
       if (!error && data && data.length > 0) {
-        VOCAB_ITEMS = data;
+        const serverIds = new Set(data.map(d => d.id));
+        VOCAB_ITEMS = [...data, ...VOCAB_QUESTION_ITEMS.filter(q => !serverIds.has(q.id))];
         const container = document.getElementById("vocab-lesson-units-list");
         if (container && !container.closest(".modal-backdrop.hidden")) {
           renderVocabularyLessonUnits();
@@ -2198,7 +2200,7 @@ function renderVocabUnitModeContent(unit, mode) {
     // Both "শব্দ দেখা" and "কুইজ" render ALL questions serially on one scrollable page
     const isQuizMode = (mode === "quiz");
     const questions = getUnitPracticeQuestions(unit);
-    const labels = ['ক', 'খ', 'গ', 'ঘ'];
+    const labels = ['ক', 'খ', 'গ', 'ঘ', 'ঙ'];
 
     const getScoreStats = () => {
       let correct = 0;
@@ -2253,6 +2255,7 @@ function renderVocabUnitModeContent(unit, mode) {
         const existingAnswer = vocabUnitMemory.answers.get(q.id);
         const hasAnswered = existingAnswer !== undefined;
         const correctIndex = (q.correctIndex !== undefined) ? q.correctIndex : q.answer;
+        const correctSet = q.correctIndices || [correctIndex];
 
         q.options.forEach((optText, oi) => {
           const btn = document.createElement("button");
@@ -2266,7 +2269,7 @@ function renderVocabUnitModeContent(unit, mode) {
 
           if (hasAnswered) {
             btn.disabled = true;
-            if (oi === correctIndex) {
+            if (correctSet.includes(oi)) {
               btn.classList.add("right");
               btn.querySelector(".mark").innerHTML = icon("check", 16);
             } else if (oi === existingAnswer.selectedIndex && !existingAnswer.isCorrect) {
@@ -2274,7 +2277,7 @@ function renderVocabUnitModeContent(unit, mode) {
               btn.querySelector(".mark").innerHTML = icon("x", 16);
             }
           } else if (vocabUnitMemory.showAnswers) {
-            if (oi === correctIndex) {
+            if (correctSet.includes(oi)) {
               btn.classList.add("right");
               btn.querySelector(".mark").innerHTML = icon("check", 16);
             }
@@ -2282,7 +2285,7 @@ function renderVocabUnitModeContent(unit, mode) {
 
           btn.addEventListener("click", () => {
             if (vocabUnitMemory.answers.has(q.id)) return;
-            const isCorrect = (oi === correctIndex);
+            const isCorrect = correctSet.includes(oi);
             vocabUnitMemory.answers.set(q.id, { selectedIndex: oi, isCorrect });
 
             opts.querySelectorAll(".vuc-opt").forEach(b => b.disabled = true);
@@ -2290,16 +2293,22 @@ function renderVocabUnitModeContent(unit, mode) {
             if (isCorrect) {
               btn.classList.add("right", "pop");
               btn.querySelector(".mark").innerHTML = icon("check", 16);
+              // a question can have two right answers: show both
+              correctSet.forEach(ci => {
+                opts.children[ci].classList.add("right");
+                opts.children[ci].querySelector(".mark").innerHTML = icon("check", 16);
+              });
               note.textContent = "সঠিক উত্তর!";
               note.className = "vuc-ans-note ok";
             } else {
               btn.classList.add("wrong");
               btn.querySelector(".mark").innerHTML = icon("x", 16);
-              const correctBtn = opts.children[correctIndex];
-              if (correctBtn) {
+              correctSet.forEach(ci => {
+                const correctBtn = opts.children[ci];
+                if (!correctBtn) return;
                 correctBtn.classList.add("right");
                 correctBtn.querySelector(".mark").innerHTML = icon("check", 16);
-              }
+              });
               note.textContent = "ভুল — সঠিক উত্তর সবুজ দেখানো হয়েছে";
               note.className = "vuc-ans-note bad";
             }
@@ -2503,7 +2512,8 @@ function startVocabularyQuizForUnit(unitName, unitId) {
   let unitQuestions = ALL_SAMPLE_QUESTIONS.filter(q => q.subjectId === "vocabulary" && (q.chapterId === unitId || q.category.includes(unitName)));
   
   if (unitQuestions.length === 0) {
-    unitQuestions = ALL_SAMPLE_QUESTIONS.filter(q => q.subjectId === "vocabulary");
+    const unit = getVocabLessonUnits().find(u => u.lesson_unit === unitName);
+    if (unit) unitQuestions = getUnitPracticeQuestions(unit);
   }
 
   if (unitQuestions.length === 0) {
@@ -2886,6 +2896,7 @@ function buildQuestionsFromContentItems(items, subjectId = "vocabulary", unitLab
         question: item.question,
         options: item.options,
         correctIndex: item.correctIndex ?? 0,
+        correctIndices: item.correctIndices,
         explanation: item.explanation || "",
         content_version: item.content_version || 1
       };
