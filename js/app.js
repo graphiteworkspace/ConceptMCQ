@@ -1,84 +1,53 @@
 // ==============================================================================
 // CONCEPTMCQ APPLICATION ENGINE
-// 10 Minute School Inspired Architecture • 100% Coolicons • KaTeX Math Support
+// 10 Minute School Inspired Architecture • Lucide Icons • KaTeX Math Support
 // ==============================================================================
 
-// Target Configurations (Class 9-10, HSC, Admission, Medical, BCS)
+// Lucide icons (ISC license, lucide.dev) used by script-rendered markup
+const ICON_PATHS = {
+  'timer': '<line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" />',
+  'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />',
+  'globe': '<circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" />',
+  'newspaper': '<path d="M15 18h-5" /><path d="M18 14h-8" /><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2" /><rect width="8" height="4" x="10" y="6" rx="1" />',
+  'landmark': '<path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" />',
+  'megaphone': '<path d="M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" /><path d="M6 14a12 12 0 0 0 2.4 7.2 2 2 0 0 0 3.2-2.4A8 8 0 0 1 10 14" /><path d="M8 6v8" />',
+  'brain': '<path d="M12 18V5" /><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4" /><path d="M17.707 6.294A3 3 0 1 0 12 5a3 3 0 1 0-5.707 1.294" /><path d="M17.996 5.125a4 4 0 0 1 2.526 5.77" /><path d="M18 18a4 4 0 0 0 2-7.465" /><path d="M19.967 17.482a4 4 0 1 1-7.967.517 4 4 0 1 1-7.967-.517" /><path d="M6 18a4 4 0 0 1-2-7.465" /><path d="M6.004 5.125a4 4 0 0 0-2.526 5.77" />',
+  'atom': '<circle cx="12" cy="12" r="1" /><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5" /><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5" />',
+  'flask-conical': '<path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /><path d="M6.453 15h11.094" /><path d="M8.5 2h7" />',
+  'sigma': '<path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2" />',
+  'dna': '<path d="m10 16 1.5 1.5" /><path d="m14 8-1.5-1.5" /><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993" /><path d="m16.5 10.5 1 1" /><path d="m17 6-2.891-2.891" /><path d="M2 15c6.667-6 13.333 0 20-6" /><path d="m20 9 .891.891" /><path d="M3.109 14.109 4 15" /><path d="m6.5 12.5 1 1" /><path d="m7 18 2.891 2.891" /><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993" />',
+  'book-text': '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /><path d="M8 11h8" /><path d="M8 7h6" />',
+  'languages': '<path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" />',
+  'map': '<path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" /><path d="M15 5.764v15" /><path d="M9 3.236v15" />',
+  'book-a': '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20" /><path d="m8 13 4-7 4 7" /><path d="M9.1 11h5.7" />',
+  'calculator': '<rect width="16" height="20" x="4" y="2" rx="2" /><line x1="8" x2="16" y1="6" y2="6" /><line x1="16" x2="16" y1="14" y2="18" /><path d="M16 10h.01" /><path d="M12 10h.01" /><path d="M8 10h.01" /><path d="M12 14h.01" /><path d="M8 14h.01" /><path d="M12 18h.01" /><path d="M8 18h.01" />',
+  'briefcase': '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /><rect width="20" height="14" x="2" y="6" rx="2" />',
+  'book-open': '<path d="M12 5v16" /><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z" />',
+  'stethoscope': '<path d="M11 2v2" /><path d="M5 2v2" /><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1" /><path d="M8 15a6 6 0 0 0 12 0v-3" /><circle cx="20" cy="10" r="2" />',
+  'check': '<path d="M20 6 9 17l-5-5" />',
+  'x': '<path d="M18 6 6 18" /><path d="m6 6 12 12" />',
+  'info': '<circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" />',
+  'circle-check': '<circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" />',
+  'triangle-alert': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" />',
+  'bookmark': '<path d="M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z" />',
+  'flag': '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" />',
+  'arrow-right': '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />',
+  'party-popper': '<path d="M10 2.015a3 3 0 0 1 .836 3.216" /><path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2" /><path d="M15 2h.01" /><path d="M21 16h.01" /><path d="M22 11.764a3 3 0 0 0-4.246.247" /><path d="M22 7h.01" /><path d="M3.828 15.828 8.13 20.13" /><path d="m5.46 11.462 7.001 7" /><path d="M6 3h.01" /><path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z" />',
+  'arrow-left': '<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />'
+};
+
+function icon(name, size = 20) {
+  return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name] || ""}</svg>`;
+}
+
+const SUBJECT_ICONS = {
+  physics: "atom", chemistry: "flask-conical", higher_math: "sigma", biology: "dna",
+  bangla_1: "book-text", english_1: "languages", bd_world: "map", vocabulary: "book-a",
+  accounting: "calculator", intl_affairs: "globe", current_affairs: "newspaper", finance: "landmark", marketing: "megaphone", general_knowledge: "brain", business_org: "briefcase", english_2: "languages"
+};
+
+// Target Configurations (University units + Medical admission)
 const TARGET_CONFIGS = {
-  ssc: {
-    id: "ssc",
-    label: "এসএসসি (৯-১০)",
-    codeBadge: "SSC",
-    desc: "বিজ্ঞান, মানবিক ও ব্যবসায় শিক্ষা সিলেবাস",
-    bannerTitle: "এসএসসি স্পেশাল সাধারণ গণিত ও বিজ্ঞান মডেল টেস্ট",
-    streams: [
-      { id: "science", label: "বিজ্ঞান বিভাগ" },
-      { id: "commerce", label: "ব্যবসায় শিক্ষা" },
-      { id: "humanities", label: "মানবিক বিভাগ" },
-      { id: "common", label: "কমন বিষয়সমূহ" }
-    ],
-    subjects: {
-      science: [
-        { id: "general_math", name: "সাধারণ গণিত", symbol: "±×", pastel: "pastel-pink", questionsCount: "১,৪৫০+ প্রশ্ন", topic: "বীজগণিতীয় সূত্রাবলী" },
-        { id: "physics", name: "পদার্থবিজ্ঞান", symbol: "PHY", pastel: "pastel-violet", questionsCount: "১,১৫০+ প্রশ্ন", topic: "বল ও গতি" },
-        { id: "chemistry", name: "রসায়ন", symbol: "CHM", pastel: "pastel-blue", questionsCount: "১,০২০+ প্রশ্ন", topic: "পর্যায় সারণি ও মোলার দ্রবণ" },
-        { id: "higher_math", name: "উচ্চতর গণিত", symbol: "∫dx", pastel: "pastel-amber", questionsCount: "৯৮০+ প্রশ্ন", topic: "স্থানাঙ্ক জ্যামিতি ও ক্যালকুলাস" },
-        { id: "biology", name: "জীববিজ্ঞান", symbol: "BIO", pastel: "pastel-green", questionsCount: "১,১০০+ প্রশ্ন", topic: "কোষ বিভাজন ও টিস্যু" },
-        { id: "ict", name: "তথ্য ও যোগাযোগ প্রযুক্তি", symbol: "ICT", pastel: "pastel-peach", questionsCount: "৭৫০+ প্রশ্ন", topic: "সংখ্যা পদ্ধতি ও লজিক গেট" }
-      ],
-      commerce: [
-        { id: "accounting", name: "হিসাববিজ্ঞান", symbol: "ACC", pastel: "pastel-blue", questionsCount: "১,০৫০+ প্রশ্ন", topic: "জাবেদা ও খতিয়ান" },
-        { id: "business_org", name: "ব্যবসায় উদ্যোগ", symbol: "BUS", pastel: "pastel-amber", questionsCount: "৯২০+ প্রশ্ন", topic: "উদ্যোক্তা উন্নয়ন" },
-        { id: "finance", name: "ফিন্যান্স ও ব্যাংকিং", symbol: "FIN", pastel: "pastel-green", questionsCount: "৮৯০+ প্রশ্ন", topic: "অর্থের সময়মূল্য" },
-        { id: "general_math", name: "সাধারণ গণিত", symbol: "±×", pastel: "pastel-pink", questionsCount: "১,৪০০+ প্রশ্ন", topic: "সেট ও ফাংশন" }
-      ],
-      humanities: [
-        { id: "history", name: "ইতিহাস ও সভ্যতা", symbol: "HIS", pastel: "pastel-peach", questionsCount: "৯০০+ প্রশ্ন", topic: "প্রাচীন বাংলা" },
-        { id: "civics", name: "পৌরনীতি ও নাগরিকতা", symbol: "CIV", pastel: "pastel-violet", questionsCount: "৮৫০+ প্রশ্ন", topic: "রাষ্ট্র ও সরকার" },
-        { id: "geography", name: "ভূগোল ও পরিবেশ", symbol: "GEO", pastel: "pastel-green", questionsCount: "৮২০+ প্রশ্ন", topic: "সৌরজগৎ ও ভূমিরূপ" },
-        { id: "economics", name: "অর্থনীতি", symbol: "ECO", pastel: "pastel-blue", questionsCount: "৭৮০+ প্রশ্ন", topic: "উৎপাদন ও বাজার" }
-      ],
-      common: [
-        { id: "bangla_1", name: "বাংলা ১ম পত্র", symbol: "অ", pastel: "pastel-pink", questionsCount: "১,২৫০+ প্রশ্ন", topic: "গদ্য ও পদ্য" },
-        { id: "bangla_2", name: "বাংলা ২য় পত্র", symbol: "স্ব", pastel: "pastel-peach", questionsCount: "১,৩০০+ প্রশ্ন", topic: "ব্যাকরণ ও সমাস" },
-        { id: "english_1", name: "English 1st", symbol: "En", pastel: "pastel-blue", questionsCount: "১,২০০+ প্রশ্ন", topic: "Reading & Grammar" },
-        { id: "english_2", name: "English 2nd", symbol: "Aa", pastel: "pastel-violet", questionsCount: "১,১৫০+ প্রশ্ন", topic: "Right Form of Verbs" },
-        { id: "bd_world", name: "বাংলাদেশ ও বিশ্বপরিচয়", symbol: "BD", pastel: "pastel-green", questionsCount: "১,৩৫০+ প্রশ্ন", topic: "মুক্তিযুদ্ধ ও সংবিধান" }
-      ]
-    }
-  },
-  hsc: {
-    id: "hsc",
-    label: "এইচএসসি (১১-১২)",
-    codeBadge: "HSC",
-    desc: "একাদশ-দ্বাদশ ও বোর্ড পরীক্ষার বিষয়সমূহ",
-    bannerTitle: "এইচএসসি বোর্ড প্রস্তুতি ও স্পেশাল কনসেপ্ট টেস্ট",
-    streams: [
-      { id: "science", label: "বিজ্ঞান" },
-      { id: "commerce", label: "ব্যবসায় শিক্ষা" },
-      { id: "humanities", label: "মানবিক" }
-    ],
-    subjects: {
-      science: [
-        { id: "physics", name: "পদার্থবিজ্ঞান ১ম ও ২য়", symbol: "PHY", pastel: "pastel-pink", questionsCount: "১,৪০০+ প্রশ্ন", topic: "ভেক্টর ও গতিবিদ্যা" },
-        { id: "chemistry", name: "রসায়ন ১ম ও ২য়", symbol: "CHM", pastel: "pastel-violet", questionsCount: "১,৩৫০+ প্রশ্ন", topic: "মৌলের পর্যাবৃত্ত ধর্ম ও জৈব রসায়ন" },
-        { id: "higher_math", name: "উচ্চতর গণিত ১ম ও ২য়", symbol: "∫dx", pastel: "pastel-blue", questionsCount: "১,৩০০+ প্রশ্ন", topic: "ম্যাট্রিক্স ও ক্যালকুলাস" },
-        { id: "biology", name: "জীববিজ্ঞান ১ম ও ২য়", symbol: "BIO", pastel: "pastel-green", questionsCount: "১,৪৫০+ প্রশ্ন", topic: "কোষ বিভাজন ও শারীরতত্ত্ব" }
-      ],
-      commerce: [
-        { id: "accounting", name: "হিসাববিজ্ঞান ১ম ও ২য়", symbol: "ACC", pastel: "pastel-blue", questionsCount: "১,৩০০+ প্রশ্ন", topic: "আর্থিক বিবরণী ও ব্যাংক সমন্বয়" },
-        { id: "business_org", name: "ব্যবসায় সংগঠন ১ম ও ২য়", symbol: "BUS", pastel: "pastel-amber", questionsCount: "১,২০০+ প্রশ্ন", topic: "ব্যবসায় পরিকল্পনা ও সংগঠন" },
-        { id: "finance", name: "ফিন্যান্স ও ব্যাংকিং ১ম ও ২য়", symbol: "FIN", pastel: "pastel-green", questionsCount: "১,১৫০+ প্রশ্ন", topic: "মূলধনি ব্যয় ও ঝুঁকি" },
-        { id: "economics", name: "অর্থনীতি ১ম ও ২য়", symbol: "ECO", pastel: "pastel-pink", questionsCount: "১,১০০+ প্রশ্ন", topic: "বাজার ও জাতীয় আয়" }
-      ],
-      humanities: [
-        { id: "civics", name: "পৌরনীতি ও সুশাসন ১ম ও ২য়", symbol: "CIV", pastel: "pastel-violet", questionsCount: "১,২৫০+ প্রশ্ন", topic: "রাষ্ট্র ও রাজনৈতিক দল" },
-        { id: "history", name: "ইতিহাস ও সংস্কৃতি ১ম ও ২য়", symbol: "HIS", pastel: "pastel-peach", questionsCount: "১,২০০+ প্রশ্ন", topic: "স্বাধীন বাংলাদেশের অভ্যুদয়" },
-        { id: "economics", name: "অর্থনীতি ১ম ও ২য়", symbol: "ECO", pastel: "pastel-blue", questionsCount: "১,১৫০+ প্রশ্ন", topic: "ব্যাষ্টিক ও সামষ্টিক অর্থনীতি" },
-        { id: "geography", name: "ভূগোল ১ম ও ২য়", symbol: "GEO", pastel: "pastel-green", questionsCount: "১,০৫০+ প্রশ্ন", topic: "প্রাকৃতিক ও মানব ভূগোল" }
-      ]
-    }
-  },
   admission: {
     id: "admission",
     label: "বিশ্ববিদ্যালয় ভর্তি",
@@ -86,63 +55,42 @@ const TARGET_CONFIGS = {
     desc: "ঢাকা বিশ্ববিদ্যালয়, গুচ্ছ (GST) ও বিশ্ববিদ্যালয় ভর্তি",
     bannerTitle: "ঢাকা বিশ্ববিদ্যালয় ও গুচ্ছ (GST) স্পেশাল মডেল টেস্ট",
     streams: [
-      { id: "a_unit", label: "ক-ইউনিট (বিজ্ঞান)" },
-      { id: "b_unit", label: "খ-ইউনিট (মানবিক)" },
-      { id: "c_unit", label: "গ-ইউনিট (বাণিজ্য)" }
+      { id: "a_unit", label: "ক-ইউনিট (বিজ্ঞান)", title: "ক-ইউনিট", desc: "বিজ্ঞান", short: "ক", icon: "atom", banner: "ক-ইউনিট (বিজ্ঞান)" },
+      { id: "b_unit", label: "খ-ইউনিট (মানবিক)", title: "খ-ইউনিট", desc: "মানবিক", short: "খ", icon: "book-open", banner: "খ-ইউনিট (মানবিক)" },
+      { id: "c_unit", label: "গ-ইউনিট (বাণিজ্য)", title: "গ-ইউনিট", desc: "বাণিজ্য", short: "গ", icon: "briefcase", banner: "গ-ইউনিট (বাণিজ্য)" },
+      { id: "med_core", label: "মেডিকেল", title: "মেডিকেল", desc: "মেডিকেল ও ডেন্টাল ভর্তি", short: "মেড", icon: "stethoscope", banner: "মেডিকেল" }
     ],
     subjects: {
       a_unit: [
-        { id: "physics", name: "পদার্থবিজ্ঞান", symbol: "PHY", pastel: "pastel-pink", questionsCount: "১,৮০০+ প্রশ্ন", topic: "নিউটনিয়ান বলবিদ্যা" },
-        { id: "chemistry", name: "রসায়ন", symbol: "CHM", pastel: "pastel-violet", questionsCount: "১,৭৫০+ প্রশ্ন", topic: "গুণগত ও জৈব রসায়ন" },
-        { id: "higher_math", name: "গণিত", symbol: "∫dx", pastel: "pastel-blue", questionsCount: "১,৬০০+ প্রশ্ন", topic: "ক্যালকুলাস ও ভেক্টর" },
-        { id: "biology", name: "জীববিজ্ঞান", symbol: "BIO", pastel: "pastel-green", questionsCount: "১,৮৫০+ প্রশ্ন", topic: "জিনতত্ত্ব ও শারীরতত্ত্ব" }
+        { id: "physics", name: "পদার্থ", pastel: "pastel-blue" },
+        { id: "chemistry", name: "রসায়ন", pastel: "pastel-blue" },
+        { id: "higher_math", name: "গণিত", pastel: "pastel-blue" },
+        { id: "biology", name: "জীববিজ্ঞান", pastel: "pastel-blue" },
+        { id: "bangla_1", name: "বাংলা", pastel: "pastel-blue" },
+        { id: "english_1", name: "ইংরেজি", pastel: "pastel-blue" }
       ],
       b_unit: [
-        { id: "bangla_1", name: "বাংলা ভাষা ও সাহিত্য", symbol: "অ", pastel: "pastel-pink", questionsCount: "২,১০০+ প্রশ্ন", topic: "আধুনিক যুগ ও ব্যাকরণ" },
-        { id: "english_1", name: "English Language", symbol: "En", pastel: "pastel-blue", questionsCount: "২,৩০০+ প্রশ্ন", topic: "Vocabulary & Prepositions" },
-        { id: "bd_world", name: "বাংলাদেশ বিষয়াবলী", symbol: "BD", pastel: "pastel-green", questionsCount: "২,৫০০+ প্রশ্ন", topic: "সংবিধান ও ইতিহাস" },
-        { id: "vocabulary", name: "Vocabulary", symbol: "Vocab", pastel: "pastel-amber", questionsCount: "লেসন ভিত্তিক", topic: "Unit 1, Unit 2... Lesson Units" }
+        { id: "bangla_1", name: "বাংলা", pastel: "pastel-blue" },
+        { id: "english_1", name: "ইংরেজি", pastel: "pastel-blue" },
+        { id: "bd_world", name: "বাংলাদেশ", pastel: "pastel-blue" },
+        { id: "intl_affairs", name: "আন্তর্জাতিক", pastel: "pastel-blue" },
+        { id: "current_affairs", name: "সাম্প্রতিক", pastel: "pastel-blue" },
+        { id: "vocabulary", name: "Vocabulary", pastel: "pastel-blue" }
       ],
       c_unit: [
-        { id: "accounting", name: "হিসাববিজ্ঞান", symbol: "ACC", pastel: "pastel-blue", questionsCount: "১,৪৫০+ প্রশ্ন", topic: "আর্থিক বিবরণী" },
-        { id: "business_org", name: "ব্যবসায় সংগঠন", symbol: "BUS", pastel: "pastel-amber", questionsCount: "১,৩০০+ প্রশ্ন", topic: "ব্যবস্থাপনার নীতি" },
-        { id: "english_2", name: "English for Business", symbol: "En", pastel: "pastel-violet", questionsCount: "১,৬০০+ প্রশ্ন", topic: "Commercial English" }
-      ]
-    }
-  },
-  medical: {
-    id: "medical",
-    label: "মেডিকেল ভর্তি",
-    codeBadge: "MED",
-    desc: "জীববিজ্ঞান, রসায়ন, পদার্থ, ইংরেজি ও সাধারণ জ্ঞান",
-    bannerTitle: "মেডিকেল ও ডেন্টাল অ্যাডমিশন ফুল সিলেবাস টেস্ট",
-    streams: [
-      { id: "med_core", label: "মেডিকেল মূল বিষয়সমূহ" }
-    ],
-    subjects: {
+        { id: "accounting", name: "হিসাববিজ্ঞান", pastel: "pastel-blue" },
+        { id: "business_org", name: "ব্যবসায় সংগঠন", pastel: "pastel-blue" },
+        { id: "finance", name: "ফিন্যান্স", pastel: "pastel-blue" },
+        { id: "marketing", name: "মার্কেটিং", pastel: "pastel-blue" },
+        { id: "bangla_1", name: "বাংলা", pastel: "pastel-blue" },
+        { id: "english_2", name: "ইংরেজি", pastel: "pastel-blue" }
+      ],
       med_core: [
-        { id: "biology", name: "জীববিজ্ঞান (উদ্ভিদ ও প্রাণি)", symbol: "BIO", pastel: "pastel-green", questionsCount: "৩,৫০০+ প্রশ্ন", topic: "মানব শারীরতত্ত্ব ও কোষবিদ্যা" },
-        { id: "chemistry", name: "রসায়ন", symbol: "CHM", pastel: "pastel-violet", questionsCount: "১,৯০০+ প্রশ্ন", topic: "জৈব যৌগ ও পরিবেশ রসায়ন" },
-        { id: "physics", name: "পদার্থবিজ্ঞান", symbol: "PHY", pastel: "pastel-blue", questionsCount: "১,৫০০+ প্রশ্ন", topic: "আলো ও আধুনিক পদার্থবিজ্ঞান" },
-        { id: "english_1", name: "ইংরেজি ও সাধারণ জ্ঞান", symbol: "GK", pastel: "pastel-amber", questionsCount: "১,৬০০+ প্রশ্ন", topic: "মুক্তিযুদ্ধ ও সিনোনিম" }
-      ]
-    }
-  },
-  bcs: {
-    id: "bcs",
-    label: "বিসিএস ও সরকারি চাকরি",
-    codeBadge: "BCS",
-    desc: "বিসিএস প্রিলিমিনারি ও ব্যাংক জবস স্পেশাল",
-    bannerTitle: "৪৬তম বিসিএস প্রিলিমিনারি পূর্ণাঙ্গ ২০০ মার্কস মডেল টেস্ট",
-    streams: [
-      { id: "bcs_core", label: "প্রিলিমিনারি বিষয়সমূহ" }
-    ],
-    subjects: {
-      bcs_core: [
-        { id: "bangla_2", name: "বাংলা ভাষা ও সাহিত্য", symbol: "অ", pastel: "pastel-pink", questionsCount: "৩,৫০০+ প্রশ্ন", topic: "প্রাচীন ও মধ্যযুগ" },
-        { id: "english_2", name: "English Language", symbol: "En", pastel: "pastel-blue", questionsCount: "৩,২০০+ প্রশ্ন", topic: "Idioms & Clauses" },
-        { id: "bd_world", name: "বাংলাদেশ বিষয়াবলী", symbol: "BD", pastel: "pastel-green", questionsCount: "৪,০০০+ প্রশ্ন", topic: "জাতীয় অর্জন ও সংবিধান" },
-        { id: "general_math", name: "গাণিতিক যুক্তি ও মানসিক দক্ষতা", symbol: "±×", pastel: "pastel-violet", questionsCount: "২,৪০০+ প্রশ্ন", topic: "অনুপাত ও ধারা" }
+        { id: "biology", name: "জীববিজ্ঞান", pastel: "pastel-blue" },
+        { id: "chemistry", name: "রসায়ন", pastel: "pastel-blue" },
+        { id: "physics", name: "পদার্থ", pastel: "pastel-blue" },
+        { id: "english_1", name: "ইংরেজি", pastel: "pastel-blue" },
+        { id: "general_knowledge", name: "সাধারণ জ্ঞান", pastel: "pastel-blue" }
       ]
     }
   }
@@ -860,8 +808,13 @@ const ALL_SAMPLE_QUESTIONS = [
 ];
 
 // App State
-let currentTargetId = localStorage.getItem("conceptmcq_target") || "ssc";
-let currentStreamId = localStorage.getItem("conceptmcq_stream") || (TARGET_CONFIGS[currentTargetId]?.streams[0]?.id || "science");
+// Admission-only app. Older installs may still have ssc/hsc/bcs/medical saved.
+const savedTarget = localStorage.getItem("conceptmcq_target");
+let currentTargetId = "admission";
+let currentStreamId = savedTarget === "medical" ? "med_core" : localStorage.getItem("conceptmcq_stream");
+if (!TARGET_CONFIGS.admission.streams.some(s => s.id === currentStreamId)) currentStreamId = "a_unit";
+localStorage.setItem("conceptmcq_target", currentTargetId);
+localStorage.setItem("conceptmcq_stream", currentStreamId);
 let currentQuestions = [...ALL_SAMPLE_QUESTIONS];
 let currentQIndex = 0;
 let userAnswers = {};
@@ -908,23 +861,14 @@ const resultView = document.getElementById("result-view");
 // Exam Elements
 const startLiveExamBtn = document.getElementById("start-live-exam-btn");
 const exitExamBtn = document.getElementById("exit-exam-btn");
-const questionPromptText = document.getElementById("question-prompt-text");
-const optionsContainer = document.getElementById("options-container");
-const questionNumberPill = document.getElementById("question-number-pill");
-const questionTopicPill = document.getElementById("question-topic-pill");
+const examQuestionList = document.getElementById("exam-question-list");
 const examTimerDisplay = document.getElementById("exam-timer-display");
 const timerText = document.getElementById("timer-text");
 const examProgressBar = document.getElementById("exam-progress-bar");
 const questionProgressLabel = document.getElementById("question-progress-label");
-const explanationCard = document.getElementById("explanation-card");
-const explanationBodyText = document.getElementById("explanation-body-text");
-const twistedQuestionBtn = document.getElementById("twisted-question-btn");
 const toggleBlurBtn = document.getElementById("toggle-blur-mode");
 const toggleStrikeBtn = document.getElementById("toggle-strikethrough-mode");
-const nextBtn = document.getElementById("next-btn");
-const prevBtn = document.getElementById("prev-btn");
 const finishExamBtn = document.getElementById("finish-exam-btn");
-const markReviewBtn = document.getElementById("mark-review-btn");
 const retakeExamBtn = document.getElementById("retake-exam-btn");
 const backHomeBtn = document.getElementById("back-home-btn");
 
@@ -947,9 +891,9 @@ function showToast(message, type = "info") {
   container.innerHTML = "";
 
   const icons = {
-    info: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>`,
-    success: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>`,
-    warning: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`
+    info: icon("info", 18),
+    success: icon("circle-check", 18),
+    warning: icon("triangle-alert", 18)
   };
 
   const toast = document.createElement("div");
@@ -990,7 +934,7 @@ function init() {
   setupEventListeners();
   renderTargetModal();
   fetchVocabItemsFromSupabase();
-  
+
   if (!localStorage.getItem("conceptmcq_visited")) {
     openTargetModal();
     localStorage.setItem("conceptmcq_visited", "true");
@@ -1024,8 +968,9 @@ async function fetchVocabItemsFromSupabase() {
 
 // Render Target Header, Streams, and Subject Cards
 function renderTargetUI() {
-  const target = TARGET_CONFIGS[currentTargetId] || TARGET_CONFIGS.ssc;
-  currentTargetBadge.textContent = target.codeBadge;
+  if (!bannerTitle || !subjectsGridContainer) return;
+  const target = TARGET_CONFIGS[currentTargetId] || TARGET_CONFIGS.admission;
+  if (currentTargetBadge) currentTargetBadge.textContent = target.codeBadge;
 
   if (!target.streams.some(s => s.id === currentStreamId)) {
     currentStreamId = target.streams[0].id;
@@ -1043,16 +988,9 @@ function renderTargetUI() {
     }
   }
 
-  // Dynamic Banner Title reflecting Target & Stream
-  if (currentTargetId === "admission" && streamObj) {
-    bannerTitle.textContent = `ঢাকা বিশ্ববিদ্যালয় ও গুচ্ছ ${streamObj.label} স্পেশাল মডেল টেস্ট`;
-  } else if (currentTargetId === "ssc" && streamObj) {
-    bannerTitle.textContent = `এসএসসি স্পেশাল ${streamObj.label} মডেল টেস্ট`;
-  } else if (currentTargetId === "hsc" && streamObj) {
-    bannerTitle.textContent = `এইচএসসি স্পেশাল ${streamObj.label} মডেল টেস্ট`;
-  } else {
-    bannerTitle.textContent = target.bannerTitle;
-  }
+  // Dynamic Banner Title reflecting the selected unit
+  bannerTitle.textContent = streamObj.banner;
+  if (currentTargetBadge) currentTargetBadge.textContent = streamObj.short;
 
   // Active Stream Badge & Subtitle above Subjects
   if (activeStreamBadge) {
@@ -1099,14 +1037,13 @@ function renderTargetUI() {
   // Subject Cards (10MS Pastel Circular Icons)
   const subjects = target.subjects[currentStreamId] || target.subjects[target.streams[0]?.id] || [];
   subjectsGridContainer.innerHTML = subjects.map(sub => `
-    <div class="subject-card ${sub.id === 'vocabulary' ? 'vocab-subject-card' : ''}" data-subject="${sub.id}" data-name="${sub.name}">
-      <div class="subject-icon-box ${sub.pastel}">
-        <span>${sub.symbol}</span>
-      </div>
-      <h3 class="subject-name">${sub.name}</h3>
-      <span class="subject-questions-meta">${sub.questionsCount}</span>
-      <span class="subject-action-badge">${sub.id === 'vocabulary' ? 'লেসন দেখুন →' : 'অনুশীলন করুন →'}</span>
-    </div>
+    <button type="button" class="subject-card ${hasSubjectContent(sub.id) ? '' : 'is-soon'}" data-subject="${sub.id}" data-name="${sub.name}">
+      <span class="subject-icon-box">
+        ${icon(SUBJECT_ICONS[sub.id] || "book-open", 22)}
+      </span>
+      <span class="subject-name">${sub.name}</span>
+      ${hasSubjectContent(sub.id) ? "" : '<span class="subject-soon">শীঘ্রই</span>'}
+    </button>
   `).join("");
 
   subjectsGridContainer.querySelectorAll(".subject-card").forEach(card => {
@@ -1114,8 +1051,12 @@ function renderTargetUI() {
       const subId = card.dataset.subject;
       if (subId === "vocabulary") {
         navigateTo("/vocabulary/units");
-      } else {
+      } else if (!hasSubjectContent(subId)) {
+        showToast(`${card.dataset.name}: প্রশ্ন শীঘ্রই যোগ হবে`, "info");
+      } else if (SUBJECT_CHAPTERS_MAP[subId]) {
         openCustomQuizModal(subId);
+      } else {
+        startSubjectExam(subId, card.dataset.name);
       }
     });
   });
@@ -1124,9 +1065,14 @@ function renderTargetUI() {
 // ==============================================================================
 // EXAM ENGINE LOGIC
 // ==============================================================================
+function hasSubjectContent(subjectId) {
+  return subjectId === "vocabulary" || ALL_SAMPLE_QUESTIONS.some(q => q.subjectId === subjectId);
+}
+
 function startSubjectExam(subjectId, subjectName) {
   const filtered = ALL_SAMPLE_QUESTIONS.filter(q => q.subjectId === subjectId);
-  currentQuestions = filtered.length > 0 ? filtered : [...ALL_SAMPLE_QUESTIONS];
+  if (filtered.length === 0) return;
+  currentQuestions = filtered;
   document.getElementById("exam-category-badge").textContent = subjectName || "কনসেপ্ট অনুশীলন";
   currentExamMode = "subject";
   startExamSession(15 * 60);
@@ -1143,9 +1089,13 @@ function startExamSession(durationSeconds = 15 * 60) {
   isEliminationModeActive = false;
   toggleBlurBtn.classList.remove("active");
   toggleStrikeBtn.classList.remove("active");
+  toggleBlurBtn.setAttribute("aria-pressed", "false");
+  toggleStrikeBtn.setAttribute("aria-pressed", "false");
+  examView.classList.remove("palette-open");
 
   startTimer(durationSeconds);
-  loadQuestion(currentQIndex);
+  renderExam();
+  window.scrollTo(0, 0);
 }
 
 function startTimer(duration = 15 * 60) {
@@ -1167,7 +1117,7 @@ function startTimer(duration = 15 * 60) {
 function updateTimerDisplay() {
   const mins = Math.floor(secondsRemaining / 60);
   const secs = secondsRemaining % 60;
-  timerText.textContent = `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+  timerText.textContent = toBnNum(`${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`);
 
   if (secondsRemaining < 120) {
     examTimerDisplay.classList.add("warning-pacing");
@@ -1176,183 +1126,155 @@ function updateTimerDisplay() {
   }
 }
 
-function loadQuestion(index) {
-  const q = currentQuestions[index];
-  if (!q) return;
+// All questions are listed on one scrolling page
+const OPTION_LETTERS = ["ক", "খ", "গ", "ঘ"];
 
-  questionNumberPill.textContent = `প্রশ্ন ${index + 1}`;
-  questionTopicPill.textContent = q.category || "কনসেপ্ট প্র্যাকটিস";
-  questionPromptText.innerHTML = q.question;
-
-  const progressPercent = ((index + 1) / currentQuestions.length) * 100;
-  examProgressBar.style.width = `${progressPercent}%`;
-  questionProgressLabel.textContent = `প্রশ্ন ${index + 1} / ${currentQuestions.length}`;
-
-  explanationCard.classList.add("hidden");
-
-  // Check Bookmark state
+function renderExam() {
   const bookmarks = getBookmarks();
-  const isBookmarked = bookmarks.some(b => b.id === q.id);
-  markReviewBtn.classList.toggle("btn-bookmarked", isBookmarked);
-  markReviewBtn.textContent = isBookmarked ? "বুকমার্কড ✓" : "বুকমার্ক রাখুন";
-
-  const savedAns = userAnswers[index] || {};
-  const optionLetters = ["ক", "খ", "গ", "ঘ"];
-  
-  optionsContainer.className = `options-container ${isBlurModeActive ? 'blurred' : ''}`;
-  optionsContainer.innerHTML = q.options.map((optText, optIdx) => {
-    const isSelected = savedAns.selectedIndex === optIdx;
-    const isStriked = savedAns.strikedOptions?.includes(optIdx);
-
-    return `
-      <div class="option-item ${isSelected ? 'selected' : ''} ${isStriked ? 'strikethrough' : ''}" data-idx="${optIdx}">
-        <div class="option-left">
-          <div class="option-marker">${optionLetters[optIdx]}</div>
-          <span class="option-text">${optText}</span>
+  examQuestionList.classList.toggle("blurred", isBlurModeActive);
+  examQuestionList.innerHTML = currentQuestions.map((q, i) => `
+    <article class="qcard" data-q="${i}">
+      <div class="qcard-head">
+        <span class="qcard-num">${toBnNum(i + 1)}।</span>
+        <div class="qcard-question">
+          <small>${q.category || ""}</small>
+          <p>${q.question}</p>
         </div>
-        <button class="strike-btn" data-strike-idx="${optIdx}" title="এই অপশনটি নিশ্চিত ভুল হিসেবে কেটে দিন">
-          ✕
-        </button>
+        <button type="button" class="qcard-bookmark" aria-label="বুকমার্ক" aria-pressed="${bookmarks.some(b => b.id === q.id)}">${icon("bookmark", 18)}</button>
       </div>
-    `;
-  }).join("");
+      <div class="qopts">
+        ${q.options.map((text, j) => `
+          <button type="button" class="qopt" data-opt="${j}">
+            <span class="qopt-key">${OPTION_LETTERS[j]}</span>
+            <span class="qopt-text">${text}</span>
+            <span class="qopt-mark"></span>
+          </button>`).join("")}
+      </div>
+      <div class="qcard-extra hidden">
+        <button type="button" class="qcard-toggle" aria-expanded="false">ব্যাখ্যা দেখুন</button>
+        <div class="qcard-explanation hidden">
+          <div>${q.explanation || ""}</div>
+          ${q.twisted ? `<button type="button" class="qcard-toggle qcard-twist">ঘুরিয়ে আসলে কেমন হবে?</button>` : ""}
+        </div>
+      </div>
+    </article>`).join("");
 
-  optionsContainer.querySelectorAll(".option-item").forEach(item => {
-    item.addEventListener("click", (e) => {
-      if (e.target.closest(".strike-btn")) return;
-      const selectedIdx = parseInt(item.dataset.idx);
-      selectOption(selectedIdx);
-    });
-  });
-
-  optionsContainer.querySelectorAll(".strike-btn").forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const strikeIdx = parseInt(btn.dataset.strikeIdx);
-      toggleOptionStrike(strikeIdx);
-    });
-  });
-
-  document.querySelectorAll(".btn-confidence").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.confidence === savedAns.confidence);
-  });
-
-  prevBtn.disabled = index === 0;
-  if (index === currentQuestions.length - 1) {
-    nextBtn.classList.add("hidden");
-    finishExamBtn.classList.remove("hidden");
-  } else {
-    nextBtn.classList.remove("hidden");
-    finishExamBtn.classList.add("hidden");
-  }
-
-  if (savedAns.selectedIndex !== undefined) {
-    showExplanation(q, savedAns.selectedIndex);
-  }
-
-  // Update Desktop Question Palette
-  renderQuestionPalette();
-
-  // Trigger KaTeX render on question change
+  updateExamProgress();
   renderMath();
+}
+
+function updateExamProgress() {
+  const total = currentQuestions.length;
+  const done = currentQuestions.filter((_, i) => userAnswers[i]?.selectedIndex !== undefined).length;
+  examProgressBar.style.width = `${total ? (done / total) * 100 : 0}%`;
+  questionProgressLabel.textContent = `${toBnNum(done)} / ${toBnNum(total)} উত্তর`;
+  renderQuestionPalette();
+}
+
+function getQuestionCard(index) {
+  return examQuestionList.querySelector(`.qcard[data-q="${index}"]`);
+}
+
+function scrollToQuestion(index) {
+  const card = getQuestionCard(index);
+  if (!card) return;
+  currentQIndex = index;
+  const barHeight = document.querySelector("#exam-view .exam-top-bar").offsetHeight;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: card.getBoundingClientRect().top + window.scrollY - barHeight - 20, behavior: calm ? "auto" : "smooth" });
+  renderQuestionPalette();
 }
 
 function renderQuestionPalette() {
   const container = document.getElementById("question-palette-container");
   if (!container) return;
   const bookmarks = getBookmarks();
-  
+
   container.innerHTML = currentQuestions.map((q, idx) => {
-    const isCurrent = idx === currentQIndex;
-    const isAnswered = userAnswers[idx]?.selectedIndex !== undefined;
-    const isBookmarked = bookmarks.some(b => b.id === q.id);
-
     let statusClass = "unanswered";
-    if (isCurrent) statusClass = "current";
-    else if (isAnswered) statusClass = "answered";
-    else if (isBookmarked) statusClass = "bookmarked";
+    if (idx === currentQIndex) statusClass = "current";
+    else if (userAnswers[idx]?.selectedIndex !== undefined) statusClass = "answered";
+    else if (bookmarks.some(b => b.id === q.id)) statusClass = "bookmarked";
 
-    return `
-      <button class="palette-chip ${statusClass}" data-q-idx="${idx}" title="প্রশ্ন ${idx + 1} এ যান">
-        ${idx + 1}
-      </button>
-    `;
+    return `<button type="button" class="palette-chip ${statusClass}" data-q-idx="${idx}" title="প্রশ্ন ${toBnNum(idx + 1)} এ যান">${toBnNum(idx + 1)}</button>`;
   }).join("");
 
   container.querySelectorAll(".palette-chip").forEach(chip => {
-    chip.addEventListener("click", () => {
-      const qIdx = parseInt(chip.dataset.qIdx);
-      currentQIndex = qIdx;
-      loadQuestion(currentQIndex);
+    chip.addEventListener("click", (e) => {
+      e.stopPropagation();
+      examView.classList.remove("palette-open");
+      scrollToQuestion(parseInt(chip.dataset.qIdx));
     });
   });
 }
 
-function selectOption(optIndex) {
-  if (!userAnswers[currentQIndex]) userAnswers[currentQIndex] = {};
-  userAnswers[currentQIndex].selectedIndex = optIndex;
-  if (!userAnswers[currentQIndex].confidence) userAnswers[currentQIndex].confidence = "certain";
+function selectOption(qIndex, optIndex) {
+  const q = currentQuestions[qIndex];
+  const card = getQuestionCard(qIndex);
+  if (!q || !card || optIndex >= q.options.length) return;
+  currentQIndex = qIndex;
 
-  const q = currentQuestions[currentQIndex];
-  showExplanation(q, optIndex);
+  // The solution is revealed on the first pick, so the answer cannot be changed afterwards
+  if (userAnswers[qIndex]?.selectedIndex !== undefined) return;
+  userAnswers[qIndex] = { selectedIndex: optIndex };
 
-  optionsContainer.querySelectorAll(".option-item").forEach((item, idx) => {
-    item.classList.remove("selected", "correct", "wrong");
-    if (idx === optIndex) {
-      item.classList.add(idx === q.correctIndex ? "correct" : "wrong");
-    } else if (idx === q.correctIndex) {
-      item.classList.add("correct");
-    }
+  card.classList.add("answered");
+  card.querySelectorAll(".qopt").forEach((item, idx) => {
+    item.classList.remove("struck");
+    item.setAttribute("aria-disabled", "true");
+    const right = idx === q.correctIndex;
+    if (!right && idx !== optIndex) return;
+    item.classList.add(right ? "correct" : "wrong");
+    item.querySelector(".qopt-mark").innerHTML = `${icon(right ? "check" : "x", 18)}<span class="sr-only">${right ? "সঠিক" : "ভুল"}</span>`;
   });
+  card.querySelector(".qcard-extra").classList.toggle("hidden", !q.explanation);
 
-  if (isBlurModeActive) {
-    optionsContainer.classList.remove("blurred");
-  }
-
-  renderQuestionPalette();
+  updateExamProgress();
 }
 
-function toggleOptionStrike(optIdx) {
-  if (!userAnswers[currentQIndex]) userAnswers[currentQIndex] = {};
-  if (!userAnswers[currentQIndex].strikedOptions) userAnswers[currentQIndex].strikedOptions = [];
-
-  const arr = userAnswers[currentQIndex].strikedOptions;
-  const exists = arr.indexOf(optIdx);
-  if (exists > -1) {
-    arr.splice(exists, 1);
-  } else {
-    arr.push(optIdx);
-  }
-
-  loadQuestion(currentQIndex);
-}
-
-function showExplanation(q, userSelected) {
-  explanationCard.classList.remove("hidden");
-  explanationBodyText.innerHTML = q.explanation;
-
-  if (q.twisted) {
-    twistedQuestionBtn.parentElement.style.display = "block";
-    twistedQuestionBtn.onclick = () => {
-      questionPromptText.innerHTML = `<span style="color:var(--primary-magenta); font-weight:800;">[টুইস্টেড প্রশ্ন] </span>` + q.twisted.question;
-      const optionLetters = ["ক", "খ", "গ", "ঘ"];
-      optionsContainer.innerHTML = q.twisted.options.map((optText, optIdx) => `
-        <div class="option-item ${optIdx === q.twisted.correctIndex ? 'correct' : ''}" data-idx="${optIdx}">
-          <div class="option-left">
-            <div class="option-marker">${optionLetters[optIdx]}</div>
-            <span class="option-text">${optText}</span>
-          </div>
-        </div>
-      `).join("");
-      explanationBodyText.innerHTML = q.twisted.explanation;
-      twistedQuestionBtn.parentElement.style.display = "none";
-      renderMath();
-    };
-  } else {
-    twistedQuestionBtn.parentElement.style.display = "none";
-  }
-
+function showTwisted(card, q) {
+  const box = card.querySelector(".qcard-explanation");
+  box.querySelector(".qcard-twist").remove();
+  box.insertAdjacentHTML("beforeend", `
+    <div class="qcard-twisted">
+      <p><strong>${q.twisted.question}</strong></p>
+      <ul>${q.twisted.options.map((text, j) => `<li class="${j === q.twisted.correctIndex ? "correct" : ""}">${OPTION_LETTERS[j]}. ${text}</li>`).join("")}</ul>
+      <div>${q.twisted.explanation}</div>
+    </div>`);
   renderMath();
+}
+
+function onExamListClick(e) {
+  const card = e.target.closest(".qcard");
+  if (!card) return;
+  const index = parseInt(card.dataset.q);
+  const q = currentQuestions[index];
+  currentQIndex = index;
+
+  if (isBlurModeActive && !card.classList.contains("revealed")) {
+    card.classList.add("revealed");
+    return;
+  }
+
+  const option = e.target.closest(".qopt");
+  if (option) {
+    if (isEliminationModeActive && !card.classList.contains("answered")) {
+      option.classList.toggle("struck");
+    } else {
+      selectOption(index, parseInt(option.dataset.opt));
+    }
+  } else if (e.target.closest(".qcard-bookmark")) {
+    toggleBookmark(q);
+  } else if (e.target.closest(".qcard-twist")) {
+    showTwisted(card, q);
+  } else {
+    const toggle = e.target.closest(".qcard-toggle");
+    if (!toggle) return;
+    const open = card.querySelector(".qcard-explanation").classList.toggle("hidden") === false;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "ব্যাখ্যা লুকান" : "ব্যাখ্যা দেখুন";
+    if (open) renderMath();
+  }
 }
 
 // ==============================================================================
@@ -1387,6 +1309,7 @@ function saveToRevisionBank(wrongQuestions) {
   });
 
   localStorage.setItem("conceptmcq_revision_bank", JSON.stringify(currentBank));
+  updateNotifBadge();
 }
 
 function getBookmarks() {
@@ -1409,12 +1332,13 @@ function toggleBookmark(question) {
   } else {
     bookmarks.push(question);
     isAdded = true;
-    showToast("প্রশ্নটি বুকমার্কে সংরক্ষিত হয়েছে ✓", "success");
+    showToast("প্রশ্নটি বুকমার্কে সংরক্ষিত হয়েছে", "success");
   }
 
   localStorage.setItem("conceptmcq_bookmarks", JSON.stringify(bookmarks));
-  markReviewBtn.classList.toggle("btn-bookmarked", isAdded);
-  markReviewBtn.textContent = isAdded ? "বুকমার্কড ✓" : "বুকমার্ক রাখুন";
+  updateNotifBadge();
+  const index = currentQuestions.findIndex(q => q.id === question.id);
+  getQuestionCard(index)?.querySelector(".qcard-bookmark").setAttribute("aria-pressed", String(isAdded));
 
   renderQuestionPalette();
 }
@@ -1429,8 +1353,6 @@ function submitExam() {
 
   let correctCount = 0;
   let wrongCount = 0;
-  let certainWrong = 0;
-  let guessWrong = 0;
   let failedQuestions = [];
 
   currentQuestions.forEach((q, idx) => {
@@ -1441,8 +1363,6 @@ function submitExam() {
       } else {
         wrongCount++;
         failedQuestions.push(q);
-        if (ans.confidence === "certain") certainWrong++;
-        else guessWrong++;
       }
     }
   });
@@ -1455,104 +1375,204 @@ function submitExam() {
   const penalty = wrongCount * 0.25;
   const netScore = Math.max(0, correctCount - penalty);
 
-  document.getElementById("res-score").textContent = `${correctCount} / ${currentQuestions.length}`;
-  document.getElementById("res-correct").textContent = `${correctCount}টি`;
-  document.getElementById("res-wrong").textContent = `${wrongCount}টি`;
-  document.getElementById("res-net").textContent = netScore.toFixed(2);
+  document.getElementById("res-score").textContent = `${toBnNum(correctCount)} / ${toBnNum(currentQuestions.length)}`;
+  document.getElementById("res-correct").textContent = `${toBnNum(correctCount)}টি`;
+  document.getElementById("res-wrong").textContent = `${toBnNum(wrongCount)}টি`;
+  document.getElementById("res-net").textContent = toBnNum(netScore.toFixed(2));
 
+  const answeredCount = correctCount + wrongCount;
+  const skipped = currentQuestions.length - answeredCount;
   const feedbackEl = document.getElementById("res-confidence-feedback");
-  if (wrongCount === 0) {
-    feedbackEl.innerHTML = `<strong>অসাধারণ পারফরম্যান্স!</strong> আপনার প্রতিটি কনসেপ্ট শতভাগ নির্ভুল ও স্পষ্ট। কোনো নেগেটিভ মার্কিং নেই।`;
+  if (answeredCount === 0) {
+    feedbackEl.textContent = "কোনো প্রশ্নের উত্তর দেওয়া হয়নি, তাই বিশ্লেষণ করার মতো কিছু নেই।";
   } else {
+    const accuracy = Math.round((correctCount / answeredCount) * 100);
     feedbackEl.innerHTML = `
-      আপনি নিশ্চিত থাকা প্রশ্নের একিউরেসি ছিল সন্তোষজনক। তবে 
-      ${guessWrong > 0 ? `<strong>${guessWrong}টি আন্দাজে দাগানো</strong>` : `ভুল`} প্রশ্নের কারণে 
-      <strong>-${penalty.toFixed(2)} নম্বর</strong> নেগেটিভ মার্কিং হয়েছে। 
-      পরীক্ষার হলে দ্বিধাদ্বন্দ্ব থাকা প্রশ্ন বাদ দিয়ে নিশ্চিত প্রশ্নে ফোকাস করাই মেধা তালিকার শীর্ষে থাকার মূল রহস্য।
+      উত্তর দিয়েছেন <strong>${toBnNum(answeredCount)}টি</strong>, বাদ রেখেছেন <strong>${toBnNum(skipped)}টি</strong>।
+      উত্তর দেওয়া প্রশ্নে সঠিকতা <strong>${toBnNum(accuracy)}%</strong>।
+      ${wrongCount > 0 ? `ভুল উত্তরের জন্য <strong>${toBnNum(penalty.toFixed(2))}</strong> নম্বর কাটা গেছে।` : "কোনো নেগেটিভ মার্কিং হয়নি।"}
     `;
   }
+  document.querySelector(".spaced-repetition-alert")?.classList.toggle("hidden", wrongCount === 0);
+  window.scrollTo(0, 0);
+}
+
+// ==============================================================================
+// NOTIFICATIONS (built from what is really in the app and on this device)
+// ==============================================================================
+const NOTIF_PREVIEW = 3;
+let notifShowAll = false;
+
+function getNotifRead() {
+  try {
+    return JSON.parse(localStorage.getItem("conceptmcq_notif_read") || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+
+function markNotifRead(ids) {
+  const read = [...new Set([...getNotifRead(), ...ids])].slice(-50);
+  localStorage.setItem("conceptmcq_notif_read", JSON.stringify(read));
+}
+
+function getNotifications() {
+  const stream = TARGET_CONFIGS.admission.streams.find(s => s.id === currentStreamId);
+  const bank = getRevisionBank();
+  const due = bank.filter(item => item.reviewDate <= Date.now()).length;
+  const marks = getBookmarks().length;
+  const units = getVocabLessonUnits().length;
+
+  return [
+    { id: `test-${new Date().toDateString()}-${currentStreamId}`, icon: "timer", title: "আজকের মডেল টেস্ট",
+      text: `${stream.title} · ${toBnNum(ALL_SAMPLE_QUESTIONS.length)}টি প্রশ্ন · ১৫ মিনিট`,
+      run: () => startLiveExamBtn.click() },
+    { id: `mistake-${bank.length}-${due}`, icon: "rotate-ccw", title: due ? "রিভিশনের সময় হয়েছে" : "ভুল ব্যাংক",
+      text: due ? `${toBnNum(due)}টি ভুল প্রশ্ন আজ আবার দেখুন` : bank.length ? `${toBnNum(bank.length)}টি প্রশ্ন জমা আছে` : "এখনো কোনো ভুল প্রশ্ন জমা হয়নি",
+      run: bank.length ? handleMistakeBankTrigger : null },
+    { id: `vocab-${units}`, icon: "book-a", title: "Vocabulary অনুশীলন",
+      text: `${toBnNum(units)}টি লেসন ইউনিট প্রস্তুত`,
+      run: () => navigateTo("/vocabulary/units") },
+    { id: `bookmark-${marks}`, icon: "bookmark", title: "বুকমার্ক",
+      text: marks ? `${toBnNum(marks)}টি সংরক্ষিত প্রশ্ন` : "এখনো কোনো প্রশ্ন বুকমার্ক করা হয়নি",
+      run: marks ? handleBookmarksTrigger : null },
+    { id: "past-questions-soon", icon: "info", title: "বিগত বছরের প্রশ্ন", text: "শীঘ্রই যোগ হবে", run: null }
+  ];
+}
+
+// only entries the student can act on count as unread
+function getUnreadIds() {
+  const read = getNotifRead();
+  return getNotifications().filter(n => n.run && !read.includes(n.id)).map(n => n.id);
+}
+
+function updateNotifBadge() {
+  const badge = document.querySelector("#notif-btn .notif-badge-num");
+  if (!badge) return;
+  const count = getUnreadIds().length;
+  badge.textContent = toBnNum(count);
+  badge.classList.toggle("hidden", count === 0);
+}
+
+function renderNotifications() {
+  const items = getNotifications();
+  const unread = getUnreadIds();
+  const list = document.getElementById("notif-list");
+  list.innerHTML = items.slice(0, notifShowAll ? items.length : NOTIF_PREVIEW).map(n => `
+    <li>
+      <button type="button" class="notif-item ${unread.includes(n.id) ? "unread" : ""}" data-id="${n.id}">
+        <span class="notif-item-icon">${icon(n.icon, 20)}</span>
+        <span class="notif-item-text"><strong>${n.title}</strong><small>${n.text}</small></span>
+        <span class="notif-dot" aria-hidden="true"></span>
+      </button>
+    </li>`).join("");
+
+  const all = document.getElementById("notif-all");
+  all.textContent = notifShowAll ? "কম দেখুন" : `সব দেখুন (${toBnNum(items.length)})`;
+  all.setAttribute("aria-expanded", String(notifShowAll));
+  all.classList.toggle("hidden", items.length <= NOTIF_PREVIEW);
+  document.getElementById("notif-read-all").disabled = unread.length === 0;
+  updateNotifBadge();
+}
+
+function setupNotifications() {
+  const button = document.getElementById("notif-btn");
+  const backdrop = document.getElementById("notif-backdrop");
+  if (!button || !backdrop) return;
+  const sheet = backdrop.querySelector(".notif-sheet");
+  const head = backdrop.querySelector(".notif-head");
+
+  const close = () => {
+    sheet.style.transform = "";
+    backdrop.classList.add("hidden");
+    button.focus({ preventScroll: true });
+  };
+
+  button.addEventListener("click", () => {
+    const rect = button.getBoundingClientRect();
+    backdrop.style.setProperty("--notif-top", `${rect.bottom + 10}px`);
+    backdrop.style.setProperty("--notif-right", `${Math.max(12, window.innerWidth - rect.right)}px`);
+    notifShowAll = false;
+    renderNotifications();
+    backdrop.classList.remove("hidden");
+    requestAnimationFrame(() => sheet.focus({ preventScroll: true }));
+  });
+
+  backdrop.addEventListener("click", (e) => {
+    if (e.target === backdrop || e.target.closest("#notif-close")) return close();
+    if (e.target.closest("#notif-all")) {
+      notifShowAll = !notifShowAll;
+      return renderNotifications();
+    }
+    if (e.target.closest("#notif-read-all")) {
+      markNotifRead(getUnreadIds());
+      return renderNotifications();
+    }
+    const item = e.target.closest(".notif-item");
+    if (!item) return;
+    const entry = getNotifications().find(n => n.id === item.dataset.id);
+    markNotifRead([item.dataset.id]);
+    renderNotifications();
+    if (entry?.run) {
+      close();
+      entry.run();
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !backdrop.classList.contains("hidden")) close();
+  });
+
+  // Phone: drag the header down to dismiss
+  let startY = null;
+  head.addEventListener("pointerdown", (e) => {
+    if (window.innerWidth > 768 || e.target.closest("button")) return;
+    startY = e.clientY;
+    head.setPointerCapture(e.pointerId);
+    sheet.style.transition = "none";
+  });
+  head.addEventListener("pointermove", (e) => {
+    if (startY !== null) sheet.style.transform = `translateY(${Math.max(0, e.clientY - startY)}px)`;
+  });
+  const release = (e) => {
+    if (startY === null) return;
+    const moved = e.clientY - startY;
+    startY = null;
+    sheet.style.transition = "";
+    if (moved > 90) close();
+    else sheet.style.transform = "";
+  };
+  head.addEventListener("pointerup", release);
+  head.addEventListener("pointercancel", release);
+
+  updateNotifBadge();
 }
 
 // ==============================================================================
 // MODAL & GLOBAL LISTENERS
 // ==============================================================================
 function renderTargetModal() {
-  const targets = Object.values(TARGET_CONFIGS);
-  targetsList.innerHTML = targets.map(t => {
-    const isTargetActive = t.id === modalSelectedTarget;
-    const hasMultipleStreams = t.streams.length > 1;
-
-    let accordionHtml = "";
-    if (hasMultipleStreams) {
-      accordionHtml = `
-        <div class="target-streams-accordion">
-          <div class="modal-stream-label">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-            বিভাগ বা ইউনিট নির্বাচন করুন:
-          </div>
-          <div class="modal-stream-pills-row">
-            ${t.streams.map(stream => {
-              const isStreamActive = isTargetActive && (stream.id === modalSelectedStream);
-              return `
-                <button type="button" class="modal-stream-pill ${isStreamActive ? 'active' : ''}" data-target-id="${t.id}" data-stream-id="${stream.id}">
-                  ${isStreamActive ? '<span class="pill-check">✓</span> ' : ''}${stream.label}
-                </button>
-              `;
-            }).join("")}
-          </div>
-        </div>
-      `;
-    } else {
-      accordionHtml = `
-        <div class="target-streams-accordion">
-          <div class="single-stream-badge">
-            <span>✓ সকল পরীক্ষার্থীদের জন্য উন্মুক্ত পূর্ণাঙ্গ প্রস্তুতি ও মডেল টেস্ট</span>
-          </div>
-        </div>
-      `;
-    }
-
+  if (!targetsList) return;
+  targetsList.innerHTML = TARGET_CONFIGS.admission.streams.map(stream => {
+    const active = stream.id === modalSelectedStream;
     return `
-      <div class="target-option-card ${isTargetActive ? 'active' : ''}" data-target="${t.id}">
-        <div class="target-card-top-row">
-          <div class="target-card-badge">${t.codeBadge}</div>
-          <div class="target-card-info">
-            <h4>${t.label}</h4>
-            <p>${t.desc || 'সিলেবাস ও বিষয়ভিত্তিক মডেল টেস্ট'}</p>
-          </div>
-          <span class="target-check">✓</span>
-        </div>
-        ${accordionHtml}
-      </div>
+      <button type="button" class="unit-option ${active ? 'active' : ''}" data-stream-id="${stream.id}" role="radio" aria-checked="${active}">
+        <span class="unit-option-icon">${icon(stream.icon, 22)}</span>
+        <span class="unit-option-text"><strong>${stream.title}</strong><small>${stream.desc}</small></span>
+        <span class="unit-option-mark">${icon("check", 14)}</span>
+      </button>
     `;
   }).join("");
 
-  // Target card click listeners
-  targetsList.querySelectorAll(".target-option-card").forEach(card => {
-    card.addEventListener("click", (e) => {
-      if (e.target.closest(".modal-stream-pill")) return;
-      
-      const targetId = card.dataset.target;
-      if (modalSelectedTarget !== targetId) {
-        modalSelectedTarget = targetId;
-        const cfg = TARGET_CONFIGS[targetId];
-        modalSelectedStream = cfg.streams[0].id;
-        renderTargetModal();
-      }
-    });
-  });
-
-  // Modal stream pill click listeners
-  targetsList.querySelectorAll(".modal-stream-pill").forEach(pill => {
-    pill.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const targetId = pill.dataset.targetId;
-      const streamId = pill.dataset.streamId;
-      modalSelectedTarget = targetId;
-      modalSelectedStream = streamId;
-      renderTargetModal();
+  // Update selection in place so focus stays and the change can animate
+  targetsList.querySelectorAll(".unit-option").forEach(option => {
+    option.addEventListener("click", () => {
+      modalSelectedStream = option.dataset.streamId;
+      targetsList.querySelectorAll(".unit-option").forEach(o => {
+        const on = o === option;
+        o.classList.toggle("active", on);
+        o.setAttribute("aria-checked", on);
+      });
     });
   });
 }
@@ -1571,7 +1591,6 @@ function closeTargetModalDialog() {
 function setupMobileDock() {
   const dockHome = document.getElementById("dock-home-btn");
   const dockStudy = document.getElementById("dock-study-btn");
-  const dockRevision = document.getElementById("dock-revision-btn");
   const dockProfile = document.getElementById("dock-profile-btn");
 
   if (dockHome) {
@@ -1586,22 +1605,23 @@ function setupMobileDock() {
 
   if (dockStudy) {
     dockStudy.addEventListener("click", () => {
-      startLiveExamBtn.click();
+      dockHome.click();
+      document.getElementById("home-practice")?.scrollIntoView({ behavior: "smooth", block: "start" });
       setActiveDockItem("dock-study-btn");
     });
   }
 
-  if (dockRevision) {
-    dockRevision.addEventListener("click", () => {
-      handleMistakeBankTrigger();
-      setActiveDockItem("dock-revision-btn");
+  const dockExam = document.getElementById("dock-explore-btn");
+  if (dockExam) {
+    dockExam.addEventListener("click", () => {
+      startLiveExamBtn.click();
+      setActiveDockItem("dock-explore-btn");
     });
   }
 
   if (dockProfile) {
     dockProfile.addEventListener("click", () => {
-      openTargetModal();
-      setActiveDockItem("dock-profile-btn");
+      document.getElementById("all-features-modal-backdrop")?.classList.remove("hidden");
     });
   }
 }
@@ -1619,20 +1639,16 @@ function setupKeyboardShortcuts() {
 
     const key = e.key.toLowerCase();
     if (["1", "ক"].includes(key)) {
-      selectOption(0);
+      selectOption(currentQIndex, 0);
     } else if (["2", "খ"].includes(key)) {
-      selectOption(1);
+      selectOption(currentQIndex, 1);
     } else if (["3", "গ"].includes(key)) {
-      selectOption(2);
+      selectOption(currentQIndex, 2);
     } else if (["4", "ঘ"].includes(key)) {
-      selectOption(3);
+      selectOption(currentQIndex, 3);
     } else if (key === "enter") {
-      if (currentQIndex < currentQuestions.length - 1) {
-        currentQIndex++;
-        loadQuestion(currentQIndex);
-      } else {
-        submitExam();
-      }
+      if (document.activeElement?.tagName === "BUTTON") return;
+      scrollToQuestion(Math.min(currentQIndex + 1, currentQuestions.length - 1));
     } else if (key === "b") {
       const q = currentQuestions[currentQIndex];
       if (q) toggleBookmark(q);
@@ -1640,6 +1656,8 @@ function setupKeyboardShortcuts() {
       toggleBlurBtn.click();
     } else if (key === "s") {
       toggleStrikeBtn.click();
+    } else if (key === "escape") {
+      examView.classList.remove("palette-open");
     }
   });
 }
@@ -1674,7 +1692,7 @@ function handleBookmarksTrigger() {
 // CUSTOM CONCEPT & CHAPTER QUIZ BUILDER LOGIC
 // ==============================================================================
 function openCustomQuizModal(preselectedSubjectId = null) {
-  const target = TARGET_CONFIGS[currentTargetId] || TARGET_CONFIGS.ssc;
+  const target = TARGET_CONFIGS[currentTargetId] || TARGET_CONFIGS.admission;
   const currentSubjects = target.subjects[currentStreamId] || target.subjects[target.streams[0]?.id] || [];
 
   const subjectList = [];
@@ -1761,7 +1779,8 @@ function startCustomQuizFromSelection() {
     filtered = ALL_SAMPLE_QUESTIONS.filter(q => q.subjectId === subId);
   }
   if (filtered.length === 0) {
-    filtered = [...ALL_SAMPLE_QUESTIONS];
+    showToast(`${subName}: প্রশ্ন শীঘ্রই যোগ হবে`, "info");
+    return;
   }
 
   currentQuestions = [...filtered].sort(() => 0.5 - Math.random()).slice(0, selectedQuizCount);
@@ -1823,6 +1842,17 @@ function showPage(viewId) {
     }
   });
 
+  // Focused full-screen compact mode across ALL Vocabulary views (keeps Banglalink Home untouched)
+  const vocabViews = ["vocab-home-view", "vocab-units-view", "vocab-unit-view", "vocab-practice-view"];
+  const isFocusedVocab = vocabViews.includes(viewId);
+  const telcoHeader = document.querySelector(".header.telco-header");
+  const mobileDock = document.getElementById("mobile-dock");
+  const mascotBtn = document.getElementById("floating-study-buddy-btn");
+  if (telcoHeader) telcoHeader.classList.toggle("hidden", isFocusedVocab);
+  if (mobileDock) mobileDock.classList.toggle("hidden", isFocusedVocab);
+  if (mascotBtn) mascotBtn.classList.toggle("hidden", isFocusedVocab);
+  document.body.classList.toggle("vocab-unit-focused", isFocusedVocab);
+
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
@@ -1836,13 +1866,6 @@ function handleRoute(pathname) {
   }
 
   if (cleanPath === "/vocabulary") {
-    if (currentTargetId !== "admission" || currentStreamId !== "b_unit") {
-      currentTargetId = "admission";
-      currentStreamId = "b_unit";
-      localStorage.setItem("conceptmcq_target", "admission");
-      localStorage.setItem("conceptmcq_stream", "b_unit");
-      renderTargetUI();
-    }
     renderVocabHomePage();
     showPage("vocab-home-view");
     return;
@@ -1882,6 +1905,42 @@ function navigateTo(path, push = true) {
   handleRoute(path);
 }
 
+// Vocabulary-Only Home (/)
+function renderVocabOnlyHome() {
+  const container = document.getElementById("vocab-only-home-list");
+  if (!container) return;
+
+  const lessonUnits = getVocabLessonUnits();
+  const countBadge = document.getElementById("vocab-only-count-badge");
+  if (countBadge) countBadge.textContent = `${toBnNum(lessonUnits.length)}টি ইউনিট`;
+
+  const badgeColors = ['vmu-badge-blue', 'vmu-badge-pink', 'vmu-badge-green', 'vmu-badge-purple'];
+
+  container.innerHTML = lessonUnits.map((unit, idx) => {
+    const unitSlug = unit.lesson_unit.toLowerCase().replace(/\s+/g, "_");
+    const badgeClass = badgeColors[idx % badgeColors.length];
+    return `
+      <div class="vocab-minimal-unit-card" data-slug="${unitSlug}" style="cursor:pointer;">
+        <div class="vmu-header-row" style="margin-bottom:0;">
+          <div class="vmu-num-badge ${badgeClass}">${toBnNum(unit.sort_order)}</div>
+          <div class="vmu-info">
+            <h3 class="vmu-title">${unit.lesson_unit}</h3>
+            <span class="vmu-count">${toBnNum(unit.words.length)}টি শব্দ</span>
+          </div>
+          <span class="vtf-arrow">›</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  container.querySelectorAll(".vocab-minimal-unit-card").forEach(card => {
+    card.addEventListener("click", () => {
+      currentVocabUnitMode = "browse";
+      navigateTo(`/vocabulary/units/${card.dataset.slug}`);
+    });
+  });
+}
+
 // Page 1: Vocabulary Home (/vocabulary)
 function renderVocabHomePage() {
   const lessonUnits = getVocabLessonUnits();
@@ -1891,19 +1950,19 @@ function renderVocabHomePage() {
   const mistakes = getVocabMistakes();
   
   const unitsCountEl = document.getElementById("vocab-home-units-count");
-  if (unitsCountEl) unitsCountEl.textContent = `${totalUnits}টি ইউনিট`;
+  if (unitsCountEl) unitsCountEl.textContent = `${toBnNum(totalUnits)}টি ইউনিট`;
 
   const wordsCountEl = document.getElementById("vocab-home-words-count");
-  if (wordsCountEl) wordsCountEl.textContent = `${totalWords}টি শব্দ`;
+  if (wordsCountEl) wordsCountEl.textContent = `${toBnNum(totalWords)}টি শব্দ`;
 
   const mistakesCountEl = document.getElementById("vocab-home-mistakes-count");
-  if (mistakesCountEl) mistakesCountEl.textContent = `${mistakes.length}টি ভুল শব্দ`;
+  if (mistakesCountEl) mistakesCountEl.textContent = `${toBnNum(mistakes.length)}টি ভুল শব্দ`;
 
   const statsProgressEl = document.getElementById("vocab-home-stats-progress");
   if (statsProgressEl) {
     const masteredCount = getMasteredVocabCount();
     const pct = totalWords > 0 ? Math.round((masteredCount / totalWords) * 100) : 0;
-    statsProgressEl.textContent = `${pct}% সম্পন্ন`;
+    statsProgressEl.textContent = `${toBnNum(pct)}% সম্পন্ন`;
   }
 }
 
@@ -1924,7 +1983,7 @@ function renderVocabUnitsListPage() {
 
   const summarySub = document.getElementById("vocab-units-summary-sub");
   if (summarySub) {
-    summarySub.textContent = `ইংরেজি • ${toBnNum(lessonUnits.length)}টি ইউনিট • ${toBnNum(totalWords)}টি শব্দ`;
+    summarySub.textContent = `${toBnNum(lessonUnits.length)}টি ইউনিট • ${toBnNum(totalWords)}টি শব্দ`;
   }
 
   // Flashcard top option: allow selecting flashcard right at the start
@@ -1979,14 +2038,16 @@ function renderVocabUnitsListPage() {
   container.querySelectorAll(".vmu-btn-practice").forEach(btn => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      navigateTo(`/vocabulary/units/${btn.dataset.slug}/practice`);
+      currentVocabUnitMode = "browse";
+      navigateTo(`/vocabulary/units/${btn.dataset.slug}`);
     });
   });
 
   container.querySelectorAll(".vmu-btn-exam").forEach(btn => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      startVocabularyQuizForUnit(btn.dataset.name, btn.dataset.slug);
+      currentVocabUnitMode = "quiz";
+      navigateTo(`/vocabulary/units/${btn.dataset.slug}`);
     });
   });
 }
@@ -2036,20 +2097,38 @@ function renderVocabUnitDetailPage(unitId) {
   if (headerTitle) headerTitle.textContent = unit.lesson_unit;
 
   const headerCount = document.getElementById("vocab-unit-header-count");
-  if (headerCount) headerCount.textContent = `${unit.words.length}টি শব্দ`;
+  if (headerCount) headerCount.textContent = `${toBnNum(unit.words.length)}টি শব্দ`;
 
   const modeSelector = document.getElementById("vocab-modes-selector");
   if (modeSelector) {
-    modeSelector.querySelectorAll(".vuc-mode, .vocab-mode-card").forEach(btn => {
+    modeSelector.querySelectorAll(".vuc-mode[data-mode], .vocab-mode-card[data-mode]").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.mode === currentVocabUnitMode);
       btn.onclick = () => {
-        modeSelector.querySelectorAll(".vuc-mode, .vocab-mode-card").forEach(b => b.classList.remove("active"));
+        modeSelector.querySelectorAll(".vuc-mode[data-mode], .vocab-mode-card[data-mode]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentVocabUnitMode = btn.dataset.mode;
         // Words are loaded ONLY when a mode is selected:
         renderVocabUnitModeContent(unit, currentVocabUnitMode);
       };
     });
+  }
+
+  // 4th box in mode bar: Show/Hide Answers toggle
+  const topToggleBtn = document.getElementById("vuc-toggle");
+  const topToggleLabel = document.getElementById("vuc-toggle-label");
+  function syncTopToggleUI() {
+    if (topToggleBtn) topToggleBtn.classList.toggle("on", vocabUnitMemory.showAnswers);
+    if (topToggleLabel) topToggleLabel.textContent = vocabUnitMemory.showAnswers ? "উত্তর অন" : "উত্তর অফ";
+  }
+  if (topToggleBtn) {
+    syncTopToggleUI();
+    topToggleBtn.onclick = () => {
+      vocabUnitMemory.showAnswers = !vocabUnitMemory.showAnswers;
+      syncTopToggleUI();
+      if (currentVocabUnitMode === "browse" || currentVocabUnitMode === "quiz") {
+        renderVocabUnitModeContent(unit, currentVocabUnitMode);
+      }
+    };
   }
 
   // Render the currently selected mode (defaults to 'browse')
@@ -2061,21 +2140,44 @@ function renderVocabUnitModeContent(unit, mode) {
   const container = document.getElementById("vocab-unit-mode-content");
   if (!container) return;
 
-  if (mode === "browse") {
-    // Mode 1: "শব্দ দেখা" - Compact & Responsive Question Cards with In-Memory State
+  if (mode === "browse" || mode === "quiz") {
+    // Both "শব্দ দেখা" and "কুইজ" render ALL questions serially on one scrollable page
+    const isQuizMode = (mode === "quiz");
     const questions = getUnitPracticeQuestions(unit);
     const labels = ['ক', 'খ', 'গ', 'ঘ'];
 
+    const getScoreStats = () => {
+      let correct = 0;
+      let answered = 0;
+      questions.forEach(q => {
+        const ans = vocabUnitMemory.answers.get(q.id);
+        if (ans !== undefined) {
+          answered++;
+          if (ans.isCorrect) correct++;
+        }
+      });
+      return { correct, answered, total: questions.length };
+    };
+
+    const stats = getScoreStats();
+    const allUnits = getVocabLessonUnits();
+    const currentIdx = allUnits.findIndex(u => u.lesson_unit === unit.lesson_unit);
+    const nextUnit = (currentIdx > -1 && currentIdx + 1 < allUnits.length) ? allUnits[currentIdx + 1] : null;
+    const nextUnitSlug = nextUnit ? nextUnit.lesson_unit.toLowerCase().replace(/\s+/g, "_") : null;
+
     container.innerHTML = `
-      <div class="vuc-toggle ${vocabUnitMemory.showAnswers ? 'on' : ''}" id="vuc-toggle">
-        <span class="dot"></span>
-        <span id="vuc-toggle-label">${vocabUnitMemory.showAnswers ? 'উত্তর অন' : 'উত্তর অফ'}</span>
-      </div>
       <div class="vuc-list" id="vuc-list"></div>
     `;
 
-    const toggle = container.querySelector("#vuc-toggle");
     const list = container.querySelector("#vuc-list");
+    const scoreBadge = null;
+    const resetBtn = container.querySelector("#vuc-quiz-reset");
+
+    function updateScoreUI() {
+      if (!scoreBadge) return;
+      const s = getScoreStats();
+      scoreBadge.textContent = `স্কোর: ${toBnNum(s.correct)}/${toBnNum(s.total)}`;
+    }
 
     function renderQuestions() {
       list.innerHTML = "";
@@ -2085,8 +2187,8 @@ function renderVocabUnitModeContent(unit, mode) {
         card.dataset.qid = q.id;
 
         card.innerHTML = `
-          <div class="vuc-q-num">Question ${toBnNum(qi + 1)}</div>
-          <div class="vuc-q-text">${q.question || q.text}</div>
+          <div class="vuc-q-head"><span class="vuc-q-num">${toBnNum(qi + 1)}।</span>
+          <p class="vuc-q-text">${q.question || q.text}</p></div>
           <div class="vuc-opts"></div>
           <div class="vuc-ans-note"></div>
         `;
@@ -2108,20 +2210,19 @@ function renderVocabUnitModeContent(unit, mode) {
             <span class="mark"></span>
           `;
 
-          // If already answered or showAnswers is on
           if (hasAnswered) {
             btn.disabled = true;
             if (oi === correctIndex) {
               btn.classList.add("right");
-              btn.querySelector(".mark").textContent = "✓";
+              btn.querySelector(".mark").innerHTML = icon("check", 16);
             } else if (oi === existingAnswer.selectedIndex && !existingAnswer.isCorrect) {
               btn.classList.add("wrong");
-              btn.querySelector(".mark").textContent = "✗";
+              btn.querySelector(".mark").innerHTML = icon("x", 16);
             }
           } else if (vocabUnitMemory.showAnswers) {
             if (oi === correctIndex) {
               btn.classList.add("right");
-              btn.querySelector(".mark").textContent = "✓";
+              btn.querySelector(".mark").innerHTML = icon("check", 16);
             }
           }
 
@@ -2130,31 +2231,30 @@ function renderVocabUnitModeContent(unit, mode) {
             const isCorrect = (oi === correctIndex);
             vocabUnitMemory.answers.set(q.id, { selectedIndex: oi, isCorrect });
 
-            // Disable all options in this card
             opts.querySelectorAll(".vuc-opt").forEach(b => b.disabled = true);
 
             if (isCorrect) {
               btn.classList.add("right", "pop");
-              btn.querySelector(".mark").textContent = "✓";
+              btn.querySelector(".mark").innerHTML = icon("check", 16);
               note.textContent = "সঠিক উত্তর!";
               note.className = "vuc-ans-note ok";
             } else {
               btn.classList.add("wrong");
-              btn.querySelector(".mark").textContent = "✗";
+              btn.querySelector(".mark").innerHTML = icon("x", 16);
               const correctBtn = opts.children[correctIndex];
               if (correctBtn) {
                 correctBtn.classList.add("right");
-                correctBtn.querySelector(".mark").textContent = "✓";
+                correctBtn.querySelector(".mark").innerHTML = icon("check", 16);
               }
               note.textContent = "ভুল — সঠিক উত্তর সবুজ দেখানো হয়েছে";
               note.className = "vuc-ans-note bad";
             }
+            updateScoreUI();
           });
 
           opts.appendChild(btn);
         });
 
-        // Show note if previously answered
         if (hasAnswered) {
           if (existingAnswer.isCorrect) {
             note.textContent = "সঠিক উত্তর!";
@@ -2169,12 +2269,10 @@ function renderVocabUnitModeContent(unit, mode) {
       });
     }
 
-    if (toggle) {
-      toggle.addEventListener("click", () => {
-        vocabUnitMemory.showAnswers = !vocabUnitMemory.showAnswers;
-        toggle.classList.toggle("on", vocabUnitMemory.showAnswers);
-        const label = toggle.querySelector("#vuc-toggle-label");
-        if (label) label.textContent = vocabUnitMemory.showAnswers ? "উত্তর অন" : "উত্তর অফ";
+    if (resetBtn) {
+      resetBtn.addEventListener("click", () => {
+        vocabUnitMemory.answers.clear();
+        updateScoreUI();
         renderQuestions();
       });
     }
@@ -2183,32 +2281,13 @@ function renderVocabUnitModeContent(unit, mode) {
   } else if (mode === "flashcards") {
     // Mode 2: "ফ্ল্যাশকার্ড"
     renderFlashcardViewer(unit, container);
-  } else if (mode === "quiz") {
-    // Mode 3: "কুইজ"
-    container.innerHTML = `
-      <div class="vocab-quiz-intro-card">
-        <div class="vqi-icon">⚡</div>
-        <h3 class="vqi-title">${unit.lesson_unit} কুইজ প্র্যাকটিস</h3>
-        <p class="vqi-desc">এই ইউনিটের শব্দার্থ, সিনোনিম ও অ্যান্টোনিম ভিত্তিক মডেল টেস্ট দিয়ে আপনার প্রস্তুতি যাচাই করুন।</p>
-        <button class="vocab-quiz-btn" id="direct-quiz-start-btn" style="padding: 14px 28px; font-size: 15px; margin-top: 14px;">
-          পরীক্ষা শুরু করুন (১০ মিনিট) →
-        </button>
-      </div>
-    `;
-    const directQuizBtn = document.getElementById("direct-quiz-start-btn");
-    if (directQuizBtn) {
-      directQuizBtn.addEventListener("click", () => {
-        const uId = unit.lesson_unit.toLowerCase().replace(/\s+/g, "_");
-        startVocabularyQuizForUnit(unit.lesson_unit, uId);
-      });
-    }
   } else if (mode === "mistakes") {
     // Mode 4: "এই Unit-এর ভুল শব্দ"
     const mistakes = getVocabMistakesForUnit(unit.lesson_unit);
     if (mistakes.length === 0) {
       container.innerHTML = `
         <div class="vocab-empty-mistakes">
-          <div class="vem-icon">🎉</div>
+          <div class="vem-icon">${icon("party-popper", 40)}</div>
           <h4>এই ইউনিটে কোনো ভুল শব্দ নেই!</h4>
           <p>আপনি ${unit.lesson_unit}-এর সবগুলো শব্দ চমৎকারভাবে আয়ত্ত করেছেন অথবা এখনও কুইজ দেননি।</p>
           <button class="vocab-quiz-btn" id="mistake-start-quiz-btn" style="margin-top: 12px;">
@@ -2265,7 +2344,7 @@ function renderFlashcardViewer(unit, container) {
         <div class="flashcard-front">
           <span class="fc-headword">${currentWord.word}</span>
           ${currentWord.part_of_speech ? `<span class="fc-pos">(${currentWord.part_of_speech})</span>` : ''}
-          <span class="fc-tap-prompt">অর্থ ও বিস্তারিত দেখতে কার্ডে ট্যাপ করুন 👆</span>
+          <span class="fc-tap-prompt">অর্থ ও বিস্তারিত দেখতে কার্ডে ট্যাপ করুন</span>
         </div>
 
         <!-- Back side: Bengali meaning, English meaning, synonyms, example -->
@@ -2287,13 +2366,13 @@ function renderFlashcardViewer(unit, container) {
 
       <div class="flashcard-controls">
         <button type="button" class="fc-nav-btn" id="fc-prev-btn" ${currentFlashcardIndex === 0 ? 'disabled' : ''}>
-          ← পূর্ববর্তী
+          ${icon("arrow-left", 16)} পূর্ববর্তী
         </button>
         <button type="button" class="fc-flip-btn" id="fc-flip-btn">
-          ${isFlashcardFlipped ? 'সামনে দেখুন' : 'অর্থ উল্টান 🔄'}
+          ${isFlashcardFlipped ? 'সামনে দেখুন' : 'অর্থ উল্টান'}
         </button>
         <button type="button" class="fc-nav-btn" id="fc-next-btn" ${currentFlashcardIndex === total - 1 ? 'disabled' : ''}>
-          পরবর্তী →
+          পরবর্তী ${icon("arrow-right", 16)}
         </button>
       </div>
     </div>
@@ -2305,7 +2384,7 @@ function renderFlashcardViewer(unit, container) {
       isFlashcardFlipped = !isFlashcardFlipped;
       cardEl.classList.toggle("flipped", isFlashcardFlipped);
       const flipBtn = document.getElementById("fc-flip-btn");
-      if (flipBtn) flipBtn.textContent = isFlashcardFlipped ? 'সামনে দেখুন' : 'অর্থ উল্টান 🔄';
+      if (flipBtn) flipBtn.textContent = isFlashcardFlipped ? 'সামনে দেখুন' : 'অর্থ উল্টান';
     });
   }
 
@@ -2314,7 +2393,7 @@ function renderFlashcardViewer(unit, container) {
     flipBtn.addEventListener("click", () => {
       isFlashcardFlipped = !isFlashcardFlipped;
       if (cardEl) cardEl.classList.toggle("flipped", isFlashcardFlipped);
-      flipBtn.textContent = isFlashcardFlipped ? 'সামনে দেখুন' : 'অর্থ উল্টান 🔄';
+      flipBtn.textContent = isFlashcardFlipped ? 'সামনে দেখুন' : 'অর্থ উল্টান';
     });
   }
 
@@ -2522,7 +2601,7 @@ function renderVocabUnitPracticePage(unitId) {
       localStorage.setItem("conceptmcq_vocab_read_questions", JSON.stringify([...readSet]));
       updatePracticeProgressBar();
       renderQuestionsList();
-      showToast("সবগুলো প্রশ্ন পড়া হয়েছে হিসেবে চিহ্নিত হয়েছে ✓", "success");
+      showToast("সবগুলো প্রশ্ন পড়া হয়েছে হিসেবে চিহ্নিত হয়েছে", "success");
     };
   }
 
@@ -2586,18 +2665,18 @@ function renderVocabUnitPracticePage(unitId) {
         <div class="vocab-practice-q-card" id="vpq-${q.id}" data-qid="${q.id}">
           <div class="vpq-top-row">
             <div class="vpq-meta-left">
-              <span class="vpq-q-title">Question ${toBnNum(idx + 1)}</span>
+              <span class="vpq-q-title">${toBnNum(idx + 1)}।</span>
               ${isWrong ? '<span class="vpq-wrong-pill">ভুল</span>' : ''}
             </div>
             <div class="vpq-meta-actions">
               <button type="button" class="vpq-icon-circle-btn vpq-read-btn ${isRead ? 'active-read' : ''}" data-qid="${q.id}" title="পড়া হয়েছে">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                ${icon("check", 16)}
               </button>
               <button type="button" class="vpq-icon-circle-btn vpq-bookmark-btn ${isBookmarked ? 'active-bm' : ''}" data-qid="${q.id}" title="বুকমার্ক">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                ${icon("bookmark", 16)}
               </button>
               <button type="button" class="vpq-icon-circle-btn vpq-flag-btn ${isFlagged ? 'active-flag' : ''}" data-qid="${q.id}" title="ফ্ল্যাগ করুন">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="${isFlagged ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>
+                ${icon("flag", 16)}
               </button>
             </div>
           </div>
@@ -2613,10 +2692,10 @@ function renderVocabUnitPracticePage(unitId) {
               if (showResult) {
                 if (oIdx === q.correctIndex) {
                   optStateClass = "correct-option";
-                  statusSymbol = '<span class="vpq-opt-status correct">✓</span>';
+                  statusSymbol = `<span class="vpq-opt-status correct">${icon("check", 16)}</span>`;
                 } else if (hasAnswered && oIdx === selectedIdx && oIdx !== q.correctIndex) {
                   optStateClass = "wrong-option";
-                  statusSymbol = '<span class="vpq-opt-status wrong">✕</span>';
+                  statusSymbol = `<span class="vpq-opt-status wrong">${icon("x", 16)}</span>`;
                 }
               }
 
@@ -2703,6 +2782,97 @@ function renderVocabUnitPracticePage(unitId) {
   renderQuestionsList();
 }
 
+// Subject-agnostic content batch importer (supports 5-7 day vocabulary drops & future subjects)
+const CONTENT_IMPORT_BATCHES = [];
+
+function importContentBatch(batch) {
+  if (!batch || !Array.isArray(batch.items)) return 0;
+  CONTENT_IMPORT_BATCHES.push({
+    batch_id: batch.batch_id || `batch_${Date.now()}`,
+    subject: batch.subject || "vocabulary",
+    imported_at: batch.imported_at || new Date().toISOString(),
+    content_version: batch.content_version || 1,
+    count: batch.items.length
+  });
+
+  let added = 0;
+  batch.items.forEach(item => {
+    const normalized = {
+      ...item,
+      subject: item.subject || batch.subject || "vocabulary",
+      section: item.section || batch.section || "vocabulary",
+      admission_unit: item.admission_unit || batch.admission_unit || "kha",
+      content_version: item.content_version || batch.content_version || 1
+    };
+    const existingIdx = VOCAB_ITEMS.findIndex(v => v.id === normalized.id);
+    if (existingIdx > -1) {
+      VOCAB_ITEMS[existingIdx] = normalized;
+    } else {
+      VOCAB_ITEMS.push(normalized);
+      added++;
+    }
+  });
+  return added;
+}
+
+// Universal adapter: builds MCQ questions from any subject's content items
+function buildQuestionsFromContentItems(items, subjectId = "vocabulary", unitLabel = "Unit 1") {
+  const unitSlug = unitLabel.toLowerCase().replace(/\s+/g, "_");
+  const pool = VOCAB_ITEMS.length > 0 ? VOCAB_ITEMS : items;
+
+  return items.map((item) => {
+    // If item already carries explicit MCQ fields (for other subjects or pre-authored items)
+    if (item.question && Array.isArray(item.options) && item.options.length >= 2) {
+      return {
+        id: item.id,
+        subjectId: item.subjectId || subjectId,
+        chapterId: item.chapterId || unitSlug,
+        conceptId: item.conceptId || item.id,
+        category: item.category || `${subjectId} (${unitLabel})`,
+        question: item.question,
+        options: item.options,
+        correctIndex: item.correctIndex ?? 0,
+        explanation: item.explanation || "",
+        content_version: item.content_version || 1
+      };
+    }
+
+    // Build vocabulary MCQ from standardized vocab_items schema
+    const otherWords = pool.filter(o => o.id !== item.id);
+    const wrongDistractors = otherWords.slice(0, 3).map(o => o.meaning_bn);
+    const correctText = item.meaning_bn;
+    const allOpts = [correctText, ...wrongDistractors].filter(Boolean);
+    allOpts.sort();
+    const correctIdx = allOpts.indexOf(correctText);
+
+    return {
+      id: `q_gen_${item.id}`,
+      subjectId,
+      chapterId: unitSlug,
+      conceptId: item.id,
+      category: `${item.subject || subjectId} (${unitLabel})`,
+      question: `What is the appropriate meaning or context of '${item.word}'?`,
+      options: allOpts,
+      correctIndex: correctIdx,
+      explanation: `
+        <strong>শব্দার্থ ও কনসেপ্ট:</strong><br>
+        • <strong>${item.word} (${item.part_of_speech || 'noun'}):</strong> ${item.meaning_bn}<br>
+        ${item.meaning_en ? `• <em>${item.meaning_en}</em><br>` : ''}
+        ${(item.synonyms && item.synonyms.length) ? `• <strong>Synonyms:</strong> ${item.synonyms.join(", ")}<br>` : ''}
+        ${(item.antonyms && item.antonyms.length) ? `• <strong>Antonyms:</strong> ${item.antonyms.join(", ")}<br>` : ''}
+        ${item.example ? `• <strong>Example:</strong> "${item.example}"<br>` : ''}
+        ${item.source ? `• <strong>উৎস:</strong> ${item.source}` : ''}
+      `,
+      content_version: item.content_version || 1
+    };
+  });
+}
+
+window.ConceptContentImporter = {
+  importBatch: importContentBatch,
+  getBatches: () => [...CONTENT_IMPORT_BATCHES]
+};
+
 function getUnitPracticeQuestions(unit) {
   const unitSlug = unit.lesson_unit.toLowerCase().replace(/\s+/g, "_");
   const directQuestions = ALL_SAMPLE_QUESTIONS.filter(q => 
@@ -2714,52 +2884,21 @@ function getUnitPracticeQuestions(unit) {
   );
 
   const existingConceptIds = new Set(directQuestions.map(q => q.conceptId || q.id));
-  const generatedQuestions = [];
-
-  unit.words.forEach((w) => {
-    if (!existingConceptIds.has(w.id)) {
-      const otherWords = VOCAB_ITEMS.filter(item => item.id !== w.id);
-      const wrongDistractors = otherWords.slice(0, 3).map(o => o.meaning_bn);
-
-      const allOpts = [w.meaning_bn, ...wrongDistractors];
-      const correctText = w.meaning_bn;
-      allOpts.sort();
-      const correctIdx = allOpts.indexOf(correctText);
-
-      generatedQuestions.push({
-        id: `q_gen_${w.id}`,
-        subjectId: "vocabulary",
-        chapterId: unitSlug,
-        conceptId: w.id,
-        category: `Vocabulary (${unit.lesson_unit})`,
-        question: `What is the appropriate meaning or context of the word '${w.word}'?`,
-        options: allOpts,
-        correctIndex: correctIdx,
-        explanation: `
-          <strong>শব্দার্থ ও কনসেপ্ট:</strong><br>
-          • <strong>${w.word} (${w.part_of_speech || 'noun'}):</strong> ${w.meaning_bn}<br>
-          ${w.meaning_en ? `• <em>${w.meaning_en}</em><br>` : ''}
-          ${(w.synonyms && w.synonyms.length) ? `• <strong>Synonyms:</strong> ${w.synonyms.join(", ")}<br>` : ''}
-          ${(w.antonyms && w.antonyms.length) ? `• <strong>Antonyms:</strong> ${w.antonyms.join(", ")}<br>` : ''}
-          ${w.example ? `• <strong>Example:</strong> "${w.example}"<br>` : ''}
-          ${w.source ? `• <strong>উৎস:</strong> ${w.source}` : ''}
-        `
-      });
-    }
-  });
+  const remainingItems = unit.words.filter(w => !existingConceptIds.has(w.id));
+  const generatedQuestions = buildQuestionsFromContentItems(remainingItems, "vocabulary", unit.lesson_unit);
 
   return [...directQuestions, ...generatedQuestions];
 }
 
 function setupEventListeners() {
-  targetSwitcherBtn.addEventListener("click", openTargetModal);
-  closeTargetModal.addEventListener("click", closeTargetModalDialog);
+  if (targetSwitcherBtn) targetSwitcherBtn.addEventListener("click", openTargetModal);
+  if (closeTargetModal) closeTargetModal.addEventListener("click", closeTargetModalDialog);
   
-  targetModal.addEventListener("click", (e) => {
+  if (targetModal) targetModal.addEventListener("click", (e) => {
     if (e.target === targetModal) closeTargetModalDialog();
   });
 
-  confirmTargetBtn.addEventListener("click", () => {
+  if (confirmTargetBtn) confirmTargetBtn.addEventListener("click", () => {
     currentTargetId = modalSelectedTarget;
     currentStreamId = modalSelectedStream;
     localStorage.setItem("conceptmcq_target", currentTargetId);
@@ -2767,13 +2906,12 @@ function setupEventListeners() {
     renderTargetUI();
     closeTargetModalDialog();
     
-    const targetObj = TARGET_CONFIGS[currentTargetId];
-    const streamObj = targetObj?.streams.find(s => s.id === currentStreamId) || targetObj?.streams[0];
-    const streamText = (targetObj && targetObj.streams.length > 1 && streamObj) ? ` (${streamObj.label})` : "";
-    showToast(`আপনার লক্ষ্য ও বিভাগ নিশ্চিত হয়েছে: ${targetObj?.label || ""}${streamText}`, "success");
+    const streamObj = TARGET_CONFIGS.admission.streams.find(s => s.id === currentStreamId);
+    showToast(`${streamObj.title} বেছে নেওয়া হয়েছে`, "success");
   });
 
-  document.getElementById("logo-btn").addEventListener("click", () => {
+  const logoBtnEl = document.getElementById("logo-btn");
+  if (logoBtnEl) logoBtnEl.addEventListener("click", () => {
     clearInterval(examTimer);
     examView.classList.add("hidden");
     resultView.classList.add("hidden");
@@ -2781,7 +2919,7 @@ function setupEventListeners() {
     setActiveDockItem("dock-home-btn");
   });
 
-  startLiveExamBtn.addEventListener("click", () => {
+  if (startLiveExamBtn) startLiveExamBtn.addEventListener("click", () => {
     currentQuestions = [...ALL_SAMPLE_QUESTIONS];
     document.getElementById("exam-category-badge").textContent = "আজকের লাইভ মডেল টেস্ট";
     currentExamMode = "live";
@@ -2797,22 +2935,21 @@ function setupEventListeners() {
     }
   });
 
-  nextBtn.addEventListener("click", () => {
-    if (currentQIndex < currentQuestions.length - 1) {
-      currentQIndex++;
-      loadQuestion(currentQIndex);
-    }
+  examQuestionList.addEventListener("click", onExamListClick);
+
+  questionProgressLabel.addEventListener("click", (e) => {
+    e.stopPropagation();
+    examView.classList.toggle("palette-open");
   });
 
-  prevBtn.addEventListener("click", () => {
-    if (currentQIndex > 0) {
-      currentQIndex--;
-      loadQuestion(currentQIndex);
-    }
+  examView.addEventListener("click", (e) => {
+    if (!e.target.closest(".exam-sidebar-col")) examView.classList.remove("palette-open");
   });
 
   finishExamBtn.addEventListener("click", () => {
-    if (confirm("আপনি কি পরীক্ষা জমা দিতে প্রস্তুত?")) {
+    const left = currentQuestions.filter((_, i) => userAnswers[i]?.selectedIndex === undefined).length;
+    const ask = left > 0 ? `${toBnNum(left)}টি প্রশ্ন বাকি আছে। তবুও জমা দেবেন?` : "আপনি কি পরীক্ষা জমা দিতে প্রস্তুত?";
+    if (confirm(ask)) {
       submitExam();
     }
   });
@@ -2830,40 +2967,30 @@ function setupEventListeners() {
   toggleBlurBtn.addEventListener("click", () => {
     isBlurModeActive = !isBlurModeActive;
     toggleBlurBtn.classList.toggle("active", isBlurModeActive);
-    optionsContainer.classList.toggle("blurred", isBlurModeActive);
+    toggleBlurBtn.setAttribute("aria-pressed", String(isBlurModeActive));
+    examQuestionList.classList.toggle("blurred", isBlurModeActive);
+    showToast(isBlurModeActive ? "অপশন ঢাকা হলো, প্রশ্নে চাপ দিলে দেখা যাবে" : "অপশন আবার দেখা যাচ্ছে", "info");
   });
 
   toggleStrikeBtn.addEventListener("click", () => {
     isEliminationModeActive = !isEliminationModeActive;
     toggleStrikeBtn.classList.toggle("active", isEliminationModeActive);
-  });
-
-  markReviewBtn.addEventListener("click", () => {
-    const q = currentQuestions[currentQIndex];
-    if (q) toggleBookmark(q);
-  });
-
-  document.querySelectorAll(".btn-confidence").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".btn-confidence").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      if (!userAnswers[currentQIndex]) userAnswers[currentQIndex] = {};
-      userAnswers[currentQIndex].confidence = btn.dataset.confidence;
-    });
+    toggleStrikeBtn.setAttribute("aria-pressed", String(isEliminationModeActive));
+    showToast(isEliminationModeActive ? "যে অপশনে চাপবেন সেটা কাটা যাবে" : "বাদ দেওয়ার মোড বন্ধ", "info");
   });
 
   // Feature Tiles Triggers (Desktop + Mobile IDs)
-  ["tile-mistake-bank-d", "tile-mistake-bank-m"].forEach(id => {
+  ["tile-mistake-bank-m"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener("click", handleMistakeBankTrigger);
   });
 
-  ["tile-bookmarks-d", "tile-bookmarks-m"].forEach(id => {
+  ["tile-bookmarks-m"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener("click", handleBookmarksTrigger);
   });
 
-  ["tile-rapid-quiz-d", "tile-rapid-quiz-m"].forEach(id => {
+  ["tile-rapid-quiz-m"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener("click", handleRapidQuizTrigger);
   });
@@ -2907,12 +3034,7 @@ function setupEventListeners() {
     });
   }
 
-  const notifBtn = document.getElementById("notif-btn");
-  if (notifBtn) {
-    notifBtn.addEventListener("click", () => {
-      showToast("আপনার ৩-দিনের রিভিশন ব্যাংকে নতুন প্রশ্ন যোগ হয়েছে!", "info");
-    });
-  }
+  setupNotifications();
 
   // Vocabulary Modal Events
   // Router click delegation for all [data-route] links
@@ -2966,12 +3088,6 @@ function setupEventListeners() {
       const allFeaturesModal = document.getElementById("all-features-modal-backdrop");
       if (allFeaturesModal) allFeaturesModal.classList.add("hidden");
       
-      // Navigate to Admission -> Unit "kha"
-      currentTargetId = "admission";
-      currentStreamId = "b_unit";
-      localStorage.setItem("conceptmcq_target", "admission");
-      localStorage.setItem("conceptmcq_stream", "b_unit");
-      renderTargetUI();
       navigateTo("/vocabulary");
     });
   }
@@ -3310,115 +3426,13 @@ function initTelcoHomeScreen() {
     });
   }
 
-  // 3. Promo Strip Action Buttons & Cards
-  const promoMistakeBtn = document.getElementById("promo-action-mistake-bank");
-  const promoMistakeCard = document.getElementById("promo-tile-mistake-bank");
-  if (promoMistakeBtn) {
-    promoMistakeBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      handleMistakeBankTrigger();
-    });
-  }
-  if (promoMistakeCard) {
-    promoMistakeCard.addEventListener("click", handleMistakeBankTrigger);
-  }
+  // 3. Homepage rows
+  const onClick = (id, fn) => document.getElementById(id)?.addEventListener("click", fn);
+  onClick("home-vocab-tile", () => navigateTo("/vocabulary"));
+  onClick("home-test-live", () => startLiveExamBtn.click());
 
-  const promoBookmarksBtn = document.getElementById("promo-action-bookmarks");
-  const promoBookmarksCard = document.getElementById("promo-tile-bookmarks");
-  if (promoBookmarksBtn) {
-    promoBookmarksBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      handleBookmarksTrigger();
-    });
-  }
-  if (promoBookmarksCard) {
-    promoBookmarksCard.addEventListener("click", handleBookmarksTrigger);
-  }
-
-  const promoRapidBtn = document.getElementById("promo-action-rapid");
-  const promoRapidCard = document.getElementById("promo-tile-rapid");
-  if (promoRapidBtn) {
-    promoRapidBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      handleRapidQuizTrigger();
-    });
-  }
-  if (promoRapidCard) {
-    promoRapidCard.addEventListener("click", handleRapidQuizTrigger);
-  }
-
-  // Promo Strip Horizontal Scroll Pagination Indicator
-  const promoScroll = document.getElementById("promo-strip-scroll");
-  const promoDots = document.querySelectorAll("#promo-dots .p-dot");
-  if (promoScroll && promoDots.length > 0) {
-    promoScroll.addEventListener("scroll", () => {
-      const scrollLeft = promoScroll.scrollLeft;
-      const card = promoScroll.querySelector(".promo-card");
-      const cardWidth = card ? card.offsetWidth + 12 : 280;
-      const activeIndex = Math.min(Math.round(scrollLeft / cardWidth), promoDots.length - 1);
-      promoDots.forEach((dot, idx) => {
-        dot.classList.toggle("active", idx === activeIndex);
-      });
-    });
-  }
-
-  // 4. Shortcuts Grid Items
-  const shortcutLiveTest = document.getElementById("shortcut-live-test");
-  if (shortcutLiveTest && startLiveExamBtn) {
-    shortcutLiveTest.addEventListener("click", () => startLiveExamBtn.click());
-  }
-
-  document.querySelectorAll(".subject-shortcut").forEach(item => {
-    item.addEventListener("click", () => {
-      const subId = item.dataset.subject;
-      if (subId) openCustomQuizModal(subId);
-    });
-  });
-
-  // 5. What's New Cards Action Buttons
-  const wnBtn1 = document.getElementById("wn-btn-1");
-  if (wnBtn1 && startLiveExamBtn) {
-    wnBtn1.addEventListener("click", () => startLiveExamBtn.click());
-  }
-  const wnBtn2 = document.getElementById("wn-btn-2");
-  if (wnBtn2) {
-    wnBtn2.addEventListener("click", () => openCustomQuizModal("higher_math"));
-  }
-  const wnBtn3 = document.getElementById("wn-btn-3");
-  if (wnBtn3) {
-    wnBtn3.addEventListener("click", () => openCustomQuizModal("physics"));
-  }
-
-  // 6. Plus Buttons on Streak & Coins Chips
-  const btnStreakPlus = document.getElementById("btn-streak-plus");
-  if (btnStreakPlus) {
-    btnStreakPlus.addEventListener("click", (e) => {
-      e.stopPropagation();
-      showToast("🔥 স্ট্রিক তথ্য: প্রতিদিন অন্তত ১টি মডেল টেস্ট দিয়ে স্ট্রিক ধরে রাখুন এবং বোনাস রিওয়ার্ড পান!");
-    });
-  }
-  const btnCoinsPlus = document.getElementById("btn-coins-plus");
-  if (btnCoinsPlus) {
-    btnCoinsPlus.addEventListener("click", (e) => {
-      e.stopPropagation();
-      showToast("🪙 কয়েন রিডিম: আপনার অর্জিত ১২৫০ কয়েন দিয়ে শীঘ্রই বিশেষ মডেল টেস্ট ও চিটশিট আনলক করতে পারবেন!");
-    });
-  }
-
-  // 7. Floating Study Buddy Mascot Helper
-  const studyBuddyBtn = document.getElementById("floating-study-buddy-btn");
-  if (studyBuddyBtn) {
-    studyBuddyBtn.addEventListener("click", () => {
-      const mascotTips = [
-        "🦉 স্টাডি বাডি: প্রতিদিন অন্তত ১টি মডেল টেস্ট দিলে পরীক্ষার আসল ভীতি দূর হবে!",
-        "💡 আজকের টিপস: দ্বিধাদ্বন্দ্ব থাকা প্রশ্ন স্কিপ করলে নেগেটিভ মার্কিং এড়ানো যায়।",
-        "🎯 ভুল উত্তর ব্যাংকে জমা হওয়া প্রশ্নগুলো রিভিশন দিয়ে রিটেনশন রেট বাড়ান!",
-        "⚡ দ্রুত ৫টি প্রশ্নে নিজেকে যাচাই করতে র‍্যাপিড ফায়ার কুইজ চেষ্টা করুন!"
-      ];
-      const randomTip = mascotTips[Math.floor(Math.random() * mascotTips.length)];
-      showToast(randomTip);
-    });
-  }
+  const questionCount = document.getElementById("exam-question-count");
+  if (questionCount) questionCount.textContent = toBnNum(ALL_SAMPLE_QUESTIONS.length);
 
   // 8. All Features Modal / Drawer
   const openAllFeaturesBtn = document.getElementById("open-all-features-btn");
@@ -3489,20 +3503,6 @@ function initTelcoHomeScreen() {
       handleBookmarksTrigger();
     });
   }
-  const fStreak = document.getElementById("f-item-streak");
-  if (fStreak) {
-    fStreak.addEventListener("click", () => {
-      closeFeaturesModal();
-      showToast("🔥 ৫ দিনের স্ট্রিক সক্রিয় রয়েছে!");
-    });
-  }
-  const fLeaderboard = document.getElementById("f-item-leaderboard");
-  if (fLeaderboard) {
-    fLeaderboard.addEventListener("click", () => {
-      closeFeaturesModal();
-      showToast("🏆 সাপ্তাহিক লিডারবোর্ড: আপনি ৭ম স্থানে রয়েছেন!");
-    });
-  }
   const fTargetSwitch = document.getElementById("f-item-target-switch");
   if (fTargetSwitch && targetSwitcherBtn) {
     fTargetSwitch.addEventListener("click", () => {
@@ -3517,7 +3517,7 @@ function initTelcoHomeScreen() {
       const isDark = document.body.classList.contains("dark-mode");
       const label = document.getElementById("theme-toggle-label");
       if (label) label.textContent = isDark ? "লাইট মোড" : "ডার্ক মোড";
-      showToast(isDark ? "🌙 ডার্ক মোড সক্রিয় করা হয়েছে" : "☀️ লাইট মোড সক্রিয় করা হয়েছে");
+      showToast(isDark ? "ডার্ক মোড সক্রিয় করা হয়েছে" : "লাইট মোড সক্রিয় করা হয়েছে");
     });
   }
 
