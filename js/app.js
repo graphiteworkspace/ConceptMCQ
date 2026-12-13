@@ -1857,8 +1857,12 @@ function showPage(viewId) {
 }
 
 // Router dispatcher
+const BASE_PATH = new URL(document.baseURI).pathname.replace(/\/$/, "");
+
 function handleRoute(pathname) {
-  const cleanPath = (pathname || window.location.pathname).replace(/\/index\.html$/, "") || "/";
+  let path = pathname || window.location.pathname;
+  if (BASE_PATH && path.startsWith(BASE_PATH + "/")) path = path.slice(BASE_PATH.length);
+  const cleanPath = path.replace(/\/index\.html$/, "") || "/";
 
   if (cleanPath === "/" || cleanPath === "") {
     showPage("dashboard-view");
@@ -1899,8 +1903,8 @@ function handleRoute(pathname) {
 }
 
 function navigateTo(path, push = true) {
-  if (push && window.location.pathname !== path) {
-    window.history.pushState({ path }, "", path);
+  if (push && window.location.pathname !== BASE_PATH + path) {
+    window.history.pushState({ path }, "", BASE_PATH + path);
   }
   handleRoute(path);
 }

@@ -1,10 +1,10 @@
 // ConceptMCQ Service Worker for Offline Assessment & App Caching
-const CACHE_NAME = 'conceptmcq-v3.9-notif';
+const CACHE_NAME = 'conceptmcq-v4.0-pages';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './css/style.css?v=20261214_notif',
-  './js/app.js?v=20261214_notif',
+  './css/style.css?v=20261214_pages',
+  './js/app.js?v=20261214_pages',
   './js/config.js',
   './manifest.json',
   'https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css',

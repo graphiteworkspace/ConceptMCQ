@@ -4,7 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>ConceptMCQ - কনসেপ্ট ক্লিয়ার, পরীক্ষা জয়</title>
-  <base href="/">
+  <!-- GitHub Pages serves the app from /<repo>/, other hosts from the root -->
+  <script>document.write('<base href="' + (location.hostname.endsWith('.github.io') ? '/' + location.pathname.split('/')[1] + '/' : '/') + '">');</script>
   
   <!-- PWA & Mobile Web App Meta Tags -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -19,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261214_notif">
+  <link rel="stylesheet" href="css/style.css?v=20261214_pages">
   
   <!-- Critical Hero Slider Overlay Styles (Zero-Cache Guarantee) -->
   <style>
@@ -932,6 +933,6 @@
   </div>
 
   <script src="js/config.js"></script>
-  <script src="js/app.js?v=20261214_notif"></script>
+  <script src="js/app.js?v=20261214_pages"></script>
 </body>
 </html>
