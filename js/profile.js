@@ -1,13 +1,29 @@
 // ==============================================================================
-// PROFILE PAGE: identity, progress, collections, settings and help.
+// PROFILE PAGE: capsule header, grouped rows and bottom sheets.
 // Everything here lives on this device only; there is no account yet.
-// Loaded after app.js and uses its helpers (icon, toBnNum, navigateTo, showToast).
+// Loaded after app.js and uses its helpers (icon, navigateTo, showToast).
 // ==============================================================================
 const PROFILE_KEY = "conceptmcq_profile";
+const PHOTO_KEY = "conceptmcq_photo";
+const SHAPE_KEY = "conceptmcq_avatar_shape";
 const HISTORY_KEY = "conceptmcq_history";
 const PREFS_KEY = "conceptmcq_prefs";
 const HISTORY_LIMIT = 100;
-const TEXT_SIZES = [["sm", "ছোট"], ["md", "মাঝারি"], ["lg", "বড়"]];
+const PHOTO_SIZE = 256;
+const TEXT_SIZES = [["sm", "Small"], ["md", "Medium"], ["lg", "Large"]];
+const UNIT_NAMES = { a_unit: "A Unit", b_unit: "B Unit", c_unit: "C Unit", med_core: "Medical" };
+const SUBJECT_NAMES = {
+  physics: "Physics", chemistry: "Chemistry", higher_math: "Higher Math", biology: "Biology",
+  bangla: "Bangla", english: "English", general_knowledge: "General Knowledge",
+  accounting: "Accounting", management: "Management", finance: "Finance",
+  general_math: "General Math", ict: "ICT", vocabulary: "Vocabulary", other: "Other"
+};
+const AVATAR_SHAPES = [
+  '<circle cx="26" cy="27" r="13" fill="#1c1c1e"/><path d="M22 44h28a14 14 0 0 1-28 0z" fill="#9a9aa0"/>',
+  '<path d="M14 38a18 18 0 0 1 36 0z" fill="#1c1c1e"/><rect x="14" y="42" width="36" height="7" rx="3.5" fill="#9a9aa0"/>',
+  '<rect x="15" y="15" width="22" height="22" rx="6" fill="#1c1c1e"/><circle cx="40" cy="40" r="11" fill="#9a9aa0"/>',
+  '<path d="M32 12l18 32H14z" fill="#1c1c1e"/><circle cx="32" cy="44" r="8" fill="#9a9aa0"/>'
+];
 
 function readStore(key, fallback) {
   try {
@@ -21,8 +37,10 @@ function readStore(key, fallback) {
 function writeStore(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch (e) {
-    showToast("এই ফোনে তথ্য সেভ করা যাচ্ছে না", "warning");
+    showToast("Could not save on this device", "warning");
+    return false;
   }
 }
 
@@ -61,12 +79,6 @@ function recordExamHistory(questions, answers, title) {
   writeStore(HISTORY_KEY, [entry, ...readStore(HISTORY_KEY, [])].slice(0, HISTORY_LIMIT));
 }
 
-function subjectLabel(subjectId) {
-  const all = Object.values(TARGET_CONFIGS.admission.subjects).flat();
-  const extra = { general_math: "সাধারণ গণিত", ict: "আইসিটি", vocabulary: "Vocabulary", other: "অন্যান্য" };
-  return all.find(s => s.id === subjectId)?.name || extra[subjectId] || "অন্যান্য";
-}
-
 function summarizeHistory(history) {
   const sum = { tests: history.length, correct: 0, wrong: 0, subjects: {} };
   history.forEach(h => {
@@ -85,56 +97,44 @@ function percent(part, whole) {
   return whole ? Math.round((part / whole) * 100) : 0;
 }
 
-function profileRow({ action, iconName, label, value = "" }) {
+// Picked once at random, then stays the same
+function avatarMarkup() {
+  const photo = readStore(PHOTO_KEY, "");
+  if (photo.startsWith("data:image/")) return `<img src="${escapeText(photo)}" alt="" width="68" height="68">`;
+  let shape = readStore(SHAPE_KEY, null);
+  if (!AVATAR_SHAPES[shape]) {
+    shape = Math.floor(Math.random() * AVATAR_SHAPES.length);
+    writeStore(SHAPE_KEY, shape);
+  }
+  return `<svg viewBox="0 0 64 64" width="68" height="68" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#ececef"/>${AVATAR_SHAPES[shape]}</svg>`;
+}
+
+function profileRow(action, iconName, label, value = "") {
   return `
     <button type="button" class="pf-row" data-action="${action}">
-      <span class="pf-row-icon">${icon(iconName, 19)}</span>
+      <span class="pf-row-icon">${icon(iconName, 17)}</span>
       <span class="pf-row-label">${label}</span>
       <span class="pf-row-value">${value}</span>
-      ${icon("chevron-right", 16)}
+      ${icon("chevron-right", 15)}
     </button>`;
 }
 
-function renderProgress(history) {
-  if (!history.length) {
-    return `
-      <div class="pf-card pf-empty">
-        <p>একটি পরীক্ষা শেষ করলেই এখানে আপনার অগ্রগতি দেখা যাবে।</p>
-        <button type="button" class="pf-primary" data-action="start-test">পরীক্ষা দিন</button>
-      </div>`;
-  }
-
-  const sum = summarizeHistory(history);
+// Shown beside the profile card on wide screens only
+function overviewStats(sum) {
   const answered = sum.correct + sum.wrong;
-  const subjects = Object.entries(sum.subjects)
-    .map(([id, [c, w]]) => ({ name: subjectLabel(id), rate: percent(c, c + w), count: c + w }))
-    .sort((a, b) => a.rate - b.rate);
-  const date = new Intl.DateTimeFormat("bn-BD", { day: "numeric", month: "short" });
-
   return `
-    <div class="pf-stats">
-      <div><strong>${toBnNum(sum.tests)}</strong><span>পরীক্ষা</span></div>
-      <div><strong>${toBnNum(answered)}</strong><span>উত্তর দিয়েছেন</span></div>
-      <div><strong>${toBnNum(percent(sum.correct, answered))}%</strong><span>সঠিক</span></div>
-    </div>
-    ${subjects.length ? `
-    <div class="pf-card">
-      <h3>বিষয় অনুযায়ী <small>দুর্বল বিষয় আগে</small></h3>
-      ${subjects.map(s => `
-        <div class="pf-bar-row">
-          <span>${s.name}</span>
-          <span class="pf-bar" aria-hidden="true"><i style="width:${s.rate}%"></i></span>
-          <span class="pf-bar-value">${toBnNum(s.rate)}%<small>${toBnNum(s.count)}টি</small></span>
-        </div>`).join("")}
-    </div>` : ""}
-    <div class="pf-card">
-      <h3>সাম্প্রতিক পরীক্ষা</h3>
-      ${history.slice(0, 5).map(h => `
-        <div class="pf-history-row">
-          <span>${escapeText(h.title)}<small>${date.format(h.at)}</small></span>
-          <strong>${toBnNum(h.correct)} / ${toBnNum(h.total)}</strong>
-        </div>`).join("")}
-    </div>`;
+    <section class="pf-overview">
+      <h2>Overview</h2>
+      <div class="pf-stats">
+        <div><strong>${sum.tests}</strong><span>Tests</span></div>
+        <div><strong>${answered}</strong><span>Answered</span></div>
+        <div><strong>${percent(sum.correct, answered)}%</strong><span>Correct</span></div>
+      </div>
+    </section>`;
+}
+
+function profileGroup(title, rows) {
+  return `<section class="pf-group pf-group-${title.toLowerCase()}"><h2>${title}</h2><div class="pf-list">${rows.join("")}</div></section>`;
 }
 
 function renderProfilePage() {
@@ -142,87 +142,233 @@ function renderProfilePage() {
   if (!root) return;
 
   const profile = getProfile();
-  const prefs = getPrefs();
-  const stream = TARGET_CONFIGS.admission.streams.find(s => s.id === currentStreamId);
-  const meta = [stream.label, profile.university, profile.batch && `HSC ${profile.batch}`].filter(Boolean);
-  const flagged = getVocabFlaggedQuestions().size;
+  const sum = summarizeHistory(readStore(HISTORY_KEY, []));
+  const unit = UNIT_NAMES[currentStreamId] || "";
+  const textLabel = TEXT_SIZES.find(([key]) => key === getPrefs().text)?.[1] || "Medium";
+  const chips = [unit, profile.batch && `HSC ${profile.batch}`, profile.university].filter(Boolean);
 
   root.innerHTML = `
     <div class="pf-top">
-      <button type="button" class="pf-back" data-action="home" aria-label="হোমে ফিরুন">${icon("arrow-left", 20)}</button>
-      <h1>প্রোফাইল</h1>
+      <button type="button" class="pf-nav" data-action="home" aria-label="Back to home">${icon("arrow-left", 20)}</button>
+      <h1>Profile</h1>
+      <button type="button" class="pf-nav" data-action="edit">Edit</button>
+    </div>
+
+    <div class="pf-layout">
+    <div class="pf-capsule">
+      <button type="button" class="pf-avatar" data-action="photo" aria-label="Change photo">
+        ${avatarMarkup()}
+        <span class="pf-camera">${icon("camera", 13)}</span>
+      </button>
+      <input id="pf-photo-input" type="file" accept="image/*" hidden>
+      <div class="pf-who">
+        <strong>${escapeText(profile.name) || "Your name"}</strong>
+        <div class="pf-chips">
+          <span class="pf-chip pf-chip-plan">Free plan</span>
+          ${chips.map(c => `<span class="pf-chip">${escapeText(c)}</span>`).join("")}
+        </div>
+      </div>
+      <button type="button" class="pf-primary pf-card-edit" data-action="edit">Edit profile</button>
     </div>
 
     <div class="pf-grid">
-      <div class="pf-col">
-        <div class="pf-card pf-identity">
-          <span class="pf-avatar" aria-hidden="true">${icon("user", 28)}</span>
-          <div class="pf-who">
-            <strong>${escapeText(profile.name) || "আপনার নাম দিন"}</strong>
-            <span>${meta.map(escapeText).join(" • ")}</span>
-          </div>
-          <span class="pf-plan">ফ্রি</span>
-        </div>
-
-        <details class="pf-card pf-edit">
-          <summary>তথ্য পরিবর্তন করুন</summary>
-          <form id="pf-form">
-            <label>নাম<input name="name" type="text" maxlength="40" autocomplete="name" value="${escapeText(profile.name)}"></label>
-            <label>লক্ষ্য বিশ্ববিদ্যালয়<input name="university" type="text" maxlength="60" autocomplete="off" value="${escapeText(profile.university)}"></label>
-            <label>HSC ব্যাচ
-              <select name="batch">
-                <option value="">বেছে নিন</option>
-                ${["2025", "2026", "2027", "2028"].map(y => `<option value="${y}" ${profile.batch === y ? "selected" : ""}>${y}</option>`).join("")}
-              </select>
-            </label>
-            <button type="submit" class="pf-primary">সেভ করুন</button>
-          </form>
-        </details>
-
-        <h2>আমার অগ্রগতি</h2>
-        ${renderProgress(readStore(HISTORY_KEY, []))}
-      </div>
-
-      <div class="pf-col">
-        <h2>আমার সংগ্রহ</h2>
-        <div class="pf-list">
-          ${profileRow({ action: "mistakes", iconName: "rotate-ccw", label: "ভুল ব্যাংক", value: `${toBnNum(getRevisionBank().length)}টি` })}
-          ${profileRow({ action: "bookmarks", iconName: "bookmark", label: "বুকমার্ক", value: `${toBnNum(getBookmarks().length)}টি` })}
-          ${profileRow({ action: "vocab", iconName: "book-open", label: "চিহ্নিত Vocabulary", value: `${toBnNum(flagged)}টি` })}
-        </div>
-
-        <h2>সাবস্ক্রিপশন</h2>
-        <div class="pf-card">
-          <h3>ফ্রি প্ল্যান <small>বর্তমান</small></h3>
-          <p>এখন অ্যাপের সব সুবিধা বিনামূল্যে। Pro প্ল্যান এখনো চালু হয়নি, তাই কোনো টাকা দিতে হবে না।</p>
-        </div>
-
-        <h2>সেটিংস</h2>
-        <div class="pf-list">
-          <div class="pf-row">
-            <span class="pf-row-icon">${icon("type", 19)}</span>
-            <span class="pf-row-label">প্রশ্নের লেখার আকার</span>
-            <span class="pf-segment" role="group" aria-label="প্রশ্নের লেখার আকার">
-              ${TEXT_SIZES.map(([key, label]) => `<button type="button" data-action="text-${key}" aria-pressed="${prefs.text === key}">${label}</button>`).join("")}
-            </span>
-          </div>
-          ${profileRow({ action: "unit", iconName: "graduation-cap", label: "ইউনিট পরিবর্তন", value: stream.title })}
-        </div>
-
-        <h2>সাহায্য ও তথ্য</h2>
-        <div class="pf-list pf-faq">
-          <details><summary>আমার তথ্য কোথায় থাকে?</summary><p>নাম, ফলাফল ও বুকমার্ক শুধু এই ফোন বা কম্পিউটারের ব্রাউজারে থাকে। ব্রাউজারের ডেটা মুছলে বা ফোন বদলালে এগুলো হারিয়ে যাবে। তাই মাঝে মাঝে ব্যাকআপ নিন।</p></details>
-          <details><summary>ভুল ব্যাংক কীভাবে কাজ করে?</summary><p>পরীক্ষায় যে প্রশ্ন ভুল করবেন, সেটি জমা থাকে যাতে পরে আবার অনুশীলন করতে পারেন।</p></details>
-          <details><summary>নেগেটিভ মার্কিং কত?</summary><p>লাইভ মডেল টেস্টে প্রতিটি ভুল উত্তরের জন্য ০.২৫ নম্বর কাটা যায়।</p></details>
-        </div>
-
-        <h2>আমার ডেটা</h2>
-        <div class="pf-list">
-          ${profileRow({ action: "backup", iconName: "download", label: "ব্যাকআপ ফাইল নামান" })}
-          ${profileRow({ action: "erase", iconName: "trash-2", label: "সব ডেটা মুছে ফেলুন" })}
-        </div>
-      </div>
+      ${overviewStats(sum)}
+      ${profileGroup("Study", [
+        profileRow("progress", "chart-column", "Progress", `${percent(sum.correct, sum.correct + sum.wrong)}%`),
+        profileRow("mistakes", "rotate-ccw", "Mistake bank", getRevisionBank().length),
+        profileRow("bookmarks", "bookmark", "Bookmarks", getBookmarks().length),
+        profileRow("vocab", "book-open", "Vocabulary", getVocabFlaggedQuestions().size)
+      ])}
+      ${profileGroup("Settings", [
+        profileRow("unit", "graduation-cap", "Unit", unit),
+        profileRow("text", "type", "Text size", textLabel),
+        profileRow("plan", "crown", "Subscription", "Free")
+      ])}
+      ${profileGroup("Support", [
+        profileRow("help", "circle-help", "Help"),
+        profileRow("backup", "download", "Backup"),
+        profileRow("erase", "trash-2", "Erase data")
+      ])}
+    </div>
     </div>`;
+}
+
+// ---------- Bottom sheets ----------
+function getSheet() {
+  let sheet = document.getElementById("pf-sheet");
+  if (sheet) return sheet;
+  sheet = document.createElement("dialog");
+  sheet.id = "pf-sheet";
+  sheet.className = "pf-sheet";
+  sheet.addEventListener("click", e => {
+    if (e.target === sheet) return sheet.close(); // tap outside
+    onSheetClick(e);
+  });
+  sheet.addEventListener("submit", saveProfile);
+  document.body.appendChild(sheet);
+  return sheet;
+}
+
+function openSheet(title, body) {
+  const sheet = getSheet();
+  sheet.innerHTML = `
+    <div class="pf-sheet-body" tabindex="-1" autofocus>
+      <div class="pf-sheet-head">
+        <h2 id="pf-sheet-title">${title}</h2>
+        <button type="button" class="pf-nav" data-sheet="close">Done</button>
+      </div>
+      ${body}
+    </div>`;
+  sheet.setAttribute("aria-labelledby", "pf-sheet-title");
+  if (!sheet.open) sheet.showModal();
+}
+
+function editSheet() {
+  const profile = getProfile();
+  return `
+    <form class="pf-form">
+      <label>Name<input name="name" type="text" maxlength="40" autocomplete="name" value="${escapeText(profile.name)}"></label>
+      <label>Target university<input name="university" type="text" maxlength="30" autocomplete="off" value="${escapeText(profile.university)}"></label>
+      <label>HSC batch
+        <select name="batch">
+          <option value="">Select</option>
+          ${["2025", "2026", "2027", "2028"].map(y => `<option value="${y}" ${profile.batch === y ? "selected" : ""}>${y}</option>`).join("")}
+        </select>
+      </label>
+      <button type="submit" class="pf-primary">Save</button>
+      ${readStore(PHOTO_KEY, "") ? `<button type="button" class="pf-plain" data-sheet="remove-photo">Remove photo</button>` : ""}
+    </form>`;
+}
+
+function progressSheet() {
+  const history = readStore(HISTORY_KEY, []);
+  if (!history.length) {
+    return `
+      <p class="pf-note">Finish one test and your progress will appear here.</p>
+      <button type="button" class="pf-primary" data-sheet="start-test">Take a test</button>`;
+  }
+
+  const sum = summarizeHistory(history);
+  const answered = sum.correct + sum.wrong;
+  const subjects = Object.entries(sum.subjects)
+    .map(([id, [c, w]]) => ({ name: SUBJECT_NAMES[id] || "Other", rate: percent(c, c + w) }))
+    .sort((a, b) => a.rate - b.rate);
+  const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+
+  return `
+    <div class="pf-stats">
+      <div><strong>${sum.tests}</strong><span>Tests</span></div>
+      <div><strong>${answered}</strong><span>Answered</span></div>
+      <div><strong>${percent(sum.correct, answered)}%</strong><span>Correct</span></div>
+    </div>
+    ${subjects.length ? `
+    <h3>By subject, weakest first</h3>
+    <div class="pf-box">
+      ${subjects.map(s => `
+        <div class="pf-bar-row">
+          <span>${s.name}</span>
+          <span class="pf-bar" aria-hidden="true"><i style="width:${s.rate}%"></i></span>
+          <span class="pf-bar-value">${s.rate}%</span>
+        </div>`).join("")}
+    </div>` : ""}
+    <h3>Recent tests</h3>
+    <div class="pf-box">
+      ${history.slice(0, 5).map(h => `
+        <div class="pf-history-row">
+          <span>${escapeText(h.title)}<small>${date.format(h.at)}</small></span>
+          <strong>${h.correct} / ${h.total}</strong>
+        </div>`).join("")}
+    </div>`;
+}
+
+function textSheet() {
+  const current = getPrefs().text;
+  return `
+    <p class="pf-note">Size of question and answer text in exams.</p>
+    <div class="pf-segment" role="group" aria-label="Text size">
+      ${TEXT_SIZES.map(([key, label]) => `<button type="button" data-sheet="text-${key}" aria-pressed="${current === key}">${label}</button>`).join("")}
+    </div>`;
+}
+
+function planSheet() {
+  return `
+    <div class="pf-box">
+      <strong>Free plan</strong>
+      <p>Everything in the app is free right now. A Pro plan is not available yet, so there is nothing to pay.</p>
+    </div>`;
+}
+
+function helpSheet() {
+  return `
+    <div class="pf-box">
+      <strong>Where is my data kept?</strong>
+      <p>Your name, photo, results and bookmarks stay only in this browser. Clearing browser data or changing phones removes them, so take a backup now and then.</p>
+    </div>
+    <div class="pf-box">
+      <strong>How does the mistake bank work?</strong>
+      <p>Questions you answer wrong in a test are saved there so you can practise them again.</p>
+    </div>
+    <div class="pf-box">
+      <strong>Is there negative marking?</strong>
+      <p>In the live model test, each wrong answer costs 0.25 marks.</p>
+    </div>`;
+}
+
+function closeSheet() {
+  const sheet = document.getElementById("pf-sheet");
+  if (sheet?.open) sheet.close();
+}
+
+function onSheetClick(e) {
+  const action = e.target.closest("[data-sheet]")?.dataset.sheet;
+  if (!action) return;
+
+  if (action === "close") closeSheet();
+  else if (action === "start-test") { closeSheet(); fromHome(() => startLiveExamBtn.click()); }
+  else if (action === "remove-photo") {
+    localStorage.removeItem(PHOTO_KEY);
+    closeSheet();
+    renderProfilePage();
+  } else if (action.startsWith("text-")) {
+    setPref("text", action.slice(5));
+    renderProfilePage();
+    openSheet("Text size", textSheet());
+    document.querySelector(`#pf-sheet [data-sheet="${action}"]`)?.focus();
+  }
+}
+
+function saveProfile(e) {
+  e.preventDefault();
+  const form = new FormData(e.target);
+  const saved = writeStore(PROFILE_KEY, {
+    name: form.get("name").trim(),
+    university: form.get("university").trim(),
+    batch: form.get("batch")
+  });
+  closeSheet();
+  renderProfilePage();
+  if (saved) showToast("Profile saved", "success");
+}
+
+// Crop to a centred square and shrink, so it fits in browser storage
+function savePhoto(file) {
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  image.onload = () => {
+    const side = Math.min(image.naturalWidth, image.naturalHeight);
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = PHOTO_SIZE;
+    canvas.getContext("2d").drawImage(image,
+      (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2, side, side,
+      0, 0, PHOTO_SIZE, PHOTO_SIZE);
+    URL.revokeObjectURL(url);
+    if (writeStore(PHOTO_KEY, canvas.toDataURL("image/jpeg", 0.85))) renderProfilePage();
+  };
+  image.onerror = () => {
+    URL.revokeObjectURL(url);
+    showToast("That file is not a photo", "warning");
+  };
+  image.src = url;
 }
 
 function downloadBackup() {
@@ -238,7 +384,7 @@ function downloadBackup() {
 }
 
 function eraseAllData() {
-  if (!confirm("নাম, ফলাফল, বুকমার্ক ও ভুল ব্যাংক সব মুছে যাবে। এটি আর ফেরানো যাবে না। মুছবেন?")) return;
+  if (!confirm("This removes your name, photo, results, bookmarks and mistake bank. It cannot be undone. Erase?")) return;
   Object.keys(localStorage)
     .filter(k => k.startsWith("conceptmcq_"))
     .forEach(k => localStorage.removeItem(k));
@@ -252,40 +398,32 @@ function fromHome(run) {
 }
 
 function onProfileClick(e) {
-  const button = e.target.closest("[data-action]");
-  if (!button) return;
-  const action = button.dataset.action;
+  const action = e.target.closest("[data-action]")?.dataset.action;
+  if (!action) return;
 
   if (action === "home") navigateTo("/");
-  else if (action === "start-test") fromHome(() => startLiveExamBtn.click());
+  else if (action === "edit") openSheet("Edit profile", editSheet());
+  else if (action === "photo") document.getElementById("pf-photo-input").click();
+  else if (action === "progress") openSheet("Progress", progressSheet());
+  else if (action === "text") openSheet("Text size", textSheet());
+  else if (action === "plan") openSheet("Subscription", planSheet());
+  else if (action === "help") openSheet("Help", helpSheet());
   else if (action === "mistakes") getRevisionBank().length ? fromHome(handleMistakeBankTrigger) : handleMistakeBankTrigger();
   else if (action === "bookmarks") getBookmarks().length ? fromHome(handleBookmarksTrigger) : handleBookmarksTrigger();
   else if (action === "vocab") navigateTo("/vocabulary/units");
   else if (action === "unit") openTargetModal();
   else if (action === "backup") downloadBackup();
   else if (action === "erase") eraseAllData();
-  else if (action.startsWith("text-")) {
-    setPref("text", action.slice(5));
-    renderProfilePage();
-    document.querySelector(`#profile-view [data-action="${action}"]`)?.focus({ preventScroll: true });
-  }
 }
 
 applyPrefs();
+window.addEventListener("popstate", closeSheet);
 
 document.addEventListener("DOMContentLoaded", () => {
   const root = document.getElementById("profile-view");
   root.addEventListener("click", onProfileClick);
-  root.addEventListener("submit", e => {
-    e.preventDefault();
-    const form = new FormData(e.target);
-    writeStore(PROFILE_KEY, {
-      name: form.get("name").trim(),
-      university: form.get("university").trim(),
-      batch: form.get("batch")
-    });
-    renderProfilePage();
-    showToast("প্রোফাইল সেভ হয়েছে", "success");
+  root.addEventListener("change", e => {
+    if (e.target.id === "pf-photo-input" && e.target.files[0]) savePhoto(e.target.files[0]);
   });
 
   document.getElementById("header-avatar-btn")?.addEventListener("click", () => navigateTo("/profile"));

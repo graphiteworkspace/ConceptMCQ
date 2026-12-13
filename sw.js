@@ -1,14 +1,14 @@
 // ConceptMCQ Service Worker: the app keeps working without a connection
-const CACHE_NAME = 'conceptmcq-v4.3-glass';
+const CACHE_NAME = 'conceptmcq-v4.4-profile';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './css/style.css?v=20261214_glass',
-  './css/profile.css?v=20261214_glass',
-  './css/header.css?v=20261214_glass',
+  './css/style.css?v=20261214_profile',
+  './css/profile.css?v=20261214_profile',
+  './css/header.css?v=20261214_profile',
   './js/config.js',
-  './js/app.js?v=20261214_glass',
-  './js/profile.js?v=20261214_glass',
+  './js/app.js?v=20261214_profile',
+  './js/profile.js?v=20261214_profile',
   './manifest.json',
   './icons/icon-192.png'
 ];
