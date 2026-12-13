@@ -2247,6 +2247,7 @@ function renderVocabUnitModeContent(unit, mode) {
           <p class="vuc-q-text">${q.question || q.text}</p></div>
           <div class="vuc-opts"></div>
           <div class="vuc-ans-note"></div>
+          <div class="vuc-explain hidden"></div>
         `;
 
         const opts = card.querySelector(".vuc-opts");
@@ -2256,6 +2257,24 @@ function renderVocabUnitModeContent(unit, mode) {
         const hasAnswered = existingAnswer !== undefined;
         const correctIndex = (q.correctIndex !== undefined) ? q.correctIndex : q.answer;
         const correctSet = q.correctIndices || [correctIndex];
+
+        const explain = card.querySelector(".vuc-explain");
+        const showExplanation = () => {
+          if (!q.explanation) return;
+          const answerText = correctSet.map(ci => `${labels[ci]}. ${q.options[ci]}`).join(", ");
+          // plain-text explanations become one point per sentence; HTML ones are already laid out
+          const body = q.explanation.includes("<")
+            ? q.explanation
+            : `<ul>${q.explanation.split(/(?<=।)\s+/).map(line => `<li>${line}</li>`).join("")}</ul>`;
+          explain.innerHTML = `
+            <div class="vuc-explain-answer">সঠিক উত্তর: <strong>${answerText}</strong></div>
+            <div class="vuc-explain-title">ব্যাখ্যা</div>
+            ${body}
+            ${q.source ? `<div class="vuc-explain-source">পরীক্ষায় এসেছে: ${q.source}</div>` : ""}
+          `;
+          explain.classList.remove("hidden");
+        };
+        if (hasAnswered || vocabUnitMemory.showAnswers) showExplanation();
 
         q.options.forEach((optText, oi) => {
           const btn = document.createElement("button");
@@ -2312,6 +2331,7 @@ function renderVocabUnitModeContent(unit, mode) {
               note.textContent = "ভুল — সঠিক উত্তর সবুজ দেখানো হয়েছে";
               note.className = "vuc-ans-note bad";
             }
+            showExplanation();
             updateScoreUI();
           });
 
@@ -2898,6 +2918,7 @@ function buildQuestionsFromContentItems(items, subjectId = "vocabulary", unitLab
         correctIndex: item.correctIndex ?? 0,
         correctIndices: item.correctIndices,
         explanation: item.explanation || "",
+        source: item.source || "",
         content_version: item.content_version || 1
       };
     }

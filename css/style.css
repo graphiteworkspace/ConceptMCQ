@@ -6806,6 +6806,21 @@ body, button, input, select, textarea {
 .vocab-unit-compact-screen .vuc-opt.wrong { background: var(--vuc-bad-bg) !important; }
 .vocab-unit-compact-screen .vuc-ans-note:not(:empty) { padding: 8px 14px; margin: 0; border-top: 1px solid var(--vuc-line); font-size: 13px; }
 
+/* an opened explanation must not stretch the card beside it */
+.vocab-unit-compact-screen .vuc-q { align-self: start; }
+.vuc-explain {
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--vuc-line);
+  background: var(--vuc-bg);
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+.vuc-explain-answer { color: var(--vuc-ok); margin-bottom: 6px; }
+.vuc-explain-title { font-weight: 600; font-family: var(--font-heavy); }
+.vuc-explain ul { margin: 2px 0 0; padding-left: 18px; }
+.vuc-explain-source { margin-top: 8px; font-size: 12px; color: var(--vuc-muted); }
+
 /* header: smaller and lighter */
 .vocab-unit-compact-screen .vuc-back { min-height: 36px; padding-block: 6px; font-size: 13px; }
 .vocab-unit-compact-screen .vuc-title-row h1 { font-size: 18px; font-weight: 600; font-family: var(--font-heavy); }

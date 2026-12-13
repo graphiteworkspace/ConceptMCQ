@@ -1,14 +1,14 @@
 // ConceptMCQ Service Worker: the app keeps working without a connection
-const CACHE_NAME = 'conceptmcq-v4.5-vocab4';
+const CACHE_NAME = 'conceptmcq-v4.6-explain';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './css/style.css?v=20261214_profile',
+  './css/style.css?v=20261214_explain',
   './css/profile.css?v=20261214_profile',
   './css/header.css?v=20261214_profile',
   './js/config.js',
   './js/vocab-questions.js?v=20261214_vocab4',
-  './js/app.js?v=20261214_vocab4',
+  './js/app.js?v=20261214_explain',
   './js/profile.js?v=20261214_profile',
   './manifest.json',
   './icons/icon-192.png'
