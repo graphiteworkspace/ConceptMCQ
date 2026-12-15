@@ -1,29 +1,30 @@
 // ConceptMCQ Service Worker: the app keeps working without a connection
-const CACHE_NAME = 'conceptmcq-v5.3-cover3';
+const CACHE_NAME = 'conceptmcq-v5.3-cover4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './css/style.css?v=20261218_cover3',
+  './css/style.css?v=20261218_cover4',
   './css/profile.css?v=20261214_profile',
   './css/header.css?v=20261214_profile',
-  './js/config.js?v=20261218_cover3',
+  './js/config.js?v=20261218_cover4',
   './js/vocab-questions.js?v=20261214_vocab4',
-  './js/app.js?v=20261218_cover3',
-  './js/picker.js?v=20261218_cover3',
-  './js/profile.js?v=20261218_cover3',
-  './css/exam-center.css?v=20261218_cover3',
-  './js/exam-center.js?v=20261218_cover3',
-  './css/dialog.css?v=20261218_cover3',
-  './js/dialog.js?v=20261218_cover3',
-  './js/cloud.js?v=20261218_cover3',
-  './js/install.js?v=20261218_cover3',
-  './js/membership.js?v=20261218_cover3',
-  './css/membership.css?v=20261218_cover3',
-  './js/wordsmart-data.js?v=20261218_cover3',
-  './js/wordsmart.js?v=20261218_cover3',
-  './css/wordsmart.css?v=20261218_cover3',
+  './js/app.js?v=20261218_cover4',
+  './js/picker.js?v=20261218_cover4',
+  './js/profile.js?v=20261218_cover4',
+  './css/exam-center.css?v=20261218_cover4',
+  './js/exam-center.js?v=20261218_cover4',
+  './css/dialog.css?v=20261218_cover4',
+  './js/dialog.js?v=20261218_cover4',
+  './js/cloud.js?v=20261218_cover4',
+  './js/install.js?v=20261218_cover4',
+  './js/membership.js?v=20261218_cover4',
+  './css/membership.css?v=20261218_cover4',
+  './js/wordsmart-data.js?v=20261218_cover4',
+  './js/wordsmart.js?v=20261218_cover4',
+  './css/wordsmart.css?v=20261218_cover4',
   './manifest.json',
-  './icons/icon-192.png'
+  './icons/icon-192.png',
+  './img/ws-dots.jpg'
 ];
 // Fonts, the math library and banner images are kept the first time they are used
 const RUNTIME_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'images.unsplash.com'];

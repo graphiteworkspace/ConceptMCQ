@@ -82,6 +82,15 @@
 .ws-mark-tag.is-low { background: linear-gradient(160deg, #E6DCC0, #B9A572 60%, #D3C28F); color: #4A3D1A; }
 .ws-cover.is-locked { background: linear-gradient(165deg, #3D3B3A, #8D8883); box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2), inset 8px 0 0 rgba(255, 255, 255, 0.05); }
 .ws-cover.is-locked strong, .ws-cover.is-locked .ws-cover-genre, .ws-cover.is-locked .ws-cover-meta, .ws-cover-lock { color: #DDD; }
+/* halftone dots: black parts of the picture vanish with "screen", and the dots fade out toward one corner */
+.ws-cover::after, .ws-hero::after, .ws-next::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: url("../img/ws-dots.jpg") center / cover no-repeat; mix-blend-mode: screen; opacity: 0.5;
+  -webkit-mask-image: linear-gradient(135deg, #000, transparent 70%); mask-image: linear-gradient(135deg, #000, transparent 70%);
+}
+.ws-hero, .ws-next { position: relative; overflow: hidden; }
+.ws-hero > *, .ws-next > *, .ws-cover > strong, .ws-cover > .ws-cover-genre, .ws-cover > .ws-cover-meta { position: relative; z-index: 1; }
+.ws-cover.is-locked::after, .ws-next.is-locked::after { display: none; }
 .ws-cover:active { transform: scale(0.97); }
 .ws-cover:focus-visible, .ws-task:focus-visible, .ws-opt:focus-visible, .ws-w:focus-visible { outline: 2px solid var(--primary-magenta); outline-offset: 2px; }
 
