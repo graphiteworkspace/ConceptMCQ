@@ -61,15 +61,27 @@
 /* shelf */
 .ws-shelf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .ws-cover {
-  position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; min-height: 132px; padding: 10px;
-  border: 0; border-radius: 6px 12px 12px 6px; background: var(--c); box-shadow: inset 5px 0 0 rgba(0, 0, 0, 0.18);
-  color: #FFFFFF; text-align: left; font-family: inherit; cursor: pointer;
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; min-height: 140px; padding: 10px 9px 10px 15px;
+  overflow: hidden; border: 0; border-radius: 5px 12px 12px 5px; text-align: left; font-family: inherit; cursor: pointer;
+  background: linear-gradient(165deg, #15152B 35%, var(--c));
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.32), inset 8px 0 0 rgba(255, 255, 255, 0.07);
 }
-.ws-cover strong { font: 700 14px/1.2 var(--font-heavy); }
-.ws-cover-genre { font: 700 10px var(--font-heavy); letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
-.ws-cover-meta { font-size: 11px; opacity: 0.85; }
-.ws-cover-badge { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; }
-.ws-cover.is-locked { background: #D6D3D1; color: #57534E; box-shadow: inset 5px 0 0 rgba(0, 0, 0, 0.08); }
+.ws-cover::before { content: ""; position: absolute; left: 12px; top: 0; bottom: 0; border-left: 1px dashed rgba(247, 220, 156, 0.4); }
+.ws-cover strong { position: relative; font: italic 600 15px/1.2 Georgia, "Times New Roman", serif; color: #F7DC9C; }
+.ws-cover-genre { position: relative; font-size: 11px; color: #E8C77A; }
+.ws-cover-meta { position: relative; font-size: 11px; color: #F7DC9C; opacity: 0.8; margin-top: 2px; }
+.ws-cover-lock { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; }
+/* gold bookmark: the shadow sits on the wrapper because clip-path would cut it off */
+.ws-mark { position: absolute; top: 0; right: 7px; z-index: 2; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.55)); }
+.ws-mark-tag {
+  display: block; width: 30px; height: 38px; box-sizing: border-box; padding-top: 9px; text-align: center;
+  font: italic 500 12px/1.2 Georgia, "Times New Roman", serif; letter-spacing: -0.4px; color: #3A2600; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 40%), linear-gradient(160deg, #FFF3C0 0%, #F1C75B 38%, #C99532 70%, #E9C46A 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 82%, 0 100%);
+}
+.ws-mark-tag.is-low { background: linear-gradient(160deg, #E6DCC0, #B9A572 60%, #D3C28F); color: #4A3D1A; }
+.ws-cover.is-locked { background: linear-gradient(165deg, #3D3B3A, #8D8883); box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2), inset 8px 0 0 rgba(255, 255, 255, 0.05); }
+.ws-cover.is-locked strong, .ws-cover.is-locked .ws-cover-genre, .ws-cover.is-locked .ws-cover-meta, .ws-cover-lock { color: #DDD; }
 .ws-cover:active { transform: scale(0.97); }
 .ws-cover:focus-visible, .ws-task:focus-visible, .ws-opt:focus-visible, .ws-w:focus-visible { outline: 2px solid var(--primary-magenta); outline-offset: 2px; }
 

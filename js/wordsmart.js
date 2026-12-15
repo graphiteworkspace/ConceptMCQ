@@ -191,11 +191,13 @@ function wsHome() {
   const streak = wsState.streak.last >= wsToday() - 1 ? wsState.streak.count : 0;
   const shelf = WS_LIST.map((s, i) => {
     const st = wsStoryState(s.id), open = wsUnlocked(i), color = WS_GENRE_COLORS[s.genre] || "#444";
-    return `<button type="button" class="ws-cover${st.done ? " is-done" : ""}${open ? "" : " is-locked"}" style="--c:${color}" data-act="open-story" data-id="${s.id}" aria-label="${wsEsc(s.label + ": " + s.title)}">
+    const pct = Math.round((st.best / 10) * 100);
+    const mark = open && st.best > 0 ? `<span class="ws-mark"><span class="ws-mark-tag${pct >= WS_PASS * 100 ? "" : " is-low"}">${pct}%</span></span>` : "";
+    return `<button type="button" class="ws-cover${st.done ? " is-done" : ""}${open ? "" : " is-locked"}" style="--c:${color}" data-act="open-story" data-id="${s.id}" aria-label="${wsEsc(s.label + ": " + s.title + (st.best ? ", best score " + pct + "%" : ""))}">
+      ${mark}${open ? "" : `<span class="ws-cover-lock">${icon("lock", 15)}</span>`}
       <span class="ws-cover-genre">${s.genre}</span>
       <strong>${wsEsc(s.title)}</strong>
       <span class="ws-cover-meta">${s.label}</span>
-      <span class="ws-cover-badge">${st.done ? icon("check", 16) : open ? "" : icon("lock", 15)}</span>
     </button>`;
   }).join("");
   wsPaint({
