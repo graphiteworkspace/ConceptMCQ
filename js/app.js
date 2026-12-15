@@ -2090,7 +2090,8 @@ function showPage(viewId) {
     "vocab-units-view",
     "vocab-unit-view",
     "vocab-practice-view",
-    "member-view"
+    "member-view",
+    "ws-view"
   ];
 
   views.forEach(id => {
@@ -2105,7 +2106,7 @@ function showPage(viewId) {
   });
 
   // Focused full-screen compact mode across ALL Vocabulary views (keeps Banglalink Home untouched)
-  const vocabViews = ["vocab-home-view", "vocab-units-view", "vocab-unit-view", "vocab-practice-view"];
+  const vocabViews = ["vocab-home-view", "vocab-units-view", "vocab-unit-view", "vocab-practice-view", "ws-view"];
   const isFocusedVocab = vocabViews.includes(viewId);
   const telcoHeader = document.querySelector(".header.telco-header");
   const mobileDock = document.getElementById("mobile-dock");
@@ -2138,8 +2139,15 @@ function handleRoute(pathname) {
     return;
   }
 
+  // Word Smart Stories (js/wordsmart.js)
+  if (typeof renderWordSmartRoute === "function" && renderWordSmartRoute(cleanPath)) {
+    showPage("ws-view");
+    return;
+  }
+
   if (cleanPath === "/vocabulary") {
     renderVocabHomePage();
+    if (typeof wsRefreshHomeCard === "function") wsRefreshHomeCard();
     showPage("vocab-home-view");
     return;
   }
