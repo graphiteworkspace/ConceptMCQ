@@ -7281,3 +7281,53 @@ h1, h2, h3, h4, h5, h6, .btn {
 @media (prefers-reduced-transparency: reduce) {
   .notif-backdrop .notif-sheet { background: var(--bg-card); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* ==========================================================================
+   OPTION PICKER (the app's own list in place of the native select list)
+   ========================================================================== */
+.picker-button {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; min-height: 46px; padding: 10px 14px;
+  border: 1.5px solid var(--border-light); border-radius: 12px; background: #FFFFFF; color: var(--text-main);
+  font: 600 14px var(--font-heavy); text-align: left; cursor: pointer;
+}
+.picker-button .ico { flex: none; transform: rotate(90deg); color: var(--primary-magenta); }
+.picker-button:active { background: var(--primary-light); }
+.picker-button:focus-visible { outline: 2px solid var(--primary-magenta); outline-offset: 2px; }
+
+.picker-layer {
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden;
+}
+.picker-menu {
+  position: fixed; overflow-y: auto; overscroll-behavior: contain; padding: 6px;
+  border: 1px solid var(--primary-border); border-radius: 16px; background: #FFFFFF;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.18);
+}
+.picker-layer:popover-open .picker-menu { animation: pickerIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+.picker-option {
+  display: flex; flex-direction: row-reverse; align-items: center; gap: 10px;
+  width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent;
+  color: var(--text-main); font: 600 14px var(--font-heavy); text-align: left; cursor: pointer;
+}
+.picker-option span { flex: 1; }
+.picker-option .ico { flex: none; visibility: hidden; }
+.picker-option[aria-selected="true"] { background: var(--primary-light); color: var(--primary-magenta); }
+.picker-option[aria-selected="true"] .ico { visibility: visible; }
+.picker-option:hover, .picker-option:focus-visible { background: var(--primary-light); outline: none; }
+@keyframes pickerIn { from { opacity: 0; transform: scale(0.95); } }
+@media (prefers-reduced-motion: reduce) { .picker-layer:popover-open .picker-menu { animation: none; } }
+
+/* --- Custom quiz: tinted header like the popups, spaced stacked buttons --- */
+#custom-quiz-modal-backdrop .modal-card {
+  max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+  border-radius: 20px; padding: 0 20px 20px;
+}
+#custom-quiz-modal-backdrop .modal-header {
+  margin: 0 -20px; padding: 16px 20px; align-items: flex-start;
+  background: var(--primary-light); border-bottom: 1px solid var(--primary-border);
+}
+#custom-quiz-modal-backdrop .modal-title { color: var(--primary-magenta); }
+#custom-quiz-modal-backdrop .custom-quiz-form { margin-top: 16px; }
+#custom-quiz-modal-backdrop .modal-footer-split { flex-direction: column-reverse; gap: 10px; margin-top: 20px; }
+#custom-quiz-modal-backdrop .modal-footer-split .btn { flex: none; width: 100%; min-height: 48px; }

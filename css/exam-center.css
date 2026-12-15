@@ -1,0 +1,72 @@
+/* Exam centre sheet, in the same style as the app's cards and popups */
+.modal-card.exam-sheet {
+  display: flex; flex-direction: column; max-width: 440px; max-height: calc(100dvh - 24px);
+  padding: 0; overflow: hidden; border-radius: 20px; background: #FFFFFF; outline: none;
+}
+.ec-head {
+  display: flex; align-items: center; justify-content: space-between; padding: 14px 18px;
+  background: var(--primary-light); border-bottom: 1px solid var(--primary-border);
+}
+.ec-head h3 { margin: 0; font-size: 20px; color: var(--primary-magenta); }
+.ec-head p { margin: 1px 0 0; font-size: 13px; color: var(--text-muted); }
+.ec-close {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+  border: 1px solid var(--primary-border); background: #FFFFFF; color: var(--primary-magenta); cursor: pointer;
+}
+.ec-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 16px; }
+.ec-scroll h4 { margin: 16px 2px 8px; font-size: 13px; font-weight: 700; color: var(--text-main); }
+.ec-last { margin: 14px 0 0; padding: 9px 14px; border: 1px solid var(--border-light); border-radius: 12px; font-size: 13px; }
+.ec-list { overflow: hidden; border: 1px solid var(--border-light); border-radius: 16px; }
+.ec-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 9px 12px;
+  border: 0; border-bottom: 1px solid var(--border-light); background: transparent;
+  font-family: inherit; text-align: left; color: var(--text-main); cursor: pointer;
+}
+.ec-list > :last-child { border-bottom: 0; }
+.ec-row:active, .ec-row[data-source][aria-pressed="true"] { background: var(--primary-light); }
+.ec-row:disabled { opacity: 0.4; cursor: default; }
+.ec-icon {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 11px;
+  border: 1px solid var(--primary-border); background: var(--primary-light); color: var(--primary-magenta);
+}
+.ec-text { flex: 1; min-width: 0; }
+.ec-text strong { display: block; font-size: 15px; font-weight: 600; }
+.ec-text small { display: block; font-size: 12px; color: var(--text-muted); }
+.ec-count { font-size: 13px; color: var(--text-muted); }
+.ec-check { display: flex; width: 18px; color: var(--primary-magenta); visibility: hidden; }
+.ec-row[aria-pressed="true"] .ec-check { visibility: visible; }
+.ec-next { display: flex; color: var(--text-muted); }
+.ec-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-bottom: 1px solid var(--border-light); }
+.ec-chips button, .ec-segment button {
+  min-height: 40px; border: 1.5px solid var(--border-light); border-radius: 12px; background: #FFFFFF;
+  font: 600 13px var(--font-heavy); color: var(--text-main); cursor: pointer;
+}
+.ec-chips button { padding: 6px 14px; }
+.ec-segment { display: flex; gap: 8px; }
+.ec-segment button { flex: 1; }
+.ec-chips button[aria-pressed="true"], .ec-segment button[aria-pressed="true"] {
+  border-color: var(--primary-magenta); background: var(--primary-light); color: var(--primary-magenta);
+}
+.ec-switch {
+  position: relative; flex: none; width: 44px; height: 26px; border-radius: 13px;
+  background: var(--border-light); transition: background-color 0.2s ease;
+}
+.ec-switch::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 0.2s ease;
+}
+.ec-switch-row[aria-checked="true"] .ec-switch { background: var(--primary-magenta); }
+.ec-switch-row[aria-checked="true"] .ec-switch::after { transform: translateX(18px); }
+.ec-foot { padding: 10px 16px 16px; border-top: 1px solid var(--border-light); }
+.ec-foot p { margin: 0 0 8px; text-align: center; font-size: 13px; color: var(--text-muted); }
+.ec-start {
+  width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: var(--primary-magenta);
+  color: #FFFFFF; font: 700 16px var(--font-heavy); cursor: pointer;
+}
+.ec-start:disabled { opacity: 0.4; cursor: default; }
+
+/* Exam mode: a picked option, before the answers are shown */
+.qopt.selected { border-color: var(--primary-magenta); background: var(--primary-light); }
+.qopt.selected .qopt-key { border-color: var(--primary-magenta); background: var(--primary-magenta); color: #FFFFFF; }
+
+.result-actions { flex-wrap: wrap; }

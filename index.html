@@ -24,9 +24,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com">
   <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400;500;600;700&family=Tiro+Bangla&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261214_explain">
+  <link rel="stylesheet" href="css/style.css?v=20261216_account">
   <link rel="stylesheet" href="css/profile.css?v=20261214_profile">
   <link rel="stylesheet" href="css/header.css?v=20261214_profile">
+  <link rel="stylesheet" href="css/exam-center.css?v=20261216_account">
+  <link rel="stylesheet" href="css/dialog.css?v=20261216_account">
+  <link rel="stylesheet" href="css/membership.css?v=20261216_account">
   
   <!-- Critical Hero Slider Overlay Styles (Zero-Cache Guarantee) -->
   <style>
@@ -325,7 +328,9 @@
           </div>
 
           <div class="result-actions">
-            <button class="btn btn-primary-magenta" id="retake-exam-btn">আবার পরীক্ষা দিন</button>
+            <button class="btn btn-primary-magenta" id="review-exam-btn">উত্তর ও ব্যাখ্যা দেখুন</button>
+            <button class="btn btn-secondary hidden" id="retry-wrong-btn">ভুলগুলো আবার দিন</button>
+            <button class="btn btn-secondary" id="retake-exam-btn">আবার পরীক্ষা দিন</button>
             <button class="btn btn-secondary" id="back-home-btn">ড্যাশবোর্ডে ফিরুন</button>
           </div>
         </div>
@@ -792,7 +797,7 @@
           <button class="modal-close-btn" id="close-slider-admin"><svg class="ico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
         </div>
 
-        <form id="slider-admin-form" class="slider-admin-form">
+        <form id="slider-admin-form" class="slider-admin-form" novalidate>
           <div class="form-group">
             <label class="form-label">ইমেজ আপলোড (Auto WebP Conversion):</label>
             <input type="file" id="slider-image-input" accept="image/png, image/jpeg, image/webp" class="form-input-file">
@@ -847,9 +852,15 @@
     </footer>
   </div>
 
-  <script src="js/config.js"></script>
+  <script src="js/config.js?v=20261216_account"></script>
   <script src="js/vocab-questions.js?v=20261214_vocab4"></script>
-  <script src="js/app.js?v=20261214_explain"></script>
-  <script src="js/profile.js?v=20261214_profile"></script>
+  <script src="js/dialog.js?v=20261216_account"></script>
+  <script src="js/cloud.js?v=20261216_account"></script>
+  <script src="js/app.js?v=20261216_account"></script>
+  <script src="js/picker.js?v=20261216_account"></script>
+  <script src="js/profile.js?v=20261216_account"></script>
+  <script src="js/exam-center.js?v=20261216_account"></script>
+  <script src="js/install.js?v=20261216_account"></script>
+  <script src="js/membership.js?v=20261216_account"></script>
 </body>
 </html>

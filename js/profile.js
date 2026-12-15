@@ -133,6 +133,11 @@ function overviewStats(sum) {
     </section>`;
 }
 
+function universityNames() {
+  const names = getUniversities().map(id => UNIVERSITIES.find(([u]) => u === id)?.[1]).filter(Boolean);
+  return names.length ? escapeText(names.length > 2 ? `${names.slice(0, 2).join(", ")} +${names.length - 2}` : names.join(", ")) : "Not set";
+}
+
 function profileGroup(title, rows) {
   return `<section class="pf-group pf-group-${title.toLowerCase()}"><h2>${title}</h2><div class="pf-list">${rows.join("")}</div></section>`;
 }
@@ -164,7 +169,7 @@ function renderProfilePage() {
       <div class="pf-who">
         <strong>${escapeText(profile.name) || "Your name"}</strong>
         <div class="pf-chips">
-          <span class="pf-chip pf-chip-plan">Free plan</span>
+          <span class="pf-chip pf-chip-plan">${cloud.state.premium ? "Premium" : "Free plan"}</span>
           ${chips.map(c => `<span class="pf-chip">${escapeText(c)}</span>`).join("")}
         </div>
       </div>
@@ -181,10 +186,16 @@ function renderProfilePage() {
       ])}
       ${profileGroup("Settings", [
         profileRow("unit", "graduation-cap", "Unit", unit),
+        profileRow("unis", "building-2", "Universities", universityNames()),
         profileRow("text", "type", "Text size", textLabel),
-        profileRow("plan", "crown", "Subscription", "Free")
+        profileRow("plan", "crown", "Subscription", cloud.state.premium ? "Premium" : "Free")
       ])}
+      ${FEATURES.accounts ? profileGroup("Account", [
+        profileRow("account", cloud.state.user ? "shield-check" : "log-in", cloud.state.user ? "Signed in" : "Sign in with Google", escapeText(cloud.state.user?.email || "")),
+        ...(cloud.state.admin ? [profileRow("admin", "clipboard-check", "Payment requests")] : [])
+      ]) : ""}
       ${profileGroup("Support", [
+        ...(typeof installAvailable === "function" && installAvailable() ? [profileRow("install", "smartphone", "Install app")] : []),
         profileRow("help", "circle-help", "Help"),
         profileRow("backup", "download", "Backup"),
         profileRow("erase", "trash-2", "Erase data")
@@ -220,6 +231,7 @@ function openSheet(title, body) {
       ${body}
     </div>`;
   sheet.setAttribute("aria-labelledby", "pf-sheet-title");
+  sheet.querySelectorAll("select").forEach(enhanceSelect);
   if (!sheet.open) sheet.showModal();
 }
 
@@ -298,6 +310,16 @@ function planSheet() {
     </div>`;
 }
 
+function accountSheet() {
+  return `
+    <div class="pf-box">
+      <strong>${escapeText(cloud.state.profile?.full_name || "Your account")}</strong>
+      <p>${escapeText(cloud.state.user?.email || "")}</p>
+      <p>${cloud.state.premium ? `Premium until ${escapeText(new Date(cloud.state.premiumUntil).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }))}` : "Free plan"}</p>
+    </div>
+    <button type="button" class="pf-plain" data-sheet="sign-out">Sign out</button>`;
+}
+
 function helpSheet() {
   return `
     <div class="pf-box">
@@ -325,7 +347,10 @@ function onSheetClick(e) {
 
   if (action === "close") closeSheet();
   else if (action === "start-test") { closeSheet(); fromHome(() => startLiveExamBtn.click()); }
-  else if (action === "remove-photo") {
+  else if (action === "sign-out") {
+    closeSheet();
+    cloud.signOut().then(() => { renderProfilePage(); showToast("Signed out", "success"); });
+  } else if (action === "remove-photo") {
     localStorage.removeItem(PHOTO_KEY);
     closeSheet();
     renderProfilePage();
@@ -383,8 +408,13 @@ function downloadBackup() {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-function eraseAllData() {
-  if (!confirm("This removes your name, photo, results, bookmarks and mistake bank. It cannot be undone. Erase?")) return;
+async function eraseAllData() {
+  const yes = await appDialog({
+    title: "Erase all data?",
+    message: "This removes your name, photo, results, bookmarks and mistake bank. It cannot be undone.",
+    confirmText: "Erase", cancelText: "Cancel", destructive: true, iconName: "trash-2"
+  });
+  if (!yes) return;
   Object.keys(localStorage)
     .filter(k => k.startsWith("conceptmcq_"))
     .forEach(k => localStorage.removeItem(k));
@@ -406,7 +436,11 @@ function onProfileClick(e) {
   else if (action === "photo") document.getElementById("pf-photo-input").click();
   else if (action === "progress") openSheet("Progress", progressSheet());
   else if (action === "text") openSheet("Text size", textSheet());
-  else if (action === "plan") openSheet("Subscription", planSheet());
+  else if (action === "plan") FEATURES.accounts ? navigateTo("/packages") : openSheet("Subscription", planSheet());
+  else if (action === "unis") openTargetModal(2);
+  else if (action === "account") cloud.state.user ? openSheet("Account", accountSheet()) : cloud.signIn("/profile");
+  else if (action === "admin") navigateTo("/admin");
+  else if (action === "install") installApp();
   else if (action === "help") openSheet("Help", helpSheet());
   else if (action === "mistakes") getRevisionBank().length ? fromHome(handleMistakeBankTrigger) : handleMistakeBankTrigger();
   else if (action === "bookmarks") getBookmarks().length ? fromHome(handleBookmarksTrigger) : handleBookmarksTrigger();
@@ -418,6 +452,10 @@ function onProfileClick(e) {
 
 applyPrefs();
 window.addEventListener("popstate", closeSheet);
+// Draw the page again when login or Premium changes
+cloud.on(() => {
+  if (!document.getElementById("profile-view").classList.contains("hidden")) renderProfilePage();
+});
 
 document.addEventListener("DOMContentLoaded", () => {
   const root = document.getElementById("profile-view");

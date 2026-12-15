@@ -1,15 +1,24 @@
 // ConceptMCQ Service Worker: the app keeps working without a connection
-const CACHE_NAME = 'conceptmcq-v4.6-explain';
+const CACHE_NAME = 'conceptmcq-v5.1-account';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './css/style.css?v=20261214_explain',
+  './css/style.css?v=20261216_account',
   './css/profile.css?v=20261214_profile',
   './css/header.css?v=20261214_profile',
-  './js/config.js',
+  './js/config.js?v=20261216_account',
   './js/vocab-questions.js?v=20261214_vocab4',
-  './js/app.js?v=20261214_explain',
-  './js/profile.js?v=20261214_profile',
+  './js/app.js?v=20261216_account',
+  './js/picker.js?v=20261216_account',
+  './js/profile.js?v=20261216_account',
+  './css/exam-center.css?v=20261216_account',
+  './js/exam-center.js?v=20261216_account',
+  './css/dialog.css?v=20261216_account',
+  './js/dialog.js?v=20261216_account',
+  './js/cloud.js?v=20261216_account',
+  './js/install.js?v=20261216_account',
+  './js/membership.js?v=20261216_account',
+  './css/membership.css?v=20261216_account',
   './manifest.json',
   './icons/icon-192.png'
 ];

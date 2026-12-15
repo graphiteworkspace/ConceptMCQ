@@ -1,0 +1,60 @@
+/* One look for every popup, in the app's own colours: tinted header, white card, pill notice */
+.app-dialog {
+  width: min(340px, calc(100% - 40px)); margin: auto; padding: 0; border: 0; border-radius: 20px;
+  overflow: hidden; background: #FFFFFF; color: var(--text-main); font-family: var(--font-ui);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  opacity: 0; transform: translateY(14px) scale(0.96);
+  transition: opacity 0.2s ease, transform 0.2s ease, display 0.2s allow-discrete, overlay 0.2s allow-discrete;
+}
+.app-dialog[open] { opacity: 1; transform: none; animation: dialogIn 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+.app-dialog::backdrop { background: rgba(15, 23, 42, 0.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+@keyframes dialogIn { from { opacity: 0; transform: translateY(14px) scale(0.96); } }
+
+.app-dialog-head {
+  display: flex; align-items: center; gap: 10px; padding: 16px 20px; color: var(--primary-magenta);
+  background: var(--primary-light); border-bottom: 1px solid var(--primary-border);
+}
+.app-dialog-icon { display: flex; flex: none; }
+.app-dialog h2 { margin: 0; font: 700 18px/1.35 var(--font-heavy); color: var(--primary-magenta); }
+.app-dialog-body { padding: 18px 20px 20px; }
+.app-dialog-stats { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; margin-bottom: 14px; text-align: center; }
+.app-dialog-stats > div { padding: 9px 2px; border: 1px solid var(--border-light); border-radius: 12px; }
+.app-dialog-stats strong { display: block; font: 700 19px var(--font-heavy); }
+.app-dialog-stats span { font-size: 11px; color: var(--text-muted); }
+.app-dialog-stats:empty, .app-dialog p:empty { display: none; }
+.app-dialog p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-muted); }
+
+/* The filled button is the main action; when that action destroys something, the safe one is filled */
+.app-dialog-actions { display: flex; gap: 10px; margin-top: 18px; }
+.app-dialog-actions button {
+  flex: 1; min-height: 48px; padding: 8px 10px; border-radius: 12px; cursor: pointer;
+  border: 1.5px solid var(--border-light); background: #FFFFFF; color: var(--text-main);
+  font: 600 15px var(--font-heavy);
+}
+.app-dialog-actions button[hidden] { display: none; }
+.app-dialog-actions [data-answer="yes"],
+.app-dialog.destructive .app-dialog-actions [data-answer="no"] {
+  flex: 1.4; order: 1; border-color: var(--primary-magenta); background: var(--primary-magenta); color: #FFFFFF;
+}
+.app-dialog.destructive .app-dialog-actions [data-answer="yes"] {
+  flex: 1; order: 0; border-color: var(--border-light); background: #FFFFFF; color: var(--text-main);
+}
+.app-dialog-actions button:active { transform: scale(0.97); }
+.app-dialog-actions button:focus-visible { outline: 2px solid var(--primary-magenta); outline-offset: 2px; }
+
+/* Notices: a tinted capsule above the bottom bar */
+.toast-container, .toast-container:popover-open {
+  position: fixed; inset: auto; bottom: calc(90px + env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); height: auto;
+  margin: 0; padding: 0; border: 0; background: transparent; overflow: visible;
+}
+.toast, .toast.toast-success, .toast.toast-info, .toast.toast-warning {
+  width: auto; padding: 11px 18px; border-radius: 24px; cursor: pointer;
+  background: var(--primary-light); border: 1px solid var(--primary-border); color: var(--primary-magenta);
+  font: 600 14px/1.45 var(--font-heavy); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+.toast > .ico { flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-dialog, .app-dialog[open] { transform: none; animation: none; }
+}

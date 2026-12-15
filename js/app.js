@@ -37,6 +37,15 @@ const ICON_PATHS = {
   'flag': '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" />',
   'arrow-right': '<path d="M5 12h14" /><path d="m12 5 7 7-7 7" />',
   'party-popper': '<path d="M10 2.015a3 3 0 0 1 .836 3.216" /><path d="M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2" /><path d="M15 2h.01" /><path d="M21 16h.01" /><path d="M22 11.764a3 3 0 0 0-4.246.247" /><path d="M22 7h.01" /><path d="M3.828 15.828 8.13 20.13" /><path d="m5.46 11.462 7.001 7" /><path d="M6 3h.01" /><path d="M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z" />',
+  'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />',
+  'smartphone': '<rect width="14" height="20" x="5" y="2" rx="2" ry="2" /><path d="M12 18h.01" />',
+  'log-in': '<path d="m10 17 5-5-5-5" /><path d="M15 12H3" /><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />',
+  'log-out': '<path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />',
+  'shield-check': '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" />',
+  'clock': '<circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" />',
+  'share': '<path d="M12 2v13" /><path d="m16 6-4-4-4 4" /><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />',
+  'building-2': '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z" /><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2" /><path d="M10 6h4" /><path d="M10 10h4" /><path d="M10 14h4" /><path d="M10 18h4" />',
+  'clipboard-check': '<rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 14 2 2 4-4" />',
   'arrow-left': '<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />',
   'user': '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />',
   'chevron-right': '<path d="m9 18 6-6-6-6" />',
@@ -895,7 +904,13 @@ function showToast(message, type = "info") {
     container = document.createElement("div");
     container.id = "toast-container";
     container.className = "toast-container";
+    // In the top layer, so banners also show over open sheets
+    container.popover = "manual";
     document.body.appendChild(container);
+  }
+  if (container.showPopover) {
+    if (container.matches(":popover-open")) container.hidePopover();
+    container.showPopover();
   }
 
   // Clear existing toasts to prevent stacking bloat
@@ -910,6 +925,8 @@ function showToast(message, type = "info") {
   const toast = document.createElement("div");
   toast.className = `toast toast-${type}`;
   toast.innerHTML = `${icons[type] || icons.info}<span>${message}</span>`;
+  toast.setAttribute("role", "status");
+  toast.addEventListener("click", () => toast.remove());
   container.appendChild(toast);
 
   setTimeout(() => {
@@ -986,6 +1003,14 @@ function init() {
     localStorage.setItem("conceptmcq_visited", "true");
   }
 
+  // Supabase features stay asleep until they are switched on in js/config.js
+  cloud.on(() => {
+    renderTargetUI();
+    refreshQuestionCounts();
+  });
+  cloud.start();
+  if (FEATURES.questionBank) cloud.bank.loadCounts().then(() => { renderTargetUI(); refreshQuestionCounts(); });
+
   // Initial Math pass
   setTimeout(renderMath, 400);
 }
@@ -1000,8 +1025,11 @@ async function fetchVocabItemsFromSupabase() {
         .order('sort_order', { ascending: true })
         .order('lesson_unit', { ascending: true });
       if (!error && data && data.length > 0) {
-        const serverIds = new Set(data.map(d => d.id));
-        VOCAB_ITEMS = [...data, ...VOCAB_QUESTION_ITEMS.filter(q => !serverIds.has(q.id))];
+        const rows = data.map(d => d.question
+          ? { ...d, correctIndex: d.correct_index, correctIndices: d.correct_indices }
+          : d);
+        const serverIds = new Set(rows.map(d => d.id));
+        VOCAB_ITEMS = [...rows, ...VOCAB_QUESTION_ITEMS.filter(q => !serverIds.has(q.id))];
         const container = document.getElementById("vocab-lesson-units-list");
         if (container && !container.closest(".modal-backdrop.hidden")) {
           renderVocabularyLessonUnits();
@@ -1081,6 +1109,9 @@ function renderTargetUI() {
     });
   }
 
+  const unitCount = document.getElementById("exam-question-count");
+  if (unitCount) unitCount.textContent = toBnNum(unitQuestionTotal());
+
   // Subject Cards (10MS Pastel Circular Icons)
   const subjects = target.subjects[currentStreamId] || target.subjects[target.streams[0]?.id] || [];
   subjectsGridContainer.innerHTML = subjects.map(sub => `
@@ -1109,23 +1140,88 @@ function renderTargetUI() {
   });
 }
 
+// The selected unit's subjects; its Bangla and English also cover the 2nd paper
+function getUnitSubjects() {
+  const subjects = TARGET_CONFIGS.admission.subjects[currentStreamId] || [];
+  const secondPaper = { bangla_1: "bangla_2", english_1: "english_2" };
+  const list = [];
+  const add = (id, name) => {
+    if (!list.some(s => s.id === id)) list.push({ id, name });
+  };
+  subjects.forEach(s => {
+    const second = secondPaper[s.id];
+    if (!second || hasSubjectContent(s.id)) add(s.id, s.name);
+    if (second && SUBJECT_CHAPTERS_MAP[second]) add(second, SUBJECT_CHAPTERS_MAP[second].name);
+  });
+  return list;
+}
+
+// Vocabulary's previous-year questions, shaped for the exam screen (single answer only)
+function getPastQuestions() {
+  if (!getUnitSubjects().some(s => s.id === "vocabulary")) return [];
+  return VOCAB_ITEMS
+    .filter(i => i.question && i.options && !(i.correctIndices?.length > 1))
+    .map(i => ({ ...i, subjectId: "vocabulary", category: `Vocabulary • ${i.source || i.lesson_unit}` }));
+}
+
+// Questions of the question bank that are loaded now (empty until FEATURES.questionBank is on)
+function getBankQuestions(ids = getUnitSubjects().map(s => s.id)) {
+  return FEATURES.questionBank ? cloud.bank.questions(ids) : [];
+}
+
+function getUnitPool() {
+  const ids = getUnitSubjects().map(s => s.id);
+  return [...ALL_SAMPLE_QUESTIONS.filter(q => ids.includes(q.subjectId)), ...getPastQuestions(), ...getBankQuestions(ids)];
+}
+
+// The number shown on the home screen: what is in the app plus everything in the question bank
+function unitQuestionTotal() {
+  const ids = getUnitSubjects().map(s => s.id);
+  const local = ALL_SAMPLE_QUESTIONS.filter(q => ids.includes(q.subjectId)).length + getPastQuestions().length;
+  return local + (FEATURES.questionBank ? cloud.bank.totals(ids).total : 0);
+}
+
+function refreshQuestionCounts() {
+  const text = toBnNum(unitQuestionTotal());
+  document.querySelectorAll("#exam-question-count").forEach(el => { el.textContent = text; });
+}
+
 // ==============================================================================
 // EXAM ENGINE LOGIC
 // ==============================================================================
 function hasSubjectContent(subjectId) {
-  return subjectId === "vocabulary" || ALL_SAMPLE_QUESTIONS.some(q => q.subjectId === subjectId);
+  return subjectId === "vocabulary" || ALL_SAMPLE_QUESTIONS.some(q => q.subjectId === subjectId) ||
+    (FEATURES.questionBank && cloud.bank.totals([subjectId]).total > 0);
 }
 
-function startSubjectExam(subjectId, subjectName) {
-  const filtered = ALL_SAMPLE_QUESTIONS.filter(q => q.subjectId === subjectId);
-  if (filtered.length === 0) return;
+async function startSubjectExam(subjectId, subjectName) {
+  const ids = [subjectId, { bangla_1: "bangla_2", english_1: "english_2" }[subjectId]].filter(Boolean);
+  let filtered = ALL_SAMPLE_QUESTIONS.filter(q => ids.includes(q.subjectId));
+  if (FEATURES.questionBank) {
+    showToast("প্রশ্ন আনা হচ্ছে...", "info");
+    await cloud.bank.sample(ids, 40);
+    const fromBank = getBankQuestions(ids);
+    filtered = [...filtered, ...fromBank.sort(() => Math.random() - 0.5).slice(0, 30)];
+  }
+  if (filtered.length === 0) {
+    if (FEATURES.accounts && cloud.bank.totals(ids).locked > 0) {
+      showToast("এই বিষয়ের প্রশ্ন Premium এ আছে", "info");
+      navigateTo("/packages");
+    }
+    return;
+  }
   currentQuestions = filtered;
   document.getElementById("exam-category-badge").textContent = subjectName || "কনসেপ্ট অনুশীলন";
   currentExamMode = "subject";
   startExamSession(15 * 60);
 }
 
-function startExamSession(durationSeconds = 15 * 60) {
+// Rules of the running exam; callers that pass none get instant answers and negative marking
+let examRules = { instant: true, negative: true, seconds: 15 * 60, review: false };
+
+function startExamSession(durationSeconds = 15 * 60, rules = {}) {
+  examRules = { instant: true, negative: true, ...rules, seconds: durationSeconds, review: false };
+  finishExamBtn.textContent = "পরীক্ষা জমা দিন";
   document.getElementById("profile-view").classList.add("hidden");
   dashboardView.classList.add("hidden");
   resultView.classList.add("hidden");
@@ -1146,9 +1242,24 @@ function startExamSession(durationSeconds = 15 * 60) {
   window.scrollTo(0, 0);
 }
 
+// Answered, left and time remaining, shown before leaving or submitting
+function getExamStats() {
+  const done = currentQuestions.filter((_, i) => userAnswers[i]?.selectedIndex !== undefined).length;
+  return [
+    [toBnNum(done), "উত্তর দেওয়া"],
+    [toBnNum(currentQuestions.length - done), "বাকি"],
+    examRules.seconds ? [timerText.textContent, "সময় আছে"] : ["∞", "সময় ছাড়া"]
+  ];
+}
+
 function startTimer(duration = 15 * 60) {
   clearInterval(examTimer);
   secondsRemaining = duration;
+  if (!duration) {
+    timerText.textContent = "সময় ছাড়া";
+    examTimerDisplay.classList.remove("warning-pacing");
+    return;
+  }
   updateTimerDisplay();
 
   examTimer = setInterval(() => {
@@ -1262,22 +1373,66 @@ function selectOption(qIndex, optIndex) {
   if (!q || !card || optIndex >= q.options.length) return;
   currentQIndex = qIndex;
 
+  if (examRules.review) return;
+
+  if (!examRules.instant) {
+    // Exam mode: the pick can be changed or taken back until the paper is submitted
+    const same = userAnswers[qIndex]?.selectedIndex === optIndex;
+    if (same) delete userAnswers[qIndex];
+    else userAnswers[qIndex] = { selectedIndex: optIndex };
+    card.querySelectorAll(".qopt").forEach((item, idx) => {
+      item.classList.remove("struck");
+      item.classList.toggle("selected", !same && idx === optIndex);
+    });
+    updateExamProgress();
+    return;
+  }
+
   // The solution is revealed on the first pick, so the answer cannot be changed afterwards
   if (userAnswers[qIndex]?.selectedIndex !== undefined) return;
   userAnswers[qIndex] = { selectedIndex: optIndex };
+  revealCard(card, q, optIndex);
+  updateExamProgress();
+}
 
+function revealCard(card, q, picked) {
   card.classList.add("answered");
   card.querySelectorAll(".qopt").forEach((item, idx) => {
-    item.classList.remove("struck");
+    item.classList.remove("struck", "selected");
     item.setAttribute("aria-disabled", "true");
     const right = idx === q.correctIndex;
-    if (!right && idx !== optIndex) return;
+    if (!right && idx !== picked) return;
     item.classList.add(right ? "correct" : "wrong");
     item.querySelector(".qopt-mark").innerHTML = `${icon(right ? "check" : "x", 18)}<span class="sr-only">${right ? "সঠিক" : "ভুল"}</span>`;
   });
   card.querySelector(".qcard-extra").classList.toggle("hidden", !q.explanation);
+}
 
-  updateExamProgress();
+// The submitted paper again, with the right answers and explanations
+function reviewExam() {
+  examRules.review = true;
+  resultView.classList.add("hidden");
+  examView.classList.remove("hidden");
+  isBlurModeActive = false;
+  renderExam();
+  currentQuestions.forEach((q, i) => revealCard(getQuestionCard(i), q, userAnswers[i]?.selectedIndex));
+  timerText.textContent = "উত্তরপত্র";
+  examTimerDisplay.classList.remove("warning-pacing");
+  finishExamBtn.textContent = "ফলাফলে ফিরুন";
+  window.scrollTo(0, 0);
+}
+
+function closeReview() {
+  examView.classList.add("hidden");
+  resultView.classList.remove("hidden");
+  window.scrollTo(0, 0);
+}
+
+function getWrongQuestions() {
+  return currentQuestions.filter((q, i) => {
+    const picked = userAnswers[i]?.selectedIndex;
+    return picked !== undefined && picked !== q.correctIndex;
+  });
 }
 
 function showTwisted(card, q) {
@@ -1396,6 +1551,7 @@ function toggleBookmark(question) {
 // ==============================================================================
 function submitExam() {
   clearInterval(examTimer);
+  closeAppDialog();
   examView.classList.add("hidden");
   resultView.classList.remove("hidden");
 
@@ -1422,7 +1578,7 @@ function submitExam() {
     saveToRevisionBank(failedQuestions);
   }
 
-  const penalty = wrongCount * 0.25;
+  const penalty = examRules.negative ? wrongCount * 0.25 : 0;
   const netScore = Math.max(0, correctCount - penalty);
 
   document.getElementById("res-score").textContent = `${toBnNum(correctCount)} / ${toBnNum(currentQuestions.length)}`;
@@ -1444,6 +1600,7 @@ function submitExam() {
     `;
   }
   document.querySelector(".spaced-repetition-alert")?.classList.toggle("hidden", wrongCount === 0);
+  document.getElementById("retry-wrong-btn").classList.toggle("hidden", wrongCount === 0);
   window.scrollTo(0, 0);
 }
 
@@ -1475,7 +1632,7 @@ function getNotifications() {
 
   return [
     { id: `test-${new Date().toDateString()}-${currentStreamId}`, icon: "timer", title: "আজকের মডেল টেস্ট",
-      text: `${stream.title} · ${toBnNum(ALL_SAMPLE_QUESTIONS.length)}টি প্রশ্ন · ১৫ মিনিট`,
+      text: `${stream.title} · ${toBnNum(unitQuestionTotal())}টি প্রশ্ন · ১৫ মিনিট`,
       run: () => startLiveExamBtn.click() },
     { id: `mistake-${bank.length}-${due}`, icon: "rotate-ccw", title: due ? "রিভিশনের সময় হয়েছে" : "ভুল ব্যাংক",
       text: due ? `${toBnNum(due)}টি ভুল প্রশ্ন আজ আবার দেখুন` : bank.length ? `${toBnNum(bank.length)}টি প্রশ্ন জমা আছে` : "এখনো কোনো ভুল প্রশ্ন জমা হয়নি",
@@ -1627,10 +1784,83 @@ function renderTargetModal() {
   });
 }
 
-function openTargetModal() {
+// Used when an account brings its unit to a new phone
+function applyUnit(id) {
+  if (!TARGET_CONFIGS.admission.streams.some(s => s.id === id)) return;
+  currentStreamId = id;
+  modalSelectedStream = id;
+  localStorage.setItem("conceptmcq_stream", id);
+  renderTargetUI();
+  renderTargetModal();
+}
+
+// Step 1 is the unit, step 2 the universities. The first time through, both are asked.
+let onboardStep = 1;
+let modalUniversities = [];
+const targetTitle = document.getElementById("unit-sheet-title");
+const targetSubtitle = document.querySelector("#target-modal-backdrop .modal-subtitle");
+const uniList = document.createElement("div");
+uniList.className = "uni-chips";
+uniList.hidden = true;
+targetsList.after(uniList);
+const skipTargetBtn = document.createElement("button");
+skipTargetBtn.type = "button";
+skipTargetBtn.className = "unit-skip";
+confirmTargetBtn.after(skipTargetBtn);
+
+function renderUniversities() {
+  uniList.innerHTML = UNIVERSITIES.map(([id, name]) =>
+    `<button type="button" data-uni="${id}" aria-pressed="${modalUniversities.includes(id)}">${name}</button>`).join("");
+}
+
+function isFirstOnboarding() {
+  return localStorage.getItem(ONBOARDED_KEY) !== "1";
+}
+
+function setOnboardStep(step) {
+  onboardStep = step;
+  const first = isFirstOnboarding();
+  targetTitle.textContent = step === 1 ? "আপনার ইউনিট বেছে নিন" : "কোথায় পরীক্ষা দেবেন?";
+  targetSubtitle.textContent = step === 1
+    ? (first ? "পরে প্রোফাইল থেকে বদলাতে পারবেন" : "উপরের বাটন থেকে যেকোনো সময় বদলাতে পারবেন")
+    : "একাধিক বাছতে পারেন";
+  targetsList.hidden = step !== 1;
+  uniList.hidden = step !== 2;
+  confirmTargetBtn.textContent = step === 1 ? (first ? "পরের ধাপ" : "নিশ্চিত করুন") : (first ? "শুরু করুন" : "সংরক্ষণ করুন");
+  skipTargetBtn.hidden = !first;
+  skipTargetBtn.textContent = step === 1 ? "আগে ঘুরে দেখি" : "এখনো ঠিক করিনি";
+  if (step === 2) renderUniversities();
+}
+
+function finishOnboarding() {
+  localStorage.setItem(ONBOARDED_KEY, "1");
+  localStorage.setItem(UNIVERSITIES_KEY, JSON.stringify(modalUniversities));
+  cloud.trackOnboarding(currentStreamId, modalUniversities);
+  if (cloud.state.user) cloud.saveProfile({ unit: currentStreamId, universities: modalUniversities });
+  closeTargetModalDialog();
+  if (FEATURES.questionBank) cloud.bank.sample(getUnitSubjects().map(x => x.id), 40).then(refreshQuestionCounts);
+}
+
+uniList.addEventListener("click", (e) => {
+  const id = e.target.closest("[data-uni]")?.dataset.uni;
+  if (!id) return;
+  modalUniversities = modalUniversities.includes(id) ? modalUniversities.filter(u => u !== id) : [...modalUniversities, id];
+  renderUniversities();
+  uniList.querySelector(`[data-uni="${id}"]`)?.focus();
+});
+
+skipTargetBtn.addEventListener("click", () => {
+  if (onboardStep === 1) return closeTargetModalDialog();
+  modalUniversities = [];
+  finishOnboarding();
+});
+
+function openTargetModal(step = 1) {
   modalSelectedTarget = currentTargetId;
   modalSelectedStream = currentStreamId;
+  modalUniversities = getUniversities();
   renderTargetModal();
+  setOnboardStep(step);
   targetModal.classList.remove("hidden");
 }
 
@@ -1663,8 +1893,7 @@ function setupMobileDock() {
   const dockExam = document.getElementById("dock-explore-btn");
   if (dockExam) {
     dockExam.addEventListener("click", () => {
-      startLiveExamBtn.click();
-      setActiveDockItem("dock-explore-btn");
+      openExamCenter();
     });
   }
 
@@ -1678,7 +1907,7 @@ function setActiveDockItem(btnId) {
 
 function setupKeyboardShortcuts() {
   window.addEventListener("keydown", (e) => {
-    if (examView.classList.contains("hidden")) return;
+    if (examView.classList.contains("hidden") || document.querySelector("dialog[open]")) return;
     if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
 
     const key = e.key.toLowerCase();
@@ -1736,28 +1965,15 @@ function handleBookmarksTrigger() {
 // CUSTOM CONCEPT & CHAPTER QUIZ BUILDER LOGIC
 // ==============================================================================
 function openCustomQuizModal(preselectedSubjectId = null) {
-  const target = TARGET_CONFIGS[currentTargetId] || TARGET_CONFIGS.admission;
-  const currentSubjects = target.subjects[currentStreamId] || target.subjects[target.streams[0]?.id] || [];
-
-  const subjectList = [];
-  currentSubjects.forEach(s => {
-    if (SUBJECT_CHAPTERS_MAP[s.id] && !subjectList.some(item => item.id === s.id)) {
-      subjectList.push({ id: s.id, name: s.name });
-    }
-  });
-  Object.keys(SUBJECT_CHAPTERS_MAP).forEach(id => {
-    if (!subjectList.some(item => item.id === id)) {
-      subjectList.push({ id, name: SUBJECT_CHAPTERS_MAP[id].name });
-    }
-  });
+  const subjectList = getUnitSubjects().filter(s => SUBJECT_CHAPTERS_MAP[s.id]);
 
   customSubjectSelect.innerHTML = subjectList.map(s => `
     <option value="${s.id}">${s.name}</option>
   `).join("");
 
-  const chosenSubId = (preselectedSubjectId && SUBJECT_CHAPTERS_MAP[preselectedSubjectId])
+  const chosenSubId = subjectList.some(s => s.id === preselectedSubjectId)
     ? preselectedSubjectId
-    : (subjectList[0]?.id || "general_math");
+    : subjectList[0].id;
 
   customSubjectSelect.value = chosenSubId;
   updateChaptersForSubject(chosenSubId);
@@ -1873,7 +2089,8 @@ function showPage(viewId) {
     "vocab-home-view",
     "vocab-units-view",
     "vocab-unit-view",
-    "vocab-practice-view"
+    "vocab-practice-view",
+    "member-view"
   ];
 
   views.forEach(id => {
@@ -1947,6 +2164,13 @@ function handleRoute(pathname) {
     const rawUnitId = decodeURIComponent(unitMatch[1]);
     renderVocabUnitDetailPage(rawUnitId);
     showPage("vocab-unit-view");
+    return;
+  }
+
+  // Packages, payment and the admin page (js/membership.js)
+  if (typeof renderMemberRoute === "function" && renderMemberRoute(cleanPath)) {
+    showPage("member-view");
+    setActiveDockItem("dock-profile-btn");
     return;
   }
 
@@ -2985,15 +3209,20 @@ function setupEventListeners() {
   });
 
   if (confirmTargetBtn) confirmTargetBtn.addEventListener("click", () => {
+    if (onboardStep === 2) return finishOnboarding();
     currentTargetId = modalSelectedTarget;
     currentStreamId = modalSelectedStream;
     localStorage.setItem("conceptmcq_target", currentTargetId);
     localStorage.setItem("conceptmcq_stream", currentStreamId);
     renderTargetUI();
+    // First time: the universities come next, in the same sheet
+    if (isFirstOnboarding()) return setOnboardStep(2);
     closeTargetModalDialog();
-    
+
     const streamObj = TARGET_CONFIGS.admission.streams.find(s => s.id === currentStreamId);
     showToast(`${streamObj.title} বেছে নেওয়া হয়েছে`, "success");
+    if (cloud.state.user) cloud.saveProfile({ unit: currentStreamId });
+    if (FEATURES.questionBank) cloud.bank.sample(getUnitSubjects().map(x => x.id), 40).then(refreshQuestionCounts);
   });
 
   const logoBtnEl = document.getElementById("logo-btn");
@@ -3006,19 +3235,24 @@ function setupEventListeners() {
   });
 
   if (startLiveExamBtn) startLiveExamBtn.addEventListener("click", () => {
-    currentQuestions = [...ALL_SAMPLE_QUESTIONS];
+    currentQuestions = getUnitPool();
     document.getElementById("exam-category-badge").textContent = "আজকের লাইভ মডেল টেস্ট";
     currentExamMode = "live";
     startExamSession(15 * 60);
   });
 
   exitExamBtn.addEventListener("click", () => {
-    if (confirm("আপনি কি নিশ্চিতভাবে পরীক্ষা থেকে বের হতে চান?")) {
+    if (examRules.review) return closeReview();
+    appDialog({
+      title: "পরীক্ষা থেকে বের হবেন?", message: "এই পরীক্ষার উত্তরগুলো জমা হবে না।",
+      confirmText: "বের হন", cancelText: "চালিয়ে যান", destructive: true, iconName: "triangle-alert", stats: getExamStats
+    }).then((yes) => {
+      if (!yes) return;
       clearInterval(examTimer);
       examView.classList.add("hidden");
       dashboardView.classList.remove("hidden");
       setActiveDockItem("dock-home-btn");
-    }
+    });
   });
 
   examQuestionList.addEventListener("click", onExamListClick);
@@ -3032,16 +3266,25 @@ function setupEventListeners() {
     if (!e.target.closest(".exam-sidebar-col")) examView.classList.remove("palette-open");
   });
 
+  document.getElementById("review-exam-btn").addEventListener("click", reviewExam);
+  document.getElementById("retry-wrong-btn").addEventListener("click", () => {
+    currentQuestions = getWrongQuestions();
+    document.getElementById("exam-category-badge").textContent = "ভুল প্রশ্ন আবার";
+    startExamSession(0);
+  });
+
   finishExamBtn.addEventListener("click", () => {
-    const left = currentQuestions.filter((_, i) => userAnswers[i]?.selectedIndex === undefined).length;
-    const ask = left > 0 ? `${toBnNum(left)}টি প্রশ্ন বাকি আছে। তবুও জমা দেবেন?` : "আপনি কি পরীক্ষা জমা দিতে প্রস্তুত?";
-    if (confirm(ask)) {
-      submitExam();
-    }
+    if (examRules.review) return closeReview();
+    appDialog({
+      title: "পরীক্ষা জমা দেবেন?", message: "জমা দিলে উত্তর আর বদলানো যাবে না।",
+      confirmText: "জমা দিন", cancelText: "আরেকবার দেখি", iconName: "circle-check", stats: getExamStats
+    }).then((yes) => {
+      if (yes) submitExam();
+    });
   });
 
   retakeExamBtn.addEventListener("click", () => {
-    startExamSession(15 * 60);
+    startExamSession(examRules.seconds, examRules);
   });
 
   backHomeBtn.addEventListener("click", () => {
@@ -3433,7 +3676,7 @@ function setupSliderAdmin() {
       const isActive = document.getElementById("slider-active-input")?.checked ?? true;
 
       if (!imageUrl) {
-        alert("অনুগ্রহ করে একটি ছবি আপলোড করুন অথবা ইমেজ লিঙ্ক দিন!");
+        appAlert("ছবি দেওয়া হয়নি", "একটি ছবি আপলোড করুন অথবা ইমেজ লিঙ্ক দিন।");
         return;
       }
 
@@ -3462,7 +3705,7 @@ function setupSliderAdmin() {
       renderMobileSlider(sliderItems);
 
       if (modal) modal.classList.add("hidden");
-      alert("মোবাইল স্লাইডার সফলভাবে যুক্ত করা হয়েছে!");
+      showToast("মোবাইল স্লাইডার যুক্ত হয়েছে", "success");
     });
   }
 }
@@ -3524,7 +3767,7 @@ function initTelcoHomeScreen() {
   onClick("home-test-live", () => startLiveExamBtn.click());
 
   const questionCount = document.getElementById("exam-question-count");
-  if (questionCount) questionCount.textContent = toBnNum(ALL_SAMPLE_QUESTIONS.length);
+  if (questionCount) questionCount.textContent = toBnNum(unitQuestionTotal());
 
   // 8. All Features Modal / Drawer
   const openAllFeaturesBtn = document.getElementById("open-all-features-btn");
