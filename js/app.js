@@ -3437,6 +3437,15 @@ document.addEventListener("DOMContentLoaded", () => {
   setupKeyboardShortcuts();
   initTelcoHomeScreen();
 
+  // A refresh on a deep link lands on 404.html first, which saved the address
+  try {
+    const saved = sessionStorage.getItem("conceptmcq_deeplink");
+    sessionStorage.removeItem("conceptmcq_deeplink");
+    if (saved && saved.startsWith(BASE_PATH + "/") && window.location.pathname.replace(/\/$/, "") === BASE_PATH) {
+      window.history.replaceState(null, "", saved);
+    }
+  } catch (e) { /* storage blocked */ }
+
   // Initial Route Dispatch based on current URL
   handleRoute(window.location.pathname);
 

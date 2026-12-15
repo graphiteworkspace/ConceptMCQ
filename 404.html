@@ -3,7 +3,9 @@
 <meta charset="utf-8">
 <title>ConceptMCQ</title>
 <script>
-  // Deep links have no file behind them on a static host: open the app's home
+  // Deep links have no file behind them on a static host: remember the address,
+  // open the app's home, and the app goes back to the saved page (see init in app.js).
+  try { sessionStorage.setItem('conceptmcq_deeplink', location.pathname + location.search + location.hash); } catch (e) {}
   location.replace(location.hostname.endsWith('.github.io') ? '/' + location.pathname.split('/')[1] + '/' : '/');
 </script>
 </html>

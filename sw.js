@@ -1,5 +1,5 @@
 // ConceptMCQ Service Worker: the app keeps working without a connection
-const CACHE_NAME = 'conceptmcq-v5.2-wordsmart';
+const CACHE_NAME = 'conceptmcq-v5.2b-deeplink';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -61,7 +61,14 @@ self.addEventListener('fetch', (e) => {
   if (url.origin === self.location.origin) {
     e.respondWith(
       fetch(e.request)
-        .then((response) => store(e.request, response))
+        .then(async (response) => {
+          // A refresh on /vocabulary/... has no file on a static host: open the app instead
+          if (e.request.mode === 'navigate' && response.status === 404) {
+            const app = await fetch('./index.html').catch(() => null);
+            if (app && app.ok) return app;
+          }
+          return store(e.request, response);
+        })
         .catch(async () => {
           const saved = await caches.match(e.request);
           if (saved) return saved;
