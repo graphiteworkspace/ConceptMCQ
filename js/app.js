@@ -3386,6 +3386,7 @@ function setupEventListeners() {
 
   // Browser back / forward button listener (popstate)
   window.addEventListener("popstate", (e) => {
+    if (typeof wsPopstate === "function" && wsPopstate()) return;
     handleRoute(window.location.pathname);
   });
 

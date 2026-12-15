@@ -286,6 +286,22 @@ function wsWordSheet(key) {
     <p class="ws-sheet-syn">${w.syn.map((x) => `<span>${wsEsc(x)}</span>`).join("")}</p>
     <button type="button" class="ws-primary" data-act="close-sheet">Got it</button></div>`;
   wsView.appendChild(el);
+  // The sheet gets its own history entry, so the phone's Back button closes just the sheet
+  window.history.pushState({ wsSheet: true }, "", window.location.href);
+  wsSheetEntry = true;
+}
+
+// Close the sheet. Back button: the entry is already gone. Tap outside or "Got it": remove our entry too.
+let wsSheetEntry = false, wsSwallowPop = false;
+function wsCloseSheet() {
+  wsView.querySelector(".ws-sheet")?.remove();
+  if (wsSheetEntry) { wsSheetEntry = false; wsSwallowPop = true; window.history.back(); }
+}
+// Called first by the app's popstate handler; true means "handled here, do not change the page"
+function wsPopstate() {
+  if (wsSwallowPop) { wsSwallowPop = false; return true; }
+  if (wsSheetEntry) { wsSheetEntry = false; wsView.querySelector(".ws-sheet")?.remove(); return true; }
+  return false;
 }
 
 // Step 2: unlock the story
@@ -498,6 +514,7 @@ function wsWriteFeedback(ok, shown) {
 
 // ---- events ----
 wsView.addEventListener("click", (e) => {
+  if (e.target.classList.contains("ws-sheet")) return wsCloseSheet();
   const el = e.target.closest("[data-act]");
   if (!el || el.tagName === "FORM") return;
   const act = el.dataset.act;
@@ -510,7 +527,7 @@ wsView.addEventListener("click", (e) => {
   if (act === "listen") return wsSpeak(ws.story.plain);
   if (act === "toggle-bn") { ws.bangla = !ws.bangla; return wsStepRead({ title: ws.story.label, back: "story-back", stepper: wsStepper("read") }); }
   if (act === "word") return wsWordSheet(el.dataset.k);
-  if (act === "close-sheet") return wsView.querySelector(".ws-sheet")?.remove();
+  if (act === "close-sheet") return wsCloseSheet();
   if (act === "speak") return wsSpeak(el.dataset.t);
   if (act === "unlock-pick") return wsUnlockPick(el.dataset.k, el);
   if (act === "flip") { ws.cards.flip = true; return wsStepCards({ title: ws.story.label, back: "story-back", stepper: wsStepper("cards") }); }
@@ -535,6 +552,7 @@ wsView.addEventListener("click", (e) => {
   if (act === "write-next") { const W = ws.write; W.i++; W.built = []; return wsStepWrite({ title: ws.story.label, back: "story-back", stepper: wsStepper("write") }); }
 });
 wsView.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && wsView.querySelector(".ws-sheet")) return wsCloseSheet();
   if (e.key === "Enter" && e.target.dataset.act === "flip") { e.preventDefault(); ws.cards.flip = true; wsStepCards({ title: ws.story.label, back: "story-back", stepper: wsStepper("cards") }); }
 });
 wsView.addEventListener("submit", (e) => {
