@@ -21,6 +21,8 @@ const WS_GENRE_COLORS = {
   Romance: "#C2185B", Ghost: "#5E35B1", Emotional: "#00796B", Comedy: "#E08A00", Campus: "#1E6FD9",
   Mystery: "#6D4C41", Family: "#3E8E41", Crime: "#B71C1C", Sports: "#E65100", Thriller: "#37474F", Hope: "#00838F"
 };
+// Banner pictures (img/stories/<id>.webp) exist for these stories; the others keep the gradient header
+const WS_BANNERS = new Set(["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s9", "s10", "r1"]);
 const WS_STEPS = [["read", "Read"], ["unlock", "Unlock"], ["cards", "Cards"], ["practice", "Practice"], ["test", "Test"], ["write", "Write It"]];
 
 // ---- data ----
@@ -258,7 +260,9 @@ function wsStepRead(c) {
   wsPaint({
     ...c,
     body: `
-      <div class="ws-hero" style="--c:${color}"><span>${s.genre}</span><h2>${wsEsc(s.title)}</h2><small>${s.label} · 10 words</small></div>
+      ${WS_BANNERS.has(s.id)
+        ? `<div class="ws-hero ws-hero-img" style="--c:${color}"><img src="img/stories/${s.id}.webp" width="800" height="252" alt="${wsEsc(s.genre + ": " + s.title + ", " + s.label)}" decoding="async"></div>`
+        : `<div class="ws-hero" style="--c:${color}"><span>${s.genre}</span><h2>${wsEsc(s.title)}</h2><small>${s.label} · 10 words</small></div>`}
       <div class="ws-readtools">
         <button type="button" class="ws-chip" data-act="listen">${icon("volume-2", 16)} Listen</button>
         <button type="button" class="ws-chip${ws.bangla ? " is-on" : ""}" data-act="toggle-bn">বাংলা</button>
