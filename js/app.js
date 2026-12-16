@@ -2252,6 +2252,7 @@ function renderVocabHomePage() {
     const pct = totalWords > 0 ? Math.round((masteredCount / totalWords) * 100) : 0;
     statsProgressEl.textContent = `${toBnNum(pct)}% সম্পন্ন`;
   }
+  if (typeof vhRefreshMeta === "function") vhRefreshMeta();
 }
 
 function toBnNum(val) {
@@ -3387,6 +3388,7 @@ function setupEventListeners() {
   // Browser back / forward button listener (popstate)
   window.addEventListener("popstate", (e) => {
     if (typeof wsPopstate === "function" && wsPopstate()) return;
+    if (typeof vhPopstate === "function" && vhPopstate()) return;
     handleRoute(window.location.pathname);
   });
 
