@@ -5,12 +5,14 @@ const JOB_CONFIG = {
   examDates: { bcs: "", bank: "", primary: "", other: "" },
   // Who may apply, by age. Check the latest circular before changing; rules change.
   ageLimit: { years: 32, note: "২০২৪ সালের ডিসেম্বরের গেজেট অনুযায়ী সরকারি চাকরিতে ৩২। সার্কুলার মিলিয়ে নেবেন।", targets: ["bcs", "primary", "other"] },
-  // Notices. Add one line per circular, newest first. type: gov | bank | corp. Leave `url` empty if there is none.
-  // { type: "gov", org: "বাংলাদেশ সরকারি কর্ম কমিশন", title: "৫১তম BCS", posts: 1000, deadline: "2027-03-14", url: "https://bpsc.gov.bd" }
+  // Notices. Add one line per circular. type: gov | bank | corp. Only title, org and deadline are needed.
+  // Optional: short (2-4 letters for the logo), posts, ageMax, edu, fee, exam, published (YYYY-MM-DD), url.
+  // { type: "gov", short: "BPSC", org: "Bangladesh Public Service Commission", title: "51st BCS", posts: 1000, ageMax: 32,
+  //   edu: "Graduate", fee: "700 BDT", exam: "2027-05-10", published: "2027-02-01", deadline: "2027-03-14", url: "https://bpsc.gov.bd" }
   notices: [],
   // Official places to look while the list above is empty
   sources: {
-    gov: [["BPSC", "https://bpsc.gov.bd"], ["সরকারি চাকরি পোর্টাল (টেলিটক)", "https://alljobs.teletalk.com.bd"]],
+    gov: [["BPSC", "https://bpsc.gov.bd"], ["Govt job portal (Teletalk)", "https://alljobs.teletalk.com.bd"]],
     bank: [],
     corp: [["Bdjobs", "https://bdjobs.com"]]
   },
@@ -38,10 +40,8 @@ const JOB_SUBJECT_INFO = {
 };
 const JOB_TARGETS_LIST = [["bcs", "BCS"], ["bank", "ব্যাংক"], ["primary", "প্রাইমারি"], ["other", "অন্যান্য"]];
 const JOB_TARGET_NAMES = { bcs: "BCS", bank: "ব্যাংক", primary: "প্রাইমারি", other: "অন্যান্য চাকরি" };
-const JOB_TYPE_LABEL = { gov: "সরকারি", bank: "ব্যাংক", corp: "কর্পোরেট ও এনজিও" };
 const JOB_BIRTH_KEY = "conceptmcq_birth";
 const JOB_STREAK_KEY = "conceptmcq_job_streak";
-const JOB_TAB_KEY = "conceptmcq_job_tab";
 
 const jobDash = (() => {
   // Above the shared practice tiles: tabs and daily quiz, age clock, news
@@ -139,29 +139,186 @@ const jobDash = (() => {
       </label>`;
   }
 
-  function noticesCard() {
-    const tab = localStorage.getItem(JOB_TAB_KEY) || "gov";
-    const list = JOB_CONFIG.notices.filter(n => n.type === tab);
-    const sources = JOB_CONFIG.sources[tab] || [];
+  // ---------- Circulars: one button on home, a full page behind it ----------
+  const SAVED_KEY = "conceptmcq_job_saved";
+  const DEMO_KEY = "conceptmcq_job_demo";
+  const DEMO = (() => {
+    const d = (n) => { const x = new Date(); x.setDate(x.getDate() + n); return dayKey(x); };
+    return [
+      { type: "gov", short: "BPSC", org: "Public Service Commission", title: "BCS (sample)", posts: 3200, ageMax: 32, edu: "Graduate", fee: "700 BDT", exam: d(40), published: d(-5), deadline: d(0) },
+      { type: "bank", short: "SB", org: "Sonali Bank", title: "Senior Officer (sample)", posts: 120, ageMax: 30, edu: "Graduate", published: d(-2), deadline: d(3) },
+      { type: "gov", short: "DPE", org: "Primary Education", title: "Assistant Teacher (sample)", posts: 4500, ageMax: 30, edu: "HSC", published: d(-8), deadline: d(6) },
+      { type: "bank", short: "JB", org: "Janata Bank", title: "Officer, Cash (sample)", posts: 200, ageMax: 30, edu: "Graduate", published: d(-3), deadline: d(7) },
+      { type: "corp", short: "BRAC", org: "BRAC", title: "Programme Officer (sample)", edu: "Graduate", published: d(-1), deadline: d(21) },
+      { type: "gov", short: "NBR", org: "National Board of Revenue", title: "Tax Inspector (sample)", ageMax: 32, edu: "Graduate", published: d(0), deadline: d(28) }
+    ];
+  })();
+  if (/[?&]jobdemo=1\b/.test(location.search)) localStorage.setItem(DEMO_KEY, "1");
+  if (/[?&]jobdemo=0\b/.test(location.search)) localStorage.removeItem(DEMO_KEY);
+  const allNotices = () => (localStorage.getItem(DEMO_KEY) ? DEMO : JOB_CONFIG.notices)
+    .filter(n => !n.deadline || daysUntil(n.deadline) >= 0);
+  const nid = (n) => `${n.org}|${n.title}`;
+  const saved = () => { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"); } catch (e) { return []; } };
+  const dayDiff = (iso) => Math.floor((new Date() - new Date(iso + "T00:00:00")) / 86400000);
+  const fmt = (iso) => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  const ageAt = (iso) => {
+    const birth = localStorage.getItem(JOB_BIRTH_KEY);
+    return birth && iso ? Math.floor((new Date(iso) - new Date(birth)) / 31557600000) : null;
+  };
+  // true / false when we can tell, null when the circular or the birth date is missing
+  const eligible = (n) => {
+    const a = ageAt(n.deadline);
+    return n.ageMax && a !== null ? a <= n.ageMax : null;
+  };
+  const dueClass = (left) => (left === null ? "n" : left <= 1 ? "r" : left <= 7 ? "a" : "n");
+  const dueText = (left) => (left === null ? "Open" : left === 0 ? "Today" : `${left}d`);
+
+  function noticesButton() {
+    const list = allNotices();
+    const closing = list.filter(n => n.deadline && daysUntil(n.deadline) <= 3).length;
+    const fresh = list.filter(n => n.published && dayDiff(n.published) <= 7).length;
+    const bits = [];
+    if (closing) bits.push(`<span class="jn-dot"></span>${closing} closing soon`);
+    if (fresh) bits.push(`${fresh} new`);
     return `
-      <div class="job-block">
-        <div class="job-tabs" role="tablist" aria-label="চাকরির খবর">
-          ${Object.entries(JOB_TYPE_LABEL).map(([id, name]) =>
-            `<button type="button" role="tab" aria-selected="${id === tab}" data-jobtab="${id}">${name}</button>`).join("")}
-        </div>
-        ${list.length ? list.map(n => {
-          const left = n.deadline ? daysUntil(n.deadline) : null;
-          const hot = left !== null && left >= 0 && left <= 3;
-          const tag = n.url ? "a" : "div";
-          return `<${tag} class="job-notice job-${n.type}" ${n.url ? `href="${escapeText(n.url)}" target="_blank" rel="noopener noreferrer"` : ""}>
-            <span class="job-notice-body"><strong>${escapeText(n.title)}</strong><small>${escapeText(n.org)}${n.posts ? ` · ${bn(n.posts)}টি পদ` : ""}</small></span>
-            ${left !== null && left >= 0 ? `<span class="job-due ${hot ? "job-due-hot" : ""}">আর ${bn(left)} দিন</span>` : ""}
-          </${tag}>`;
-        }).join("") : `<p class="job-empty">এখনো কোনো বিজ্ঞপ্তি যোগ হয়নি।</p>`}
-        ${sources.length ? `<div class="job-sources">${sources.map(([name, url]) =>
-          `<a href="${url}" target="_blank" rel="noopener noreferrer">${name} ${icon("arrow-right", 14)}</a>`).join("")}</div>` : ""}
-      </div>`;
+      <button type="button" class="jn-entry" id="jn-open">
+        <span class="jn-entry-ico">${icon("briefcase", 18)}</span>
+        <span class="jn-entry-txt"><b>Job Circulars</b><small>${bits.join(" · ") || "Govt, bank and corporate"}</small></span>
+        <span class="jn-entry-go">${icon("chevron-right", 18)}</span>
+      </button>`;
   }
+
+  const page = document.createElement("div");
+  page.id = "jn-page";
+  page.className = "jn-page";
+  page.setAttribute("aria-hidden", "true");
+  document.body.appendChild(page);
+  const ui = { type: "all", elig: false, q: "", sheet: null };
+
+  function rowHtml(n, i) {
+    const left = n.deadline ? daysUntil(n.deadline) : null;
+    const ok = eligible(n);
+    const meta = [n.posts ? `${n.posts} posts` : "", n.ageMax ? `Age ≤ ${n.ageMax}` : "", n.edu || ""].filter(Boolean).join(" · ");
+    return `<button type="button" class="jn-row" data-jn="${i}">
+      <span class="jn-mono">${escapeText(n.short || n.org.slice(0, 3).toUpperCase())}</span>
+      <span class="jn-rt"><b>${escapeText(n.title)}</b><small>${escapeText(meta || n.org)}${ok === null ? "" : ` · <span class="${ok ? "jn-ok" : "jn-no"}">${ok ? "Eligible" : "Age over"}</span>`}</small></span>
+      <span class="jn-due ${dueClass(left)}">${dueText(left)}</span></button>`;
+  }
+
+  function listHtml(rows) {
+    if (!allNotices().length) {
+      const srcs = Object.values(JOB_CONFIG.sources).flat();
+      return `<div class="jn-empty"><b>No circulars yet</b><p>New circulars will appear here. Until then, check the official sources.</p>
+        ${srcs.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name} ${icon("arrow-right", 14)}</a>`).join("")}</div>`;
+    }
+    if (!rows.length) return `<div class="jn-empty"><b>Nothing matches</b><p>Try another filter.</p></div>`;
+    const groups = [["CLOSING SOON", r => r.left !== null && r.left <= 3], ["THIS WEEK", r => r.left !== null && r.left > 3 && r.left <= 7],
+      ["LATER", r => r.left !== null && r.left > 7], ["OPEN", r => r.left === null]];
+    return groups.map(([name, fn]) => {
+      const part = rows.filter(fn);
+      return part.length ? `<div class="jn-g">${name}</div>${part.map(r => rowHtml(r.n, r.i)).join("")}` : "";
+    }).join("");
+  }
+
+  const visible = () => {
+    const savedIds = saved();
+    return allNotices().map((n, i) => ({ n, i, left: n.deadline ? daysUntil(n.deadline) : null }))
+      .filter(r => (ui.type === "all" || (ui.type === "saved" ? savedIds.includes(nid(r.n)) : r.n.type === ui.type))
+        && (!ui.elig || eligible(r.n) !== false)
+        && (!ui.q || `${r.n.title} ${r.n.org}`.toLowerCase().includes(ui.q)))
+      .sort((a, b) => (a.left ?? 9999) - (b.left ?? 9999));
+  };
+
+  function renderPage() {
+    const tabs = [["all", "All"], ["gov", "Govt"], ["bank", "Bank"], ["corp", "Corporate"], ["saved", "Saved"]];
+    page.innerHTML = `
+      <div class="jn-bar">
+        <div class="jn-head"><button type="button" class="jn-back" id="jn-back" aria-label="Back">${icon("arrow-left", 20)}</button><h2>Job Circulars</h2></div>
+        <input type="search" class="jn-search" id="jn-search" placeholder="Search organisation or post" value="${escapeText(ui.q)}" autocomplete="off">
+        <div class="jn-tabs">${tabs.map(([id, name]) => `<button type="button" data-jntab="${id}" class="${ui.type === id ? "on" : ""}">${name}</button>`).join("")}</div>
+        <div class="jn-flt"><button type="button" class="jn-sw ${ui.elig ? "on" : ""}" id="jn-elig" aria-pressed="${ui.elig}"><i></i>Eligible only</button><span>Sorted by deadline</span></div>
+      </div>
+      <div class="jn-scroll" id="jn-list">${listHtml(visible())}</div>
+      <div class="jn-dim" id="jn-dim"></div><div class="jn-sheet" id="jn-sheet"></div>`;
+  }
+
+  function sheetHtml(n) {
+    const left = n.deadline ? daysUntil(n.deadline) : null;
+    const age = ageAt(n.deadline);
+    const ok = eligible(n);
+    const cell = (k, v) => v ? `<div>${k}<b>${v}</b></div>` : "";
+    const t = JOB_SHORT[target()];
+    return `<div class="jn-grab"></div>
+      <div class="jn-sh-top"><span class="jn-mono">${escapeText(n.short || n.org.slice(0, 3).toUpperCase())}</span>
+        <div><b>${escapeText(n.title)}</b><small>${escapeText(n.org)}${n.published ? ` · Published ${fmt(n.published)}` : ""}</small></div>
+        <span class="jn-due ${dueClass(left)}">${left === 0 ? "Closes today" : left === null ? "Open" : `${left} day${left === 1 ? "" : "s"} left`}</span></div>
+      <div class="jn-kv">
+        ${cell("Posts", n.posts || "")}${cell("Apply by", n.deadline ? fmt(n.deadline) : "")}
+        ${cell("Age limit", n.ageMax ? `${n.ageMax}${ok === null ? "" : ` <span class="${ok ? "jn-ok" : "jn-no"}">· You: ${age}</span>`}` : "")}
+        ${cell("Education", escapeText(n.edu || ""))}${cell("Fee", escapeText(n.fee || ""))}${cell("Exam", n.exam ? fmt(n.exam) : "")}
+      </div>
+      <div class="jn-act">
+        ${n.url ? `<a class="jn-primary" href="${escapeText(n.url)}" target="_blank" rel="noopener noreferrer">Apply on source site</a>` : `<span class="jn-primary is-off">No source link</span>`}
+        <button type="button" class="jn-sq ${saved().includes(nid(n)) ? "on" : ""}" id="jn-save" aria-label="Save">${icon("bookmark", 18)}</button>
+        <button type="button" class="jn-sq" id="jn-share" aria-label="Share">${icon("share", 18)}</button>
+      </div>
+      <button type="button" class="jn-practice" id="jn-practice">Practice for ${t} →</button>`;
+  }
+  const JOB_SHORT = { bcs: "BCS", bank: "Bank exams", primary: "Primary", other: "your exam" };
+
+  function openPage() {
+    renderPage();
+    page.setAttribute("aria-hidden", "false");
+    document.body.classList.add("jn-open");
+    requestAnimationFrame(() => page.classList.add("open"));
+    history.pushState({ jn: 1 }, "", location.href);
+  }
+  function closePage(fromPop) {
+    if (!page.classList.contains("open")) return;
+    page.classList.remove("open", "sheet");
+    page.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("jn-open");
+    if (!fromPop && history.state && history.state.jn) history.back();
+  }
+  window.addEventListener("popstate", () => closePage(true));
+
+  const redrawList = () => { const l = document.getElementById("jn-list"); if (l) l.innerHTML = listHtml(visible()); };
+  page.addEventListener("click", (e) => {
+    if (e.target.closest("#jn-back")) return closePage();
+    const tab = e.target.closest("[data-jntab]");
+    if (tab) { ui.type = tab.dataset.jntab; page.querySelectorAll("[data-jntab]").forEach(b => b.classList.toggle("on", b === tab)); return redrawList(); }
+    const sw = e.target.closest("#jn-elig");
+    if (sw) {
+      if (!localStorage.getItem(JOB_BIRTH_KEY)) return showToast("Set your birth date on Home to use this", "info");
+      ui.elig = !ui.elig; sw.classList.toggle("on", ui.elig); sw.setAttribute("aria-pressed", ui.elig); return redrawList();
+    }
+    const row = e.target.closest("[data-jn]");
+    if (row) {
+      ui.sheet = allNotices()[Number(row.dataset.jn)];
+      document.getElementById("jn-sheet").innerHTML = sheetHtml(ui.sheet);
+      return page.classList.add("sheet");
+    }
+    if (e.target.closest("#jn-dim")) return page.classList.remove("sheet");
+    if (e.target.closest("#jn-save") && ui.sheet) {
+      const ids = saved(), id = nid(ui.sheet), at = ids.indexOf(id);
+      if (at >= 0) ids.splice(at, 1); else ids.push(id);
+      localStorage.setItem(SAVED_KEY, JSON.stringify(ids));
+      e.target.closest("#jn-save").classList.toggle("on", at < 0);
+      return redrawList();
+    }
+    if (e.target.closest("#jn-share") && ui.sheet) {
+      const text = `${ui.sheet.title} · ${ui.sheet.org}${ui.sheet.deadline ? ` · Apply by ${fmt(ui.sheet.deadline)}` : ""}`;
+      if (navigator.share) navigator.share({ title: ui.sheet.title, text, url: ui.sheet.url || location.origin }).catch(() => {});
+      else navigator.clipboard?.writeText(`${text} ${ui.sheet.url || ""}`).then(() => showToast("Copied", "info"));
+      return;
+    }
+    if (e.target.closest("#jn-practice")) { closePage(); setTimeout(dailyQuiz, 350); }
+  });
+  page.addEventListener("input", (e) => {
+    if (e.target.id !== "jn-search") return;
+    ui.q = e.target.value.trim().toLowerCase();
+    redrawList();
+  });
 
   function subjectsCard() {
     const ids = JOB_SUBJECTS[target()] || JOB_SUBJECTS.other;
@@ -191,7 +348,7 @@ const jobDash = (() => {
   }
 
   function render() {
-    root.innerHTML = mainCard() + ageCard() + noticesCard();
+    root.innerHTML = mainCard() + ageCard() + noticesButton();
     lower.innerHTML = subjectsCard() + patternCard();
   }
 
@@ -213,8 +370,7 @@ const jobDash = (() => {
       if (cloud.state.user) cloud.saveProfile({ job_target: pick.dataset.jobtarget });
       return apply();
     }
-    const tab = e.target.closest("[data-jobtab]");
-    if (tab) { localStorage.setItem(JOB_TAB_KEY, tab.dataset.jobtab); return render(); }
+    if (e.target.closest("#jn-open")) return openPage();
     if (e.target.closest("#job-daily-btn")) return dailyQuiz();
     const sub = e.target.closest("[data-jobsub]");
     if (!sub) return;
