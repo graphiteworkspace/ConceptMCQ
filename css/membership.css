@@ -147,3 +147,13 @@
 
 body:has(#member-view:not(.hidden)) :is(.header.telco-header, .desktop-footer) { display: none !important; }
 body:has(#member-view:not(.hidden)) .main-content { padding-top: 0 !important; }
+
+/* ---- Goal and second-unit choices in the unit sheet ---- */
+.second-unit { margin: 4px 0 16px; }
+.second-unit[hidden], .goal-link[hidden] { display: none; }
+.second-unit-title { margin: 0 0 8px; font: 600 13px var(--font-heavy); color: var(--text-muted, #6b7280); }
+.goal-link { margin-top: 0; font-size: 13px; color: var(--text-muted, #6b7280); }
+
+/* ---- Locks (drawn only when the paywall switch is on) ---- */
+.folder-tab.locked { opacity: 0.75; }
+.folder-tab.locked .ico { margin-left: 4px; vertical-align: -2px; }

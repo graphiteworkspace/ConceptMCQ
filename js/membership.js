@@ -13,6 +13,8 @@ const PAY_ERRORS = {
   bad_sender: "ফোন নম্বরটি ১১ সংখ্যার হতে হবে, যেমন 01XXXXXXXXX।",
   too_many_pending: "আপনার তিনটি অনুরোধ যাচাইয়ের অপেক্ষায় আছে। আগে সেগুলো শেষ হোক।",
   trx_used: "এই Transaction ID আগেই ব্যবহার হয়েছে। ID টা আবার দেখুন।",
+  need_unit_pack: "দ্বিতীয় ইউনিট নিতে আগে একটি ইউনিট প্যাকেজ লাগবে।",
+  already_active: "এই প্যাকেজ আপনার আগে থেকেই চালু আছে।",
   offline: "ইন্টারনেট পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।"
 };
 const payError = (err) => PAY_ERRORS[Object.keys(PAY_ERRORS).find(k => String(err.message).includes(k))] || "জমা দেওয়া যায়নি, একটু পরে আবার চেষ্টা করুন।";
@@ -76,6 +78,15 @@ function paymentRow(p) {
 async function renderPackages() {
   memberPage("প্যাকেজ", `<p class="mb-note">লোড হচ্ছে...</p>`);
   try {
+    await access.refresh();
+    if (!access.paywallOn()) {
+      // The paywall switch is off: everything is open, so there is nothing to buy yet
+      return memberPage("প্যাকেজ", `
+        <div class="mb-status mb-on">
+          <span>${icon("shield-check", 22)}</span>
+          <div><strong>এখন সব প্রশ্ন সবার জন্য খোলা</strong><small>প্যাকেজ চালু হলে এখানে জানানো হবে।</small></div>
+        </div>`);
+    }
     if (cloud.state.user && !cloud.state.ready) await cloud.refresh();
     const [plans, mine] = await Promise.all([cloud.payments.plans(), cloud.state.user ? cloud.payments.mine() : []]);
     if (location.pathname.replace(BASE_PATH, "") !== "/packages") return;

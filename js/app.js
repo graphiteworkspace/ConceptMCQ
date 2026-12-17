@@ -7,6 +7,7 @@
 const ICON_PATHS = {
   'camera': '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z" /><circle cx="12" cy="13" r="3" />',
   'chart-column': '<path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" />',
+  'lock': '<rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />',
   'crown': '<path d="M3 7l4 4 5-7 5 7 4-4-2 11H5z" /><path d="M5 21h14" />',
   'circle-help': '<circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" />',
   'timer': '<line x1="10" x2="14" y1="2" y2="2" /><line x1="12" x2="15" y1="14" y2="11" /><circle cx="12" cy="14" r="8" />',
@@ -999,7 +1000,7 @@ function init() {
   fetchVocabItemsFromSupabase();
 
   if (!localStorage.getItem("conceptmcq_visited")) {
-    openTargetModal();
+    openTargetModal(0);
     localStorage.setItem("conceptmcq_visited", "true");
   }
 
@@ -1089,13 +1090,14 @@ function renderTargetUI() {
   const streamFolderTabs = document.getElementById("stream-folder-tabs");
   if (streamFolderTabs && target.streams && target.streams.length > 0) {
     streamFolderTabs.innerHTML = target.streams.map(stream => `
-      <button class="folder-tab ${stream.id === currentStreamId ? 'active' : ''}" data-stream="${stream.id}">${stream.label}</button>
+      <button class="folder-tab ${stream.id === currentStreamId ? 'active' : ''} ${access.canOpen('admission', stream.id) ? '' : 'locked'}" data-stream="${stream.id}">${stream.label}${access.canOpen('admission', stream.id) ? '' : icon('lock', 13)}</button>
     `).join("");
     streamFolderTabs.querySelectorAll(".folder-tab").forEach(tab => {
       tab.addEventListener("click", () => {
         streamFolderTabs.querySelectorAll(".folder-tab").forEach(t => t.classList.remove("active"));
         tab.classList.add("active");
         const sId = tab.dataset.stream;
+        if (sId && !access.guard("admission", sId)) return renderTargetUI();
         if (sId) {
           currentStreamId = sId;
           localStorage.setItem("conceptmcq_stream", currentStreamId);
@@ -1813,6 +1815,60 @@ function renderUniversities() {
     `<button type="button" data-uni="${id}" aria-pressed="${modalUniversities.includes(id)}">${name}</button>`).join("");
 }
 
+// Step 0 is the goal (admission or job), step 1 the unit (or the job target), step 2 the universities.
+// The first time through, all are asked. Job students skip the universities.
+let modalTrack = "admission";
+let modalJobTarget = "";
+let modalSecondUnit = "";
+
+const goalList = document.createElement("div");
+goalList.className = "targets-list unit-list";
+goalList.setAttribute("role", "radiogroup");
+goalList.hidden = true;
+targetsList.before(goalList);
+
+const jobList = document.createElement("div");
+jobList.className = "uni-chips";
+jobList.hidden = true;
+targetsList.after(jobList);
+
+const secondUnitBox = document.createElement("div");
+secondUnitBox.className = "second-unit";
+secondUnitBox.hidden = true;
+targetsList.after(secondUnitBox);
+
+const goalLinkBtn = document.createElement("button");
+goalLinkBtn.type = "button";
+goalLinkBtn.className = "unit-skip goal-link";
+goalLinkBtn.hidden = true;
+skipTargetBtn.before(goalLinkBtn);
+
+function renderGoals() {
+  goalList.innerHTML = GOALS.map(g => `
+    <button type="button" class="unit-option ${g.id === modalTrack ? "active" : ""}" data-goal="${g.id}" role="radio" aria-checked="${g.id === modalTrack}">
+      <span class="unit-option-icon">${icon(g.icon, 22)}</span>
+      <span class="unit-option-text"><strong>${g.title}</strong><small>${g.desc}</small></span>
+      <span class="unit-option-mark">${icon("check", 14)}</span>
+    </button>`).join("");
+}
+
+function renderJobTargets() {
+  jobList.innerHTML = JOB_TARGETS.map(([id, name]) =>
+    `<button type="button" data-job="${id}" aria-pressed="${modalJobTarget === id}">${name}</button>`).join("");
+}
+
+// "বিভাগ পরিবর্তন": a student can add a second unit
+function renderSecondUnit() {
+  const others = TARGET_CONFIGS.admission.streams.filter(s => s.id !== modalSelectedStream);
+  if (others.some(s => s.id === modalSecondUnit) === false) modalSecondUnit = "";
+  secondUnitBox.innerHTML = `
+    <p class="second-unit-title">বিভাগ পরিবর্তন করতে পারেন? দ্বিতীয় ইউনিটও বেছে নিন (ঐচ্ছিক)</p>
+    <div class="uni-chips">
+      <button type="button" data-second="" aria-pressed="${modalSecondUnit === ""}">দরকার নেই</button>
+      ${others.map(s => `<button type="button" data-second="${s.id}" aria-pressed="${modalSecondUnit === s.id}">${s.short === "মেড" ? "মেডিকেল" : s.title}</button>`).join("")}
+    </div>`;
+}
+
 function isFirstOnboarding() {
   return localStorage.getItem(ONBOARDED_KEY) !== "1";
 }
@@ -1820,26 +1876,85 @@ function isFirstOnboarding() {
 function setOnboardStep(step) {
   onboardStep = step;
   const first = isFirstOnboarding();
-  targetTitle.textContent = step === 1 ? "আপনার ইউনিট বেছে নিন" : "কোথায় পরীক্ষা দেবেন?";
-  targetSubtitle.textContent = step === 1
-    ? (first ? "পরে প্রোফাইল থেকে বদলাতে পারবেন" : "উপরের বাটন থেকে যেকোনো সময় বদলাতে পারবেন")
-    : "একাধিক বাছতে পারেন";
-  targetsList.hidden = step !== 1;
+  const job = modalTrack === "job";
+  targetTitle.textContent = step === 0 ? "আপনার লক্ষ্য কী?" : step === 1 ? (job ? "কোন চাকরির প্রস্তুতি?" : "আপনার ইউনিট বেছে নিন") : "কোথায় পরীক্ষা দেবেন?";
+  targetSubtitle.textContent = step === 0
+    ? "পরে প্রোফাইল থেকে বদলাতে পারবেন"
+    : step === 1
+      ? (job ? "চাকরির প্রশ্ন শিগগিরই আসছে, এর মধ্যে সাধারণ বিষয়গুলো অনুশীলন করতে পারবেন" : (first ? "পরে প্রোফাইল থেকে বদলাতে পারবেন" : "উপরের বাটন থেকে যেকোনো সময় বদলাতে পারবেন"))
+      : "একাধিক বাছতে পারেন";
+  goalList.hidden = step !== 0;
+  targetsList.hidden = !(step === 1 && !job);
+  secondUnitBox.hidden = targetsList.hidden;
+  jobList.hidden = !(step === 1 && job);
   uniList.hidden = step !== 2;
-  confirmTargetBtn.textContent = step === 1 ? (first ? "পরের ধাপ" : "নিশ্চিত করুন") : (first ? "শুরু করুন" : "সংরক্ষণ করুন");
+  confirmTargetBtn.textContent = step === 2 ? (first ? "শুরু করুন" : "সংরক্ষণ করুন")
+    : step === 1 && job ? (first ? "শুরু করুন" : "সংরক্ষণ করুন")
+    : (first || step === 0 ? "পরের ধাপ" : "নিশ্চিত করুন");
   skipTargetBtn.hidden = !first;
-  skipTargetBtn.textContent = step === 1 ? "আগে ঘুরে দেখি" : "এখনো ঠিক করিনি";
+  skipTargetBtn.textContent = step === 2 ? "এখনো ঠিক করিনি" : "আগে ঘুরে দেখি";
+  goalLinkBtn.hidden = step !== 1;
+  goalLinkBtn.textContent = `লক্ষ্য: ${GOALS.find(g => g.id === modalTrack).title}, বদলান`;
+  if (step === 0) renderGoals();
+  if (step === 1 && job) renderJobTargets();
+  if (step === 1 && !job) renderSecondUnit();
   if (step === 2) renderUniversities();
+}
+
+function saveChoices() {
+  localStorage.setItem(TRACK_KEY, modalTrack);
+  localStorage.setItem(JOB_TARGET_KEY, modalJobTarget);
+  localStorage.setItem(SECOND_UNIT_KEY, modalTrack === "admission" ? modalSecondUnit : "");
 }
 
 function finishOnboarding() {
   localStorage.setItem(ONBOARDED_KEY, "1");
   localStorage.setItem(UNIVERSITIES_KEY, JSON.stringify(modalUniversities));
+  saveChoices();
   cloud.trackOnboarding(currentStreamId, modalUniversities);
-  if (cloud.state.user) cloud.saveProfile({ unit: currentStreamId, universities: modalUniversities });
+  if (cloud.state.user) cloud.saveProfile(profileFields());
   closeTargetModalDialog();
   if (FEATURES.questionBank) cloud.bank.sample(getUnitSubjects().map(x => x.id), 40).then(refreshQuestionCounts);
 }
+
+// The choices that go to the account. The new columns come from migration 20261218.
+function profileFields() {
+  return {
+    unit: currentStreamId, universities: modalUniversities,
+    track: modalTrack, job_target: modalJobTarget, second_unit: modalTrack === "admission" ? modalSecondUnit : ""
+  };
+}
+
+goalList.addEventListener("click", (e) => {
+  const id = e.target.closest("[data-goal]")?.dataset.goal;
+  if (!id) return;
+  modalTrack = id;
+  renderGoals();
+  goalList.querySelector(`[data-goal="${id}"]`)?.focus();
+});
+
+jobList.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-job]");
+  if (!btn) return;
+  modalJobTarget = btn.dataset.job;
+  renderJobTargets();
+  jobList.querySelector(`[data-job="${modalJobTarget}"]`)?.focus();
+});
+
+secondUnitBox.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-second]");
+  if (!btn) return;
+  modalSecondUnit = btn.dataset.second;
+  renderSecondUnit();
+  secondUnitBox.querySelector(`[data-second="${modalSecondUnit}"]`)?.focus();
+});
+
+targetsList.addEventListener("click", () => {
+  // The second-unit choices depend on the first unit
+  if (!secondUnitBox.hidden) renderSecondUnit();
+});
+
+goalLinkBtn.addEventListener("click", () => setOnboardStep(0));
 
 uniList.addEventListener("click", (e) => {
   const id = e.target.closest("[data-uni]")?.dataset.uni;
@@ -1850,7 +1965,7 @@ uniList.addEventListener("click", (e) => {
 });
 
 skipTargetBtn.addEventListener("click", () => {
-  if (onboardStep === 1) return closeTargetModalDialog();
+  if (onboardStep !== 2) return closeTargetModalDialog();
   modalUniversities = [];
   finishOnboarding();
 });
@@ -1859,6 +1974,9 @@ function openTargetModal(step = 1) {
   modalSelectedTarget = currentTargetId;
   modalSelectedStream = currentStreamId;
   modalUniversities = getUniversities();
+  modalTrack = access.getTrack();
+  modalJobTarget = access.getJobTarget();
+  modalSecondUnit = access.getSecondUnit();
   renderTargetModal();
   setOnboardStep(step);
   targetModal.classList.remove("hidden");
@@ -3210,7 +3328,7 @@ function getUnitPracticeQuestions(unit) {
 }
 
 function setupEventListeners() {
-  if (targetSwitcherBtn) targetSwitcherBtn.addEventListener("click", openTargetModal);
+  if (targetSwitcherBtn) targetSwitcherBtn.addEventListener("click", () => openTargetModal());
   if (closeTargetModal) closeTargetModal.addEventListener("click", closeTargetModalDialog);
   
   if (targetModal) targetModal.addEventListener("click", (e) => {
@@ -3218,11 +3336,22 @@ function setupEventListeners() {
   });
 
   if (confirmTargetBtn) confirmTargetBtn.addEventListener("click", () => {
+    if (onboardStep === 0) return setOnboardStep(1);
     if (onboardStep === 2) return finishOnboarding();
+    if (modalTrack === "job") {
+      // Job questions are not in the app yet. The choice is kept so the right ones open later.
+      saveChoices();
+      if (cloud.state.user) cloud.saveProfile(profileFields());
+      if (isFirstOnboarding()) return finishOnboarding();
+      closeTargetModalDialog();
+      showToast("চাকরির লক্ষ্য সংরক্ষণ হয়েছে", "success");
+      return;
+    }
     currentTargetId = modalSelectedTarget;
     currentStreamId = modalSelectedStream;
     localStorage.setItem("conceptmcq_target", currentTargetId);
     localStorage.setItem("conceptmcq_stream", currentStreamId);
+    saveChoices();
     renderTargetUI();
     // First time: the universities come next, in the same sheet
     if (isFirstOnboarding()) return setOnboardStep(2);
@@ -3230,7 +3359,7 @@ function setupEventListeners() {
 
     const streamObj = TARGET_CONFIGS.admission.streams.find(s => s.id === currentStreamId);
     showToast(`${streamObj.title} বেছে নেওয়া হয়েছে`, "success");
-    if (cloud.state.user) cloud.saveProfile({ unit: currentStreamId });
+    if (cloud.state.user) cloud.saveProfile(profileFields());
     if (FEATURES.questionBank) cloud.bank.sample(getUnitSubjects().map(x => x.id), 40).then(refreshQuestionCounts);
   });
 
