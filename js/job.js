@@ -84,23 +84,22 @@ const jobDash = (() => {
     const left = date ? daysUntil(date) : null;
     const n = streak();
     const meta = [
-      `<span>${icon("clock", 13)} ১০ মিনিট</span>`,
-      `<span>${icon("zap", 13)} ১০টি প্রশ্ন</span>`,
-      n ? `<span>${bn(n)} দিনের ধারা</span>` : "",
+      `${icon("clock", 12)} ১০ মিনিট`,
+      "১০টি প্রশ্ন",
+      n ? `${bn(n)} দিনের ধারা` : "",
       left !== null && left >= 0 ? `<span class="job-days">${bn(left)} দিন বাকি</span>` : ""
-    ].filter(Boolean).join(" • ");
+    ].filter(Boolean).join(" · ");
     return `
       <section class="live-banner-card telco-main-card job-main-card">
         <div class="card-inner-body">
           <div class="card-balance-action-row">
             <div class="card-balance-left">
-              <div class="balance-amount-wrap"><span class="balance-badge-model">আজকের কুইজ</span></div>
-              <div class="balance-subtext">${JOB_TARGET_NAMES[t]} প্রস্তুতির দৈনিক অনুশীলন</div>
+              <div class="job-q-title">আজকের কুইজ <span>${JOB_TARGET_NAMES[t]}</span></div>
               <div class="banner-meta-compact">${meta}</div>
             </div>
             <div class="card-balance-right">
               <button type="button" class="btn telco-recharge-btn exam-green-btn" id="job-daily-btn" title="কুইজ শুরু করুন">
-                ${icon("zap", 18)}<span>কুইজ দিন</span>
+                <span>কুইজ দিন</span>${icon("arrow-right", 15)}
               </button>
             </div>
           </div>
