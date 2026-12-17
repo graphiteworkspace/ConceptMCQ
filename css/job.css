@@ -44,13 +44,8 @@ body.track-job #home-practice ~ .home-section { display: none; }
 
 .job-lower { margin: 4px 0 20px; }
 
-/* ---- Compact first screen for the job home ---- */
+/* ---- Job home: same big banner as admission; the quiz card overlaps it ---- */
 .job-dashboard { gap: 10px; margin-bottom: 12px; }
-@media (max-width: 768px) {
-  body.track-job .mobile-hero-slider-section { height: 130px !important; min-height: 130px !important; }
-  body.track-job .live-banner-card.job-main-card { margin-top: 12px !important; margin-bottom: 4px !important; }
-  body.track-job .slider-pagination-dots { bottom: 10px !important; }
-}
 .job-block { gap: 8px; }
 .job-tabs button { min-height: 36px; }
 .job-empty { padding: 8px 12px; font-size: 13px; }
