@@ -1,37 +1,16 @@
 /* Job dashboard. Navy and teal so it looks different from the orange admission side. */
 .job-dashboard { display: grid; gap: 16px; margin-bottom: 20px; --job-navy: #0F2A47; --job-teal: #0E9F8E; }
-.job-dashboard[hidden] { display: none; }
-body.track-job .telco-main-card,
+.job-dashboard[hidden], .track-switch[hidden] { display: none; }
+body.track-job .telco-main-card:not(.job-main-card),
 body.track-job .qb-home,
 body.track-job #home-practice ~ .home-section { display: none; }
 
-.job-head {
-  position: relative; overflow: hidden; border-radius: 18px; padding: 16px; color: #fff;
-  background: radial-gradient(circle at 90% 10%, rgba(14, 159, 142, 0.55), transparent 55%), linear-gradient(135deg, #0F2A47, #1B3F66);
+/* Folder tabs and card: same shape as admission, in navy and teal */
+.live-banner-card.telco-main-card.job-main-card {
+  --folder-line: #0E9F8E; --folder-back: #E8F1F7; --folder-back-line: #BFD3E4; --folder-text: #475569; --folder-accent: #0F2A47;
 }
-.job-head::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.18;
-  background-image: radial-gradient(#fff 1px, transparent 1.2px); background-size: 12px 12px;
-}
-.job-head > * { position: relative; z-index: 1; }
-.job-head-top { display: flex; gap: 8px; flex-wrap: wrap; }
-.job-chip {
-  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16); font: 700 13px var(--font-heavy, inherit);
-}
-.job-chip-soft { background: rgba(14, 159, 142, 0.35); }
-.job-count { display: flex; align-items: center; gap: 12px; margin: 14px 0; }
-.job-count strong { font: 800 44px/1 var(--font-heavy, inherit); }
-.job-count span { font-size: 14px; line-height: 1.4; }
-.job-count small { opacity: 0.75; }
-.job-count-none span { font: 700 17px var(--font-heavy, inherit); }
-.job-daily {
-  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px;
-  border: 0; border-radius: 14px; background: #fff; color: var(--job-navy); cursor: pointer;
-  font: 800 15px var(--font-heavy, inherit);
-}
-.job-daily small { font-weight: 600; opacity: 0.6; }
-.job-daily:focus-visible { outline: 3px solid var(--job-teal); outline-offset: 2px; }
+.job-main-card .banner-meta-compact svg { vertical-align: -2px; }
+.job-days { color: #0E9F8E; font-weight: 700; }
 
 .job-age {
   display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center;
@@ -80,3 +59,11 @@ body.track-job #home-practice ~ .home-section { display: none; }
 .track-switch button[aria-pressed="true"] { background: #fff; color: var(--primary-magenta, #D94A00); box-shadow: 0 1px 4px rgba(15, 42, 71, 0.14); }
 body.track-job .track-switch button[aria-pressed="true"] { color: #0F2A47; }
 .track-switch button:focus-visible { outline: 2px solid var(--primary-magenta, #D94A00); outline-offset: 2px; }
+
+.job-lower { margin: 4px 0 20px; }
+.job-birth { position: relative; display: block; grid-column: 1 / -1; }
+.job-birth input { width: 100%; box-sizing: border-box; }
+.job-birth.is-empty input { color: transparent; }
+.job-birth.is-empty input::-webkit-datetime-edit { color: transparent; }
+.job-birth > span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; font: 600 14px var(--font-heavy, inherit); color: #0F2A47; }
+.job-birth:not(.is-empty) > span { display: none; }

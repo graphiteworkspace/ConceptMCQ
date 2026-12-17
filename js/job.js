@@ -36,6 +36,7 @@ const JOB_SUBJECT_INFO = {
   geography: ["ভূগোল ও পরিবেশ", "map"], general_science: ["সাধারণ বিজ্ঞান", "flask-conical"],
   ict: ["আইসিটি", "atom"], math: ["গণিত", "calculator"], iq: ["মানসিক দক্ষতা", "brain"], ethics: ["নৈতিকতা", "book-open"]
 };
+const JOB_TARGETS_LIST = [["bcs", "BCS"], ["bank", "ব্যাংক"], ["primary", "প্রাইমারি"], ["other", "অন্যান্য"]];
 const JOB_TARGET_NAMES = { bcs: "BCS", bank: "ব্যাংক", primary: "প্রাইমারি", other: "অন্যান্য চাকরি" };
 const JOB_TYPE_LABEL = { gov: "সরকারি", bank: "ব্যাংক", corp: "কর্পোরেট ও এনজিও" };
 const JOB_BIRTH_KEY = "conceptmcq_birth";
@@ -43,11 +44,18 @@ const JOB_STREAK_KEY = "conceptmcq_job_streak";
 const JOB_TAB_KEY = "conceptmcq_job_tab";
 
 const jobDash = (() => {
+  // Above the shared practice tiles: tabs and daily quiz, age clock, news
   const root = document.createElement("section");
   root.id = "job-dashboard";
   root.className = "job-dashboard";
   root.hidden = true;
   document.getElementById("home-practice")?.before(root);
+  // Below them: subjects and exam pattern
+  const lower = document.createElement("section");
+  lower.id = "job-lower";
+  lower.className = "job-dashboard job-lower";
+  lower.hidden = true;
+  document.getElementById("home-practice")?.after(lower);
 
   const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const daysUntil = (iso) => Math.ceil((new Date(iso + "T23:59:59") - new Date()) / 86400000);
@@ -69,22 +77,39 @@ const jobDash = (() => {
     localStorage.setItem(JOB_STREAK_KEY, JSON.stringify({ last: dayKey(), n: s.last === dayKey(y) ? (s.n || 0) + 1 : 1 }));
   }
 
-  function headCard() {
+  // Same shape as the admission card: folder tabs on top, one line about today's quiz, a button
+  function mainCard() {
     const t = target();
     const date = JOB_CONFIG.examDates[t];
     const left = date ? daysUntil(date) : null;
     const n = streak();
+    const meta = [
+      `<span>${icon("clock", 13)} ১০ মিনিট</span>`,
+      `<span>${icon("zap", 13)} ১০টি প্রশ্ন</span>`,
+      n ? `<span>${bn(n)} দিনের ধারা</span>` : "",
+      left !== null && left >= 0 ? `<span class="job-days">${bn(left)} দিন বাকি</span>` : ""
+    ].filter(Boolean).join(" • ");
     return `
-      <div class="job-head">
-        <div class="job-head-top">
-          <span class="job-chip">${icon("briefcase", 14)} ${JOB_TARGET_NAMES[t]}</span>
-          ${n ? `<span class="job-chip job-chip-soft">${bn(n)} দিনের ধারা</span>` : ""}
+      <section class="live-banner-card telco-main-card job-main-card">
+        <div class="card-folder-tabs">
+          ${JOB_TARGETS_LIST.map(([id, name]) =>
+            `<button type="button" class="folder-tab ${id === t ? "active" : ""}" data-jobtarget="${id}">${name}</button>`).join("")}
         </div>
-        ${left !== null && left >= 0
-          ? `<div class="job-count"><strong>${bn(left)}</strong><span>দিন বাকি<br><small>${bnDay(new Date(date))}</small></span></div>`
-          : `<div class="job-count job-count-none"><span>আজ কোন বিষয়টা পড়বেন?</span></div>`}
-        <button type="button" class="job-daily" id="job-daily-btn">${icon("zap", 16)} আজকের কুইজ <small>১০টি প্রশ্ন</small></button>
-      </div>`;
+        <div class="card-inner-body">
+          <div class="card-balance-action-row">
+            <div class="card-balance-left">
+              <div class="balance-amount-wrap"><span class="balance-badge-model">আজকের কুইজ</span></div>
+              <div class="balance-subtext">${JOB_TARGET_NAMES[t]} প্রস্তুতির দৈনিক অনুশীলন</div>
+              <div class="banner-meta-compact">${meta}</div>
+            </div>
+            <div class="card-balance-right">
+              <button type="button" class="btn telco-recharge-btn exam-green-btn" id="job-daily-btn" title="কুইজ শুরু করুন">
+                ${icon("zap", 18)}<span>কুইজ দিন</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>`;
   }
 
   function ageCard() {
@@ -107,7 +132,8 @@ const jobDash = (() => {
       <div class="job-age">
         <span class="job-age-icon">${icon("clock", 20)}</span>
         <div class="job-age-text">${body}<small class="job-age-note">${JOB_CONFIG.ageLimit.note}</small></div>
-        <input type="date" id="job-birth" value="${birth || ""}" aria-label="জন্মতারিখ" max="${dayKey()}">
+        <label class="job-birth ${birth ? "" : "is-empty"}"><span>জন্মতারিখ বাছুন</span>
+          <input type="date" id="job-birth" value="${birth || ""}" aria-label="জন্মতারিখ" max="${dayKey()}"></label>
       </div>`;
   }
 
@@ -164,7 +190,8 @@ const jobDash = (() => {
   }
 
   function render() {
-    root.innerHTML = headCard() + ageCard() + noticesCard() + subjectsCard() + patternCard();
+    root.innerHTML = mainCard() + ageCard() + noticesCard();
+    lower.innerHTML = subjectsCard() + patternCard();
   }
 
   function dailyQuiz() {
@@ -178,7 +205,13 @@ const jobDash = (() => {
     startExamSession(10 * 60);
   }
 
-  root.addEventListener("click", (e) => {
+  const onClick = (e) => {
+    const pick = e.target.closest("[data-jobtarget]");
+    if (pick) {
+      localStorage.setItem(JOB_TARGET_KEY, pick.dataset.jobtarget);
+      if (cloud.state.user) cloud.saveProfile({ job_target: pick.dataset.jobtarget });
+      return apply();
+    }
     const tab = e.target.closest("[data-jobtab]");
     if (tab) { localStorage.setItem(JOB_TAB_KEY, tab.dataset.jobtab); return render(); }
     if (e.target.closest("#job-daily-btn")) return dailyQuiz();
@@ -188,7 +221,9 @@ const jobDash = (() => {
     if (!hasSubjectContent(id)) return showToast(`${sub.dataset.name}: প্রশ্ন শীঘ্রই যোগ হবে`, "info");
     if (SUBJECT_CHAPTERS_MAP[id]) openCustomQuizModal(id);
     else startSubjectExam(id, sub.dataset.name);
-  });
+  };
+  root.addEventListener("click", onClick);
+  lower.addEventListener("click", onClick);
   root.addEventListener("change", (e) => {
     if (e.target.id !== "job-birth") return;
     if (e.target.value) localStorage.setItem(JOB_BIRTH_KEY, e.target.value);
@@ -221,7 +256,9 @@ const jobDash = (() => {
     paintSwitch();
     const job = access.getTrack() === "job";
     document.body.classList.toggle("track-job", job);
+    sw.hidden = job; // no switch inside the job section; the grid icon and the profile change the goal
     root.hidden = !job;
+    lower.hidden = !job;
     if (job) render();
     if (job && currentTargetLabel) {
       currentTargetLabel.textContent = `চাকরি • ${JOB_TARGET_NAMES[target()]}`;
