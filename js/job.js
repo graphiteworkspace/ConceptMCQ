@@ -123,15 +123,15 @@ const jobDash = (() => {
       end.setFullYear(end.getFullYear() + years);
       const left = Math.ceil((end - new Date()) / 86400000);
       body = left > 0
-        ? `<strong>${bn(left)} দিন</strong> আবেদনের সুযোগ বাকি<small>আপনার বয়স ${bn(years)} হবে ${bnDay(end)}</small>`
-        : `<strong>সীমা পার হয়েছে</strong><small>${bnDay(end)} এ বয়স ${bn(years)} হয়েছে। সার্কুলারে ছাড় থাকলে মিলিয়ে নিন।</small>`;
+        ? `<strong>${bn(left)} দিন আবেদনের সুযোগ বাকি</strong><small>${bn(years)} বছর হবে ${bnDay(end)}</small>`
+        : `<strong>বয়সের সীমা পার হয়েছে</strong><small>${bnDay(end)}। সার্কুলারে ছাড় থাকলে দেখুন</small>`;
     } else {
-      body = `<strong>আবেদনের সময় কতদিন বাকি?</strong><small>জন্মতারিখ দিলে হিসাব করে দেখাব। শুধু আপনার ফোনে থাকে।</small>`;
+      body = `<strong>আবেদনের সুযোগ কতদিন?</strong><small>জন্মতারিখ দিন, শুধু ফোনে থাকবে</small>`;
     }
     return `
       <div class="job-age">
         <span class="job-age-icon">${icon("clock", 20)}</span>
-        <div class="job-age-text">${body}<small class="job-age-note">${JOB_CONFIG.ageLimit.note}</small></div>
+        <div class="job-age-text" title="${JOB_CONFIG.ageLimit.note}">${body}</div>
         <label class="job-birth ${birth ? "" : "is-empty"}"><span>জন্মতারিখ বাছুন</span>
           <input type="date" id="job-birth" value="${birth || ""}" aria-label="জন্মতারিখ" max="${dayKey()}"></label>
       </div>`;
@@ -143,8 +143,7 @@ const jobDash = (() => {
     const sources = JOB_CONFIG.sources[tab] || [];
     return `
       <div class="job-block">
-        <div class="section-header-compact"><h2 class="section-title-bold">চাকরির খবর</h2></div>
-        <div class="job-tabs" role="tablist">
+        <div class="job-tabs" role="tablist" aria-label="চাকরির খবর">
           ${Object.entries(JOB_TYPE_LABEL).map(([id, name]) =>
             `<button type="button" role="tab" aria-selected="${id === tab}" data-jobtab="${id}">${name}</button>`).join("")}
         </div>
@@ -156,7 +155,7 @@ const jobDash = (() => {
             <span class="job-notice-body"><strong>${escapeText(n.title)}</strong><small>${escapeText(n.org)}${n.posts ? ` · ${bn(n.posts)}টি পদ` : ""}</small></span>
             ${left !== null && left >= 0 ? `<span class="job-due ${hot ? "job-due-hot" : ""}">আর ${bn(left)} দিন</span>` : ""}
           </${tag}>`;
-        }).join("") : `<p class="job-empty">এই তালিকায় এখনো কোনো বিজ্ঞপ্তি যোগ হয়নি।${sources.length ? " মূল সাইটে দেখুন:" : ""}</p>`}
+        }).join("") : `<p class="job-empty">এখনো কোনো বিজ্ঞপ্তি যোগ হয়নি।</p>`}
         ${sources.length ? `<div class="job-sources">${sources.map(([name, url]) =>
           `<a href="${url}" target="_blank" rel="noopener noreferrer">${name} ${icon("arrow-right", 14)}</a>`).join("")}</div>` : ""}
       </div>`;
