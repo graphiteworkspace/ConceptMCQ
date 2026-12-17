@@ -98,3 +98,23 @@ body.track-job .all-features-link-btn, body.track-job .all-features-link-btn * {
 body.track-job .mobile-bottom-dock .dock-item.active, body.track-job .mobile-bottom-dock .dock-item.active * { color: #0F2A47 !important; }
 body.track-job .mobile-bottom-dock .dock-item.active svg { stroke: #0F2A47 !important; }
 body.track-job .slider-dot.active { background: #0F2A47 !important; box-shadow: none !important; }
+
+/* Subjects: three to a row on phones, one shared frame like the admission grid */
+#job-lower .subjects-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0; overflow: hidden;
+  border: 1.5px solid var(--border-light, #E2E8F0); border-radius: 20px; background: #fff;
+}
+#job-lower .subject-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 96px; margin: 0; padding: 12px 4px; border: 0; border-radius: 0; background: #fff; cursor: pointer;
+  box-shadow: 1px 0 0 #E2E8F0, 0 1px 0 #E2E8F0; transform: none;
+}
+#job-lower .subject-card:active { background: var(--bg-subtle, #F1F5F9); }
+#job-lower .subject-card:focus-visible { outline: 2px solid #0F2A47; outline-offset: -3px; }
+#job-lower .subject-icon-box { width: auto; height: auto; margin: 0; background: none; box-shadow: none; color: #0F2A47; }
+#job-lower .subject-icon-box .ico { width: 26px; height: 26px; }
+#job-lower .subject-name { font: 700 13px/1.25 var(--font-heavy, inherit); text-align: center; color: #0F172A; }
+#job-lower .subject-soon { font-size: 11px; color: #94A3B8; }
+#job-lower .is-soon .subject-icon-box { color: #94A3B8; }
+@media (min-width: 769px) { #job-lower .subjects-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+#job-lower .subject-icon-box { background: none !important; box-shadow: none !important; width: auto !important; height: auto !important; }
