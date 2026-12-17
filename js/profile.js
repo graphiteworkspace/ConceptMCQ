@@ -210,6 +210,7 @@ function renderProfilePage() {
         profileRow("backup", "download", "Backup"),
         profileRow("erase", "trash-2", "Erase data")
       ])}
+      <p class="pf-version">ConceptMCQ v${APP_VERSION}</p>
     </div>
     </div>`;
 }
