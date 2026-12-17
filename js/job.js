@@ -108,29 +108,35 @@ const jobDash = (() => {
       </section>`;
   }
 
+  // One slim row: days left, how much of the age limit is gone, tap anywhere to set the birth date
   function ageCard() {
     const t = target();
     if (!JOB_CONFIG.ageLimit.targets.includes(t)) return "";
     const birth = localStorage.getItem(JOB_BIRTH_KEY);
     const years = JOB_CONFIG.ageLimit.years;
-    let body;
+    let row;
+    let pct = 0;
+    let over = false;
     if (birth) {
-      const end = new Date(birth);
+      const born = new Date(birth);
+      const end = new Date(born);
       end.setFullYear(end.getFullYear() + years);
       const left = Math.ceil((end - new Date()) / 86400000);
-      body = left > 0
-        ? `<strong>${bn(left)} দিন আবেদনের সুযোগ বাকি</strong><small>${bn(years)} বছর হবে ${bnDay(end)}</small>`
-        : `<strong>বয়সের সীমা পার হয়েছে</strong><small>${bnDay(end)}। সার্কুলারে ছাড় থাকলে দেখুন</small>`;
+      const age = Math.floor((new Date() - born) / 31557600000);
+      over = left <= 0;
+      pct = Math.min(100, Math.max(0, ((new Date() - born) / (end - born)) * 100));
+      row = over
+        ? `<b>বয়সের সীমা পার হয়েছে</b><span>${bn(years)} বছর হয়েছে ${bnDay(end)}</span>`
+        : `<b>${bn(left)} দিন বাকি</b><span>${bn(age)} / ${bn(years)} বছর ✎</span>`;
     } else {
-      body = `<strong>আবেদনের সুযোগ কতদিন?</strong><small>জন্মতারিখ দিন, শুধু ফোনে থাকবে</small>`;
+      row = `<b>আবেদনের সুযোগ কতদিন?</b><span>জন্মতারিখ দিন ✎</span>`;
     }
     return `
-      <div class="job-age">
-        <span class="job-age-icon">${icon("clock", 20)}</span>
-        <div class="job-age-text" title="${JOB_CONFIG.ageLimit.note}">${body}</div>
-        <label class="job-birth ${birth ? "" : "is-empty"}"><span>জন্মতারিখ বাছুন</span>
-          <input type="date" id="job-birth" value="${birth || ""}" aria-label="জন্মতারিখ" max="${dayKey()}"></label>
-      </div>`;
+      <label class="job-age ${over ? "is-over" : ""} ${birth ? "" : "is-empty"}" title="${JOB_CONFIG.ageLimit.note}">
+        <span class="job-age-row">${row}</span>
+        <span class="job-age-bar"><i style="width:${pct.toFixed(0)}%"></i></span>
+        <input type="date" id="job-birth" value="${birth || ""}" aria-label="জন্মতারিখ" max="${dayKey()}">
+      </label>`;
   }
 
   function noticesCard() {
