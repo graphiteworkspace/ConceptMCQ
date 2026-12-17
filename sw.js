@@ -1,5 +1,5 @@
 // ConceptMCQ Service Worker: the app keeps working without a connection
-const CACHE_NAME = 'conceptmcq-v5.7-access';
+const CACHE_NAME = 'conceptmcq-v5.8-job';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -23,6 +23,8 @@ const ASSETS_TO_CACHE = [
   './js/wordsmart-data.js?v=20261220_access',
   './js/wordsmart.js?v=20261220_access',
   './js/vocabhome.js?v=20261220_access',
+  './js/job.js?v=20261220_access',
+  './css/job.css?v=20261220_access',
   './css/wordsmart.css?v=20261220_access',
   './css/vocabhome.css?v=20261220_access',
   './manifest.json',

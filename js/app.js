@@ -7,6 +7,7 @@
 const ICON_PATHS = {
   'camera': '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z" /><circle cx="12" cy="13" r="3" />',
   'chart-column': '<path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" />',
+  'zap': '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" />',
   'lock': '<rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" />',
   'crown': '<path d="M3 7l4 4 5-7 5 7 4-4-2 11H5z" /><path d="M5 21h14" />',
   'circle-help': '<circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" />',
@@ -1905,6 +1906,7 @@ function saveChoices() {
   localStorage.setItem(TRACK_KEY, modalTrack);
   localStorage.setItem(JOB_TARGET_KEY, modalJobTarget);
   localStorage.setItem(SECOND_UNIT_KEY, modalTrack === "admission" ? modalSecondUnit : "");
+  if (typeof applyTrackView === "function") applyTrackView();
 }
 
 function finishOnboarding() {

@@ -1,0 +1,72 @@
+/* Job dashboard. Navy and teal so it looks different from the orange admission side. */
+.job-dashboard { display: grid; gap: 16px; margin-bottom: 20px; --job-navy: #0F2A47; --job-teal: #0E9F8E; }
+.job-dashboard[hidden] { display: none; }
+body.track-job .telco-main-card,
+body.track-job .qb-home,
+body.track-job #home-practice ~ .home-section { display: none; }
+
+.job-head {
+  position: relative; overflow: hidden; border-radius: 18px; padding: 16px; color: #fff;
+  background: radial-gradient(circle at 90% 10%, rgba(14, 159, 142, 0.55), transparent 55%), linear-gradient(135deg, #0F2A47, #1B3F66);
+}
+.job-head::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.18;
+  background-image: radial-gradient(#fff 1px, transparent 1.2px); background-size: 12px 12px;
+}
+.job-head > * { position: relative; z-index: 1; }
+.job-head-top { display: flex; gap: 8px; flex-wrap: wrap; }
+.job-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16); font: 700 13px var(--font-heavy, inherit);
+}
+.job-chip-soft { background: rgba(14, 159, 142, 0.35); }
+.job-count { display: flex; align-items: center; gap: 12px; margin: 14px 0; }
+.job-count strong { font: 800 44px/1 var(--font-heavy, inherit); }
+.job-count span { font-size: 14px; line-height: 1.4; }
+.job-count small { opacity: 0.75; }
+.job-count-none span { font: 700 17px var(--font-heavy, inherit); }
+.job-daily {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px;
+  border: 0; border-radius: 14px; background: #fff; color: var(--job-navy); cursor: pointer;
+  font: 800 15px var(--font-heavy, inherit);
+}
+.job-daily small { font-weight: 600; opacity: 0.6; }
+.job-daily:focus-visible { outline: 3px solid var(--job-teal); outline-offset: 2px; }
+
+.job-age {
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center;
+  padding: 14px; border-radius: 16px; background: #E8F6F4; border: 1.5px solid #BFE6E0; color: var(--job-navy);
+}
+.job-age-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #fff; color: var(--job-teal); }
+.job-age-text strong { display: block; font: 800 16px var(--font-heavy, inherit); }
+.job-age-text small { display: block; margin-top: 2px; font-size: 12.5px; opacity: 0.8; }
+.job-age-note { opacity: 0.6 !important; }
+.job-age input { grid-column: 1 / -1; min-height: 44px; padding: 6px 12px; border: 1.5px solid #BFE6E0; border-radius: 12px; background: #fff; font: 600 14px inherit; }
+
+.job-block { display: grid; gap: 10px; }
+.job-tabs { display: flex; gap: 6px; padding: 4px; border-radius: 14px; background: #EEF2F6; }
+.job-tabs button {
+  flex: 1; min-height: 40px; border: 0; border-radius: 10px; background: transparent; cursor: pointer;
+  font: 700 13px var(--font-heavy, inherit); color: #475569;
+}
+.job-tabs button[aria-selected="true"] { background: #fff; color: var(--job-navy); box-shadow: 0 1px 4px rgba(15, 42, 71, 0.12); }
+.job-tabs button:focus-visible { outline: 2px solid var(--job-teal); }
+.job-notice {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px;
+  border-radius: 14px; background: #fff; border: 1.5px solid var(--border-light, #E2E8F0); border-left: 5px solid var(--job-teal);
+  color: inherit; text-decoration: none;
+}
+.job-notice.job-bank { border-left-color: #7C3AED; }
+.job-notice.job-corp { border-left-color: #D97706; }
+.job-notice-body strong { display: block; font: 700 15px var(--font-heavy, inherit); }
+.job-notice-body small { color: #64748B; font-size: 12.5px; }
+.job-due { flex: none; padding: 4px 10px; border-radius: 999px; background: #EEF2F6; font: 700 12px var(--font-heavy, inherit); color: var(--job-navy); }
+.job-due-hot { background: #FEE2E2; color: #B91C1C; }
+.job-empty { margin: 0; padding: 14px; border-radius: 14px; border: 1.5px dashed #CBD5E1; color: #64748B; font-size: 14px; }
+.job-sources { display: flex; flex-wrap: wrap; gap: 8px; }
+.job-sources a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 6px 14px; border-radius: 999px;
+  background: #fff; border: 1.5px solid #CBD5E1; color: var(--job-navy); text-decoration: none; font: 700 13px var(--font-heavy, inherit);
+}
+.job-sources a:focus-visible { outline: 2px solid var(--job-teal); outline-offset: 2px; }
+.job-pattern ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; color: #334155; font-size: 14px; }
