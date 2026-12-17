@@ -77,7 +77,7 @@ const jobDash = (() => {
     localStorage.setItem(JOB_STREAK_KEY, JSON.stringify({ last: dayKey(), n: s.last === dayKey(y) ? (s.n || 0) + 1 : 1 }));
   }
 
-  // Same shape as the admission card: folder tabs on top, one line about today's quiz, a button
+  // Same shape as the admission card, without tabs: one line about today's quiz and a button
   function mainCard() {
     const t = target();
     const date = JOB_CONFIG.examDates[t];
@@ -91,10 +91,6 @@ const jobDash = (() => {
     ].filter(Boolean).join(" • ");
     return `
       <section class="live-banner-card telco-main-card job-main-card">
-        <div class="card-folder-tabs">
-          ${JOB_TARGETS_LIST.map(([id, name]) =>
-            `<button type="button" class="folder-tab ${id === t ? "active" : ""}" data-jobtarget="${id}">${name}</button>`).join("")}
-        </div>
         <div class="card-inner-body">
           <div class="card-balance-action-row">
             <div class="card-balance-left">
