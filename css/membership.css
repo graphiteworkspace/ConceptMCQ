@@ -152,7 +152,7 @@ body:has(#member-view:not(.hidden)) .main-content { padding-top: 0 !important; }
 .second-unit { margin: 4px 0 16px; }
 .second-unit[hidden], .goal-link[hidden] { display: none; }
 .second-unit-title { margin: 0 0 8px; font: 600 13px var(--font-heavy); color: var(--text-muted, #6b7280); }
-.goal-link { margin-top: 0; font-size: 13px; color: var(--text-muted, #6b7280); }
+.goal-link { margin: 0 0 4px; min-height: 44px; border: 1.5px solid var(--border-light, #E2E8F0); border-radius: 12px; font: 700 13px var(--font-heavy, inherit); color: var(--primary-magenta, #D94A00); }
 
 /* ---- Locks (drawn only when the paywall switch is on) ---- */
 .folder-tab.locked { opacity: 0.75; }

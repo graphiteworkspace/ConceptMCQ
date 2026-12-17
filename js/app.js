@@ -1902,7 +1902,7 @@ function setOnboardStep(step) {
   skipTargetBtn.hidden = !first;
   skipTargetBtn.textContent = step === 2 ? "এখনো ঠিক করিনি" : "আগে ঘুরে দেখি";
   goalLinkBtn.hidden = step !== 1;
-  goalLinkBtn.textContent = `লক্ষ্য: ${GOALS.find(g => g.id === modalTrack).title}, বদলান`;
+  goalLinkBtn.textContent = `লক্ষ্য বদলান (এখন: ${GOALS.find(g => g.id === modalTrack).title})`;
   if (step === 0) renderGoals();
   if (step === 1 && job) renderJobTargets();
   if (step === 1 && !job) renderSecondUnit();

@@ -196,8 +196,29 @@ const jobDash = (() => {
     render();
   });
 
+  // A switch at the top of the home screen: admission or job, one tap
+  const sw = document.createElement("div");
+  sw.className = "track-switch";
+  sw.setAttribute("role", "group");
+  sw.setAttribute("aria-label", "লক্ষ্য");
+  sw.innerHTML = GOALS.map(g => `<button type="button" data-track="${g.id}">${icon(g.icon, 16)} ${g.title}</button>`).join("");
+  document.getElementById("mobile-hero-slider-wrapper")?.after(sw);
+  const paintSwitch = () => sw.querySelectorAll("[data-track]").forEach(b =>
+    b.setAttribute("aria-pressed", b.dataset.track === access.getTrack()));
+  sw.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-track]")?.dataset.track;
+    if (!t || t === access.getTrack()) return;
+    localStorage.setItem(TRACK_KEY, t);
+    if (cloud.state.user) cloud.saveProfile({ track: t });
+    apply();
+    renderTargetUI();
+    // Someone choosing a job for the first time says which one
+    if (t === "job" && !access.getJobTarget()) openTargetModal(1);
+  });
+
   // Shows the job dashboard or the admission one, whichever the student chose
   function apply() {
+    paintSwitch();
     const job = access.getTrack() === "job";
     document.body.classList.toggle("track-job", job);
     root.hidden = !job;
