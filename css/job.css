@@ -89,3 +89,12 @@ body.track-job #home-practice ~ .home-section { display: none; }
 .job-main-card .job-days { color: #7DE3D6 !important; }
 .job-main-card .exam-green-btn { background: #fff !important; color: #0F2A47 !important; box-shadow: none !important; }
 .job-main-card .exam-green-btn svg { color: #0E9F8E; }
+
+/* Navy instead of orange across the job home */
+body.track-job {
+  --primary-magenta: #0F2A47; --primary-hover: #0B1F36; --primary-light: #E8F1F7; --primary-soft: #D6E4F0; --primary-border: #BFD3E4;
+}
+body.track-job .all-features-link-btn, body.track-job .all-features-link-btn * { color: #0F2A47 !important; }
+body.track-job .mobile-bottom-dock .dock-item.active, body.track-job .mobile-bottom-dock .dock-item.active * { color: #0F2A47 !important; }
+body.track-job .mobile-bottom-dock .dock-item.active svg { stroke: #0F2A47 !important; }
+body.track-job .slider-dot.active { background: #0F2A47 !important; box-shadow: none !important; }
