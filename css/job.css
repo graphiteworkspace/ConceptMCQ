@@ -227,3 +227,13 @@ body.jn-open { overflow: hidden; }
 .job-main-card .exam-green-btn { min-height: 0 !important; height: auto !important; padding: 8px 14px !important; border-radius: 12px !important; gap: 6px !important;
   font: 800 13px var(--font-heavy, inherit) !important; white-space: nowrap; }
 .job-main-card .exam-green-btn svg { color: #0F2A47; }
+
+/* Banner melts into the page: fade the picture itself instead of painting a flat colour over it */
+@media (max-width: 768px) {
+  body.track-job .mobile-hero-slider-section { background: none; }
+  body.track-job .slider-gradient-overlay { display: none; }
+  body.track-job .mobile-slider-track {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, rgba(0, 0, 0, .55) 78%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 55%, rgba(0, 0, 0, .55) 78%, transparent 100%);
+  }
+}
