@@ -11,6 +11,7 @@ const JOB_TARGETS = [
 const TRACK_KEY = "conceptmcq_track";
 const JOB_TARGET_KEY = "conceptmcq_job_target";
 const SECOND_UNIT_KEY = "conceptmcq_second_unit";
+const MAIN_UNIT_KEY = "conceptmcq_main_unit";
 
 const access = (() => {
   // paywall: is the switch on. all: admin. scopes: what the student's packs open.
@@ -55,8 +56,16 @@ const access = (() => {
     return JOB_TARGETS.some(([id]) => id === v) ? v : "";
   };
   const getSecondUnit = () => localStorage.getItem(SECOND_UNIT_KEY) || "";
+  const getMainUnit = () => localStorage.getItem(MAIN_UNIT_KEY) || "";
 
-  return { state, paywallOn, canOpen, guard, refresh, getTrack, getJobTarget, getSecondUnit, on: fn => listeners.add(fn) };
+  // The unit tabs to show: the two chosen units if there is a second one, otherwise all of them
+  function unitTabs(streams) {
+    const ids = [getMainUnit(), getSecondUnit()];
+    const two = ids[0] && ids[1] && ids[0] !== ids[1] ? streams.filter(s => ids.includes(s.id)) : [];
+    return two.length === 2 ? two : streams;
+  }
+
+  return { state, paywallOn, canOpen, guard, refresh, getTrack, getJobTarget, getSecondUnit, getMainUnit, unitTabs, on: fn => listeners.add(fn) };
 })();
 
 if (FEATURES.accounts) {

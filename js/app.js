@@ -1054,6 +1054,13 @@ function renderTargetUI() {
     localStorage.setItem("conceptmcq_stream", currentStreamId);
   }
 
+  // A student who picked a second unit (বিভাগ পরিবর্তন) sees just those two tabs
+  const tabStreams = access.unitTabs(target.streams);
+  if (!tabStreams.some(s => s.id === currentStreamId)) {
+    currentStreamId = tabStreams[0].id;
+    localStorage.setItem("conceptmcq_stream", currentStreamId);
+  }
+
   const streamObj = target.streams.find(s => s.id === currentStreamId) || target.streams[0];
 
   // Header Title
@@ -1089,8 +1096,8 @@ function renderTargetUI() {
 
   // Update folder tabs in Main Card
   const streamFolderTabs = document.getElementById("stream-folder-tabs");
-  if (streamFolderTabs && target.streams && target.streams.length > 0) {
-    streamFolderTabs.innerHTML = target.streams.map(stream => `
+  if (streamFolderTabs && tabStreams.length > 0) {
+    streamFolderTabs.innerHTML = tabStreams.map(stream => `
       <button class="folder-tab ${stream.id === currentStreamId ? 'active' : ''} ${access.canOpen('admission', stream.id) ? '' : 'locked'}" data-stream="${stream.id}">${stream.label}${access.canOpen('admission', stream.id) ? '' : icon('lock', 13)}</button>
     `).join("");
     streamFolderTabs.querySelectorAll(".folder-tab").forEach(tab => {
@@ -1906,6 +1913,7 @@ function saveChoices() {
   localStorage.setItem(TRACK_KEY, modalTrack);
   localStorage.setItem(JOB_TARGET_KEY, modalJobTarget);
   localStorage.setItem(SECOND_UNIT_KEY, modalTrack === "admission" ? modalSecondUnit : "");
+  if (modalTrack === "admission") localStorage.setItem(MAIN_UNIT_KEY, modalSelectedStream);
   if (typeof applyTrackView === "function") applyTrackView();
 }
 
