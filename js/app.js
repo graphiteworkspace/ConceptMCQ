@@ -1826,6 +1826,7 @@ function renderUniversities() {
 // Step 0 is the goal (admission or job), step 1 the unit (or the job target), step 2 the universities.
 // The first time through, all are asked. Job students skip the universities.
 let modalTrack = "admission";
+let modalFlow = false; // opened from the profile: goal, unit and universities in one go
 let modalJobTarget = "";
 let modalSecondUnit = "";
 
@@ -1883,7 +1884,7 @@ function isFirstOnboarding() {
 
 function setOnboardStep(step) {
   onboardStep = step;
-  const first = isFirstOnboarding();
+  const first = isFirstOnboarding() || modalFlow;
   const job = modalTrack === "job";
   targetTitle.textContent = step === 0 ? "আপনার লক্ষ্য কী?" : step === 1 ? (job ? "কোন চাকরির প্রস্তুতি?" : "আপনার ইউনিট বেছে নিন") : "কোথায় পরীক্ষা দেবেন?";
   targetSubtitle.textContent = step === 0
@@ -1918,6 +1919,7 @@ function saveChoices() {
 }
 
 function finishOnboarding() {
+  modalFlow = false;
   localStorage.setItem(ONBOARDED_KEY, "1");
   localStorage.setItem(UNIVERSITIES_KEY, JSON.stringify(modalUniversities));
   saveChoices();
@@ -1987,6 +1989,7 @@ function openTargetModal(step = 1) {
   modalTrack = access.getTrack();
   modalJobTarget = access.getJobTarget();
   modalSecondUnit = access.getSecondUnit();
+  modalFlow = step === 0 && !isFirstOnboarding();
   renderTargetModal();
   setOnboardStep(step);
   targetModal.classList.remove("hidden");
@@ -3352,7 +3355,7 @@ function setupEventListeners() {
       // Job questions are not in the app yet. The choice is kept so the right ones open later.
       saveChoices();
       if (cloud.state.user) cloud.saveProfile(profileFields());
-      if (isFirstOnboarding()) return finishOnboarding();
+      if (isFirstOnboarding() || modalFlow) return finishOnboarding();
       closeTargetModalDialog();
       showToast("চাকরির লক্ষ্য সংরক্ষণ হয়েছে", "success");
       return;
@@ -3363,8 +3366,8 @@ function setupEventListeners() {
     localStorage.setItem("conceptmcq_stream", currentStreamId);
     saveChoices();
     renderTargetUI();
-    // First time: the universities come next, in the same sheet
-    if (isFirstOnboarding()) return setOnboardStep(2);
+    // First time, or from the profile: the universities come next, in the same sheet
+    if (isFirstOnboarding() || modalFlow) return setOnboardStep(2);
     closeTargetModalDialog();
 
     const streamObj = TARGET_CONFIGS.admission.streams.find(s => s.id === currentStreamId);

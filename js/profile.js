@@ -133,6 +133,16 @@ function overviewStats(sum) {
     </section>`;
 }
 
+// "Admission · A Unit + B Unit" or "Job · BCS", for the profile
+function goalSummary() {
+  if (access.getTrack() === "job") {
+    const job = { bcs: "BCS", bank: "Bank", primary: "Primary", other: "Other jobs" }[access.getJobTarget()];
+    return job ? `Job · ${job}` : "Job";
+  }
+  const second = UNIT_NAMES[access.getSecondUnit()];
+  return `Admission · ${UNIT_NAMES[currentStreamId] || ""}${second ? ` + ${second}` : ""}`;
+}
+
 function universityNames() {
   const names = getUniversities().map(id => UNIVERSITIES.find(([u]) => u === id)?.[1]).filter(Boolean);
   return names.length ? escapeText(names.length > 2 ? `${names.slice(0, 2).join(", ")} +${names.length - 2}` : names.join(", ")) : "Not set";
@@ -148,7 +158,7 @@ function renderProfilePage() {
 
   const profile = getProfile();
   const sum = summarizeHistory(readStore(HISTORY_KEY, []));
-  const unit = UNIT_NAMES[currentStreamId] || "";
+  const unit = access.getTrack() === "job" ? (goalSummary().replace("Job · ", "") || "Job") : UNIT_NAMES[currentStreamId] || "";
   const textLabel = TEXT_SIZES.find(([key]) => key === getPrefs().text)?.[1] || "Medium";
   const chips = [unit, profile.batch && `HSC ${profile.batch}`, profile.university].filter(Boolean);
 
@@ -185,8 +195,8 @@ function renderProfilePage() {
         profileRow("vocab", "book-open", "Vocabulary", getVocabFlaggedQuestions().size)
       ])}
       ${profileGroup("Settings", [
-        profileRow("unit", "graduation-cap", "Unit", unit),
-        profileRow("unis", "building-2", "Universities", universityNames()),
+        profileRow("goal", "graduation-cap", "Goal and unit", goalSummary()),
+        ...(access.getTrack() === "job" ? [] : [profileRow("unis", "building-2", "Universities", universityNames())]),
         profileRow("text", "type", "Text size", textLabel),
         profileRow("plan", "crown", "Subscription", cloud.state.premium ? "Premium" : "Free")
       ])}
@@ -446,6 +456,7 @@ function onProfileClick(e) {
   else if (action === "bookmarks") getBookmarks().length ? fromHome(handleBookmarksTrigger) : handleBookmarksTrigger();
   else if (action === "vocab") navigateTo("/vocabulary/units");
   else if (action === "unit") openTargetModal();
+  else if (action === "goal") openTargetModal(0);
   else if (action === "backup") downloadBackup();
   else if (action === "erase") eraseAllData();
 }
