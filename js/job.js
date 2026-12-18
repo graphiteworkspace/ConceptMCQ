@@ -330,6 +330,42 @@ const jobDash = (() => {
     redrawList();
   });
 
+  // ---------- Header search also finds circulars ----------
+  const hres = document.createElement("div");
+  hres.className = "jn-hres";
+  hres.hidden = true;
+  document.body.appendChild(hres);
+  const hideRes = () => { hres.hidden = true; };
+  function searchRes(q) {
+    const found = allNotices().map((n, i) => ({ n, i })).filter(r => `${r.n.title} ${r.n.org} ${r.n.short || ""}`.toLowerCase().includes(q));
+    if (!found.length) return hideRes();
+    const input = document.getElementById("header-search-input");
+    const box = input.getBoundingClientRect();
+    hres.style.top = `${box.bottom + 14}px`;
+    hres.innerHTML = `<div class="jn-g">CIRCULARS</div>${found.slice(0, 4).map(r => {
+      const left = r.n.deadline ? daysUntil(r.n.deadline) : null;
+      return `<button type="button" class="jn-hrow" data-jnres="${r.i}"><span><b>${escapeText(r.n.title)}</b><small>${escapeText(r.n.org)}</small></span><i class="jn-due ${dueClass(left)}">${dueText(left)}</i></button>`;
+    }).join("")}${found.length > 4 ? `<button type="button" class="jn-hmore" data-jnall="${escapeText(q)}">See all ${found.length}</button>` : ""}`;
+    hres.hidden = false;
+  }
+  document.addEventListener("input", (e) => {
+    if (e.target.id !== "header-search-input") return;
+    const q = e.target.value.trim().toLowerCase();
+    if (access.getTrack() === "job" && q.length >= 2) searchRes(q); else hideRes();
+  });
+  document.addEventListener("click", (e) => { if (!hres.hidden && !e.target.closest(".jn-hres, #header-search-input")) hideRes(); });
+  hres.addEventListener("click", (e) => {
+    const one = e.target.closest("[data-jnres]");
+    const all = e.target.closest("[data-jnall]");
+    hideRes();
+    if (one) {
+      openPage();
+      ui.sheet = allNotices()[Number(one.dataset.jnres)];
+      document.getElementById("jn-sheet").innerHTML = sheetHtml(ui.sheet);
+      requestAnimationFrame(() => page.classList.add("sheet"));
+    } else if (all) { ui.q = all.dataset.jnall; openPage(); }
+  });
+
   function subjectsCard() {
     const ids = JOB_SUBJECTS[target()] || JOB_SUBJECTS.other;
     return `
