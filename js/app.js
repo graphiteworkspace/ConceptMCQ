@@ -1588,7 +1588,7 @@ function submitExam() {
     saveToRevisionBank(failedQuestions);
   }
 
-  const penalty = examRules.negative ? wrongCount * 0.25 : 0;
+  const penalty = examRules.negative ? wrongCount * (window.negativeMark ? window.negativeMark() : 0.25) : 0;
   const netScore = Math.max(0, correctCount - penalty);
 
   document.getElementById("res-score").textContent = `${toBnNum(correctCount)} / ${toBnNum(currentQuestions.length)}`;

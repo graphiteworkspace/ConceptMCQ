@@ -110,7 +110,7 @@ function renderExamCenter() {
       ${segment("pace", EXAM_PACES)}
       <h4>নিয়ম</h4>
       <div class="ec-list">
-        ${toggle("negative", "নেগেটিভ মার্কিং", "প্রতি ভুলে ০.২৫ কাটা যাবে")}
+        ${toggle("negative", "নেগেটিভ মার্কিং", `প্রতি ভুলে ${toBnNum(window.negativeMark ? window.negativeMark() : 0.25)} কাটা যাবে`)}
         ${toggle("instant", "সাথে সাথে উত্তর দেখুন", "বন্ধ থাকলে আসল পরীক্ষার মতো, শেষে দেখাবে")}
       </div>
     </div>

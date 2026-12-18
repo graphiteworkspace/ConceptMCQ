@@ -10,6 +10,8 @@ const JOB_CONFIG = {
   // { type: "gov", short: "BPSC", org: "Bangladesh Public Service Commission", title: "51st BCS", posts: 1000, ageMax: 32,
   //   edu: "Graduate", fee: "700 BDT", exam: "2027-05-10", published: "2027-02-01", deadline: "2027-03-14", url: "https://bpsc.gov.bd" }
   notices: [],
+  // Marks cut for each wrong answer in mock tests and quizzes. BCS cuts 0.5; the others keep the app's 0.25 until checked.
+  negative: { bcs: 0.5, bank: 0.25, primary: 0.25, other: 0.25 },
   // Official places to look while the list above is empty
   sources: {
     gov: [["BPSC", "https://bpsc.gov.bd"], ["Govt job portal (Teletalk)", "https://alljobs.teletalk.com.bd"]],
@@ -480,6 +482,9 @@ const jobDash = (() => {
     items.push({ id: "jv", icon: "book-a", title: "English Vocabulary", text: "Lessons, meanings and quizzes", run: () => navigateTo("/vocabulary/units") });
     return items;
   };
+
+  // Admission keeps 0.25; each job target uses its own value from JOB_CONFIG.negative
+  window.negativeMark = () => (access.getTrack() === "job" ? JOB_CONFIG.negative[target()] ?? 0.25 : 0.25);
 
   // The exam sheet (also behind the dock's exam button) reads these in job mode
   window.jobExam = {
