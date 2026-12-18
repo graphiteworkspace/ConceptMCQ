@@ -237,3 +237,16 @@ body.jn-open { overflow: hidden; }
     mask-image: linear-gradient(to bottom, #000 0%, #000 55%, rgba(0, 0, 0, .55) 78%, transparent 100%);
   }
 }
+
+/* ---------- Admission-only pieces stay out of the job view ---------- */
+.job-only { display: none; }
+body.track-job .job-only { display: block; }
+body.track-job #f-item-live-exam,
+body.track-job #f-item-vocab,
+body.track-job #f-item-rapid-quiz,
+body.track-job #f-item-target-switch,
+body.track-job .feature-row-item.disabled-feature:not(.job-soon),
+body.track-job .f-chip[data-action="live-test"],
+body.track-job .f-chip[data-action="rapid-quiz"],
+body.track-job .f-chip[data-action="target-switch"],
+body.track-job .feature-category-group.job-hide { display: none !important; }

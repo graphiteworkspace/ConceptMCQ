@@ -1634,6 +1634,7 @@ function markNotifRead(ids) {
 }
 
 function getNotifications() {
+  if (window.jobNotifications && document.body.classList.contains("track-job")) return window.jobNotifications();
   const stream = TARGET_CONFIGS.admission.streams.find(s => s.id === currentStreamId);
   const bank = getRevisionBank();
   const due = bank.filter(item => item.reviewDate <= Date.now()).length;
@@ -2096,7 +2097,8 @@ function handleBookmarksTrigger() {
 // CUSTOM CONCEPT & CHAPTER QUIZ BUILDER LOGIC
 // ==============================================================================
 function openCustomQuizModal(preselectedSubjectId = null) {
-  const subjectList = getUnitSubjects().filter(s => SUBJECT_CHAPTERS_MAP[s.id]);
+  const jobSubjects = window.jobCustomSubjects ? window.jobCustomSubjects() : null;
+  const subjectList = jobSubjects && jobSubjects.length ? jobSubjects : getUnitSubjects().filter(s => SUBJECT_CHAPTERS_MAP[s.id]);
 
   customSubjectSelect.innerHTML = subjectList.map(s => `
     <option value="${s.id}">${s.name}</option>

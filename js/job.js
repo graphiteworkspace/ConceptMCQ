@@ -387,6 +387,116 @@ const jobDash = (() => {
     render();
   });
 
+  // ---------- Parts of the app that were written for admission ----------
+  const doneToday = () => { try { return JSON.parse(localStorage.getItem(JOB_STREAK_KEY) || "{}").last === dayKey(); } catch (e) { return false; } };
+  const scrollTo = (sel) => document.querySelector(sel)?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  // Bell: only things that are true for a job seeker right now
+  window.jobNotifications = () => {
+    const t = target();
+    const list = allNotices();
+    const closing = list.filter(n => n.deadline && daysUntil(n.deadline) >= 0 && daysUntil(n.deadline) <= 3).length;
+    const items = [];
+    items.push({
+      id: `jn-${closing}-${list.length}-${dayKey()}`, icon: "briefcase",
+      title: closing ? `${closing} circular${closing > 1 ? "s" : ""} closing soon` : "Job Circulars",
+      text: list.length ? `${list.length} circular${list.length > 1 ? "s" : ""} listed` : "No circulars yet, check the official sources",
+      run: openPage
+    });
+    items.push({
+      id: `jq-${dayKey()}-${doneToday()}`, icon: "timer",
+      title: doneToday() ? "Today's quiz is done" : "Today's quiz is waiting",
+      text: doneToday() ? `${streak()}-day streak, see you tomorrow` : `${JOB_TARGET_NAMES[t]} · 10 questions · 10 minutes`,
+      run: doneToday() ? null : dailyQuiz
+    });
+    const birth = localStorage.getItem(JOB_BIRTH_KEY);
+    if (JOB_CONFIG.ageLimit.targets.includes(t)) {
+      const end = birth ? new Date(birth) : null;
+      if (end) end.setFullYear(end.getFullYear() + JOB_CONFIG.ageLimit.years);
+      const left = end ? Math.ceil((end - new Date()) / 86400000) : null;
+      items.push({
+        id: `ja-${birth || "none"}-${left === null ? "" : left > 0}`, icon: "clock",
+        title: left === null ? "Set your birth date" : left > 0 ? `${left} days left to apply` : "Age limit has passed",
+        text: left === null ? "See how long you can apply" : `Age limit is ${JOB_CONFIG.ageLimit.years} years`,
+        run: () => { scrollTo(".job-age"); }
+      });
+    }
+    const bank = getRevisionBank();
+    const due = bank.filter(item => item.reviewDate <= Date.now()).length;
+    items.push({
+      id: `jm-${bank.length}-${due}`, icon: "rotate-ccw",
+      title: due ? "Time to revise" : "Mistake bank",
+      text: due ? `${due} wrong question${due > 1 ? "s" : ""} to review today` : bank.length ? `${bank.length} saved` : "No wrong questions yet",
+      run: bank.length ? handleMistakeBankTrigger : null
+    });
+    items.push({ id: "jv", icon: "book-a", title: "English Vocabulary", text: "Lessons, meanings and quizzes", run: () => navigateTo("/vocabulary/units") });
+    return items;
+  };
+
+  // Custom quiz: only subjects of this target
+  window.jobCustomSubjects = () => {
+    if (access.getTrack() !== "job") return null;
+    return (JOB_SUBJECTS[target()] || []).filter(id => SUBJECT_CHAPTERS_MAP[id]).map(id => ({ id, name: JOB_SUBJECT_INFO[id]?.[0] || id }));
+  };
+
+  // All features: admission items hide, job items show
+  const ADM_ONLY = "#f-item-live-exam,#f-item-vocab,#f-item-rapid-quiz,#f-item-target-switch,.disabled-feature:not(.job-soon)";
+  const featRow = (key, ico, tone, title, sub, action, soon) => `
+    <div class="feature-row-item ${soon ? "disabled-feature job-soon" : ""}" data-jobfeat="${key}">
+      <div class="f-icon ${tone}">${icon(ico, 22)}</div>
+      <div class="f-info"><strong>${title}</strong><span>${sub}</span></div>
+      ${soon ? `<span class="badge-soon">Coming soon</span>` : `<span class="f-action">${action} ${icon("arrow-right", 14)}</span>`}
+    </div>`;
+  (function setupFeatures() {
+    const listEl = document.getElementById("features-categories-list");
+    const modal = document.getElementById("all-features-modal-backdrop");
+    if (!listEl || !modal) return;
+    const group = document.createElement("div");
+    group.className = "feature-category-group job-only";
+    group.innerHTML = `<h4 class="category-heading">Job preparation</h4><div class="category-cards-grid">
+      ${featRow("circulars", "briefcase", "bg-blue-soft", "Job Circulars", "Govt, bank and corporate notices", "Open")}
+      ${featRow("daily", "timer", "bg-rose-soft", "Daily Quiz", "10 questions, 10 minutes, keeps your streak", "Start")}
+      ${featRow("subjects", "book-text", "bg-purple-soft", "Subject Practice", "Pick a subject from the home screen", "Go")}
+      ${featRow("vocab", "book-a", "bg-amber-soft", "English Vocabulary", "Lessons, meanings, synonyms and quizzes", "Read")}
+      ${featRow("prev", "landmark", "bg-gray-soft", "Previous Questions", "BCS and bank exam questions", "", true)}
+      ${featRow("affairs", "newspaper", "bg-gray-soft", "Current Affairs", "Fresh MCQs every week", "", true)}
+    </div>`;
+    listEl.prepend(group);
+    group.addEventListener("click", (e) => {
+      const row = e.target.closest("[data-jobfeat]");
+      if (!row || row.classList.contains("job-soon")) return;
+      modal.classList.add("hidden");
+      const k = row.dataset.jobfeat;
+      if (k === "circulars") openPage();
+      else if (k === "daily") dailyQuiz();
+      else if (k === "subjects") scrollTo("#job-lower");
+      else if (k === "vocab") navigateTo("/vocabulary");
+    });
+    // groups that would be empty for a job seeker
+    listEl.querySelectorAll(".feature-category-group:not(.job-only)").forEach(g => {
+      const rows = [...g.querySelectorAll(".feature-row-item")];
+      if (rows.length && rows.every(r => r.matches(ADM_ONLY))) g.classList.add("job-hide");
+    });
+  })();
+
+  // Vocabulary page titles that say Admission
+  function vocabLabels(job) {
+    document.querySelectorAll("span.red, h1").forEach(el => {
+      const txt = el.textContent.trim();
+      if (el.dataset.admText === undefined && (txt === "Admission (খ)" || txt === "Vocabulary (খ-ইউনিট)")) el.dataset.admText = txt;
+      if (el.dataset.admText !== undefined) el.textContent = job ? (el.dataset.admText.startsWith("Admission") ? "Job" : "English Vocabulary") : el.dataset.admText;
+    });
+  }
+
+  // Banner slides written for admission lead to job places instead
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest(".mobile-slide-item a");
+    if (!a || access.getTrack() !== "job") return;
+    const h = a.getAttribute("href");
+    if (h === "#live-exam") { e.preventDefault(); dailyQuiz(); }
+    else if (h === "#model-test") { e.preventDefault(); openPage(); }
+  }, true);
+
   // Shows the job dashboard or the admission one, whichever the student chose
   function apply() {
     const job = access.getTrack() === "job";
@@ -394,6 +504,8 @@ const jobDash = (() => {
     root.hidden = !job;
     lower.hidden = !job;
     if (job) render();
+    vocabLabels(job);
+    if (typeof updateNotifBadge === "function") updateNotifBadge();
     if (job && currentTargetLabel) {
       currentTargetLabel.textContent = `চাকরি • ${JOB_TARGET_NAMES[target()]}`;
       if (currentTargetBadge) currentTargetBadge.textContent = "JOB";
