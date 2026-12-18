@@ -172,6 +172,11 @@ const jobDash = (() => {
   const dueClass = (left) => (left === null ? "n" : left <= 1 ? "r" : left <= 7 ? "a" : "n");
   const dueText = (left) => (left === null ? "Open" : left === 0 ? "Today" : `${left}d`);
 
+  const examPoolSize = () => {
+    const ids = JOB_SUBJECTS[target()] || [];
+    return ALL_SAMPLE_QUESTIONS.filter(q => ids.includes(q.subjectId) && q.options && q.correctIndex !== undefined).length;
+  };
+
   function noticesButton() {
     const list = allNotices();
     const closing = list.filter(n => n.deadline && daysUntil(n.deadline) <= 3).length;
@@ -179,12 +184,18 @@ const jobDash = (() => {
     const bits = [];
     if (closing) bits.push(`<span class="jn-dot"></span>${closing} closing soon`);
     if (fresh) bits.push(`${fresh} new`);
+    const mockCount = examPoolSize();
     return `
-      <button type="button" class="jn-entry" id="jn-open">
-        <span class="jn-entry-ico">${icon("briefcase", 18)}</span>
-        <span class="jn-entry-txt"><b>Job Circulars</b><small>${bits.join(" · ") || "Govt, bank and corporate"}</small></span>
-        <span class="jn-entry-go">${icon("chevron-right", 18)}</span>
-      </button>`;
+      <div class="jn-pair">
+        <button type="button" class="jn-entry" id="jn-open">
+          <span class="jn-entry-ico">${icon("briefcase", 18)}</span>
+          <span class="jn-entry-txt"><b>Job Circulars</b><small>${bits[0] || "Govt, bank, corporate"}</small></span>
+        </button>
+        <button type="button" class="jn-entry" id="jn-mock">
+          <span class="jn-entry-ico jn-ico-alt">${icon("timer", 18)}</span>
+          <span class="jn-entry-txt"><b>Mock Test</b><small>${mockCount ? `${mockCount} questions ready` : "Questions coming soon"}</small></span>
+        </button>
+      </div>`;
   }
 
   const page = document.createElement("div");
@@ -370,6 +381,7 @@ const jobDash = (() => {
       return apply();
     }
     if (e.target.closest("#jn-open")) return openPage();
+    if (e.target.closest("#jn-mock")) return openExamCenter();
     if (e.target.closest("#job-daily-btn")) return dailyQuiz();
     const sub = e.target.closest("[data-jobsub]");
     if (!sub) return;
@@ -433,6 +445,16 @@ const jobDash = (() => {
     return items;
   };
 
+  // The exam sheet (also behind the dock's exam button) reads these in job mode
+  window.jobExam = {
+    label: () => `${JOB_TARGET_NAMES[target()]} · চাকরি`,
+    subjects: () => (JOB_SUBJECTS[target()] || []).map(id => ({ id, name: JOB_SUBJECT_INFO[id]?.[0] || id })),
+    pool: () => {
+      const ids = JOB_SUBJECTS[target()] || [];
+      return ALL_SAMPLE_QUESTIONS.filter(q => ids.includes(q.subjectId) && q.options && q.correctIndex !== undefined);
+    }
+  };
+
   // Custom quiz: only subjects of this target
   window.jobCustomSubjects = () => {
     if (access.getTrack() !== "job") return null;
@@ -455,6 +477,7 @@ const jobDash = (() => {
     group.className = "feature-category-group job-only";
     group.innerHTML = `<h4 class="category-heading">Job preparation</h4><div class="category-cards-grid">
       ${featRow("circulars", "briefcase", "bg-blue-soft", "Job Circulars", "Govt, bank and corporate notices", "Open")}
+      ${featRow("mock", "timer", "bg-blue-soft", "Mock Test", "Full mock, subject test, mistakes", "Open")}
       ${featRow("daily", "timer", "bg-rose-soft", "Daily Quiz", "10 questions, 10 minutes, keeps your streak", "Start")}
       ${featRow("subjects", "book-text", "bg-purple-soft", "Subject Practice", "Pick a subject from the home screen", "Go")}
       ${featRow("vocab", "book-a", "bg-amber-soft", "English Vocabulary", "Lessons, meanings, synonyms and quizzes", "Read")}
@@ -468,6 +491,7 @@ const jobDash = (() => {
       modal.classList.add("hidden");
       const k = row.dataset.jobfeat;
       if (k === "circulars") openPage();
+      else if (k === "mock") openExamCenter();
       else if (k === "daily") dailyQuiz();
       else if (k === "subjects") scrollTo("#job-lower");
       else if (k === "vocab") navigateTo("/vocabulary");

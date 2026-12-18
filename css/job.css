@@ -250,3 +250,12 @@ body.track-job .f-chip[data-action="live-test"],
 body.track-job .f-chip[data-action="rapid-quiz"],
 body.track-job .f-chip[data-action="target-switch"],
 body.track-job .feature-category-group.job-hide { display: none !important; }
+
+/* ---------- Circulars and Mock Test side by side ---------- */
+.jn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.jn-pair .jn-entry { padding: 10px 11px; gap: 9px; min-width: 0; }
+.jn-pair .jn-entry-txt { min-width: 0; }
+.jn-pair .jn-entry-txt b { font-size: 13.5px; white-space: nowrap; }
+.jn-pair .jn-entry-txt small { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jn-pair .jn-entry-ico { width: 32px; height: 32px; border-radius: 11px; }
+.jn-ico-alt { background: linear-gradient(135deg, #0E9F8E, #12b5a2) !important; box-shadow: 0 4px 10px rgba(14, 159, 142, .3) !important; }

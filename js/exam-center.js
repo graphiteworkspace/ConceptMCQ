@@ -17,9 +17,14 @@ examSheet.className = "modal-backdrop hidden";
 examSheet.innerHTML = `<div class="modal-card exam-sheet" role="dialog" aria-modal="true" aria-labelledby="exam-sheet-title" tabindex="-1"></div>`;
 document.body.appendChild(examSheet);
 
+// A job seeker is tested on the subjects of the chosen target, not on an admission unit
+const examJob = () => document.body.classList.contains("track-job") && window.jobExam;
+const examPool = () => (examJob() ? window.jobExam.pool() : getUnitPool());
+const examSubjects = () => (examJob() ? window.jobExam.subjects() : getUnitSubjects());
+
 function getExamSources() {
-  const pool = getUnitPool();
-  const ids = getUnitSubjects().map(s => s.id);
+  const pool = examPool();
+  const ids = examSubjects().map(s => s.id);
   const mine = list => list.filter(q => ids.includes(q.subjectId) && q.options && q.correctIndex !== undefined);
 
   // Weak subjects: under 70% right in the tests taken on this device
@@ -27,14 +32,16 @@ function getExamSources() {
   const weak = ids.filter(id => scores[id] && scores[id][0] / (scores[id][0] + scores[id][1]) < 0.7);
 
   return [
-    { id: "model", icon: "timer", title: "পূর্ণ মডেল টেস্ট", text: "ইউনিটের সব বিষয় মিলিয়ে", list: pool },
+    { id: "model", icon: "timer", title: "পূর্ণ মডেল টেস্ট", text: examJob() ? "লক্ষ্যের সব বিষয় মিলিয়ে" : "ইউনিটের সব বিষয় মিলিয়ে", list: pool },
     { id: "subjects", icon: "book-open", title: "বিষয় বেছে", text: "যে বিষয় চান শুধু সেটা",
       list: pool.filter(q => examSetup.subjects.includes(q.subjectId)) },
     { id: "weak", icon: "triangle-alert", title: "দুর্বল বিষয়", text: weak.length ? "যেখানে ৭০% এর কম পেয়েছেন" : "পরীক্ষা দিলে এখানে জমা হবে",
       list: pool.filter(q => weak.includes(q.subjectId)) },
     { id: "mistakes", icon: "rotate-ccw", title: "ভুল প্রশ্ন আবার", text: "আগে যেগুলো ভুল হয়েছিল", list: mine(getRevisionBank()) },
     { id: "bookmarks", icon: "bookmark", title: "বুকমার্ক", text: "আপনার সেভ করা প্রশ্ন", list: mine(getBookmarks()) },
-    { id: "past", icon: "graduation-cap", title: "বিগত বছরের প্রশ্ন", text: getPastQuestions().length ? "Vocabulary" : "শীঘ্রই যোগ হবে", list: getPastQuestions() }
+    examJob()
+      ? { id: "past", icon: "graduation-cap", title: "বিগত বছরের প্রশ্ন (BCS, ব্যাংক)", text: "শীঘ্রই যোগ হবে", list: [] }
+      : { id: "past", icon: "graduation-cap", title: "বিগত বছরের প্রশ্ন", text: getPastQuestions().length ? "Vocabulary" : "শীঘ্রই যোগ হবে", list: getPastQuestions() }
   ];
 }
 
@@ -50,11 +57,11 @@ function renderExamCenter() {
   const total = examSetup.count ? Math.min(examSetup.count, source.list.length) : source.list.length;
   const seconds = total * examSetup.pace;
   const time = !examSetup.pace ? "সময় ছাড়া" : seconds < 60 ? `${toBnNum(seconds)} সেকেন্ড` : `${toBnNum(Math.ceil(seconds / 60))} মিনিট`;
-  const stream = TARGET_CONFIGS.admission.streams.find(s => s.id === currentStreamId);
+  const stream = examJob() ? { label: window.jobExam.label() } : TARGET_CONFIGS.admission.streams.find(s => s.id === currentStreamId);
   const last = readStore(HISTORY_KEY, [])[0];
-  const pool = getUnitPool();
-  const subjects = getUnitSubjects().filter(s => pool.some(q => q.subjectId === s.id));
-  const locked = FEATURES.accounts && FEATURES.questionBank ? cloud.bank.totals(getUnitSubjects().map(s => s.id)).locked : 0;
+  const pool = examPool();
+  const subjects = examSubjects().filter(s => pool.some(q => q.subjectId === s.id));
+  const locked = !examJob() && FEATURES.accounts && FEATURES.questionBank ? cloud.bank.totals(getUnitSubjects().map(s => s.id)).locked : 0;
 
   const segment = (key, options) => `<div class="ec-segment" role="group">${options.map(([value, label]) =>
     `<button type="button" data-set="${key}" data-value="${value}" aria-pressed="${examSetup[key] === value}">${label}</button>`).join("")}</div>`;

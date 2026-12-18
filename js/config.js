@@ -14,4 +14,4 @@ const FEATURES = {
 };
 
 // Changed by tools/release.py on every release. The profile page shows it, so you can see which version a phone has.
-const APP_VERSION = "0.12.0";
+const APP_VERSION = "0.13.0";
