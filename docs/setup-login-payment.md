@@ -17,7 +17,7 @@
 1. https://console.cloud.google.com → নতুন project
 2. **APIs & Services → OAuth consent screen** → External → app এর নাম ও আপনার email দিন
 3. **Credentials → Create credentials → OAuth client ID** → Web application
-4. **Authorized redirect URIs** এ দিন: `https://nhnutpvphmwkjlxzuljv.supabase.co/auth/v1/callback`
+4. **Authorized redirect URIs** এ দিন: `https://uclhwvgwofdgnljkcxwz.supabase.co/auth/v1/callback`
 5. যে Client ID আর Client secret পাবেন, Supabase → **Authentication → Providers → Google** এ বসিয়ে Enable
 6. Supabase → **Authentication → URL Configuration**:
    - Site URL: `https://conceptmcq.onrender.com`

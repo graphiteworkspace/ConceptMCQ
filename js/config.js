@@ -1,8 +1,8 @@
 // Configuration for Supabase
 // You can replace these with your new Supabase Project credentials anytime!
 const SUPABASE_CONFIG = {
-  url: window.__ENV__?.VITE_SUPABASE_URL || 'https://nhnutpvphmwkjlxzuljv.supabase.co',
-  anonKey: window.__ENV__?.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5obnV0cHZwaG13a2pseHp1bGp2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE4NzkxNzIsImV4cCI6MjEwNzQ1NTE3Mn0.kiS84Vo2XJ4eV9BFQVjFH3N5e0PwY_kuHb89ieRpr9Q'
+  url: window.__ENV__?.VITE_SUPABASE_URL || 'https://uclhwvgwofdgnljkcxwz.supabase.co',
+  anonKey: window.__ENV__?.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVjbGh3dmd3b2ZkZ25samtjeHd6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NTU4MzUsImV4cCI6MjExMzEzMTgzNX0.sspSYzyUPmsVgDziC6b-IPLTN9xvouG9boK96fRhloc'
 };
 
 // Switch these on once the Supabase side is set up (docs/setup-login-payment.md).
@@ -14,4 +14,4 @@ const FEATURES = {
 };
 
 // Changed by tools/release.py on every release. The profile page shows it, so you can see which version a phone has.
-const APP_VERSION = "0.14.0";
+const APP_VERSION = "0.14.1";
