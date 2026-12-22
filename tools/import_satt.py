@@ -21,8 +21,9 @@ DOWNLOADS = os.path.join(os.path.expanduser("~"), "Downloads")
 
 SUBJECTS = [  # word found in SATT's subject name -> the app's subject code
     ("পদার্থ", "physics"), ("রসায়ন", "chemistry"), ("গণিত", "math"), ("জীব", "biology"), ("উদ্ভিদ", "biology"), ("প্রাণি", "biology"),
+    ("বাংলাদেশ", "gk_bangladesh"), ("আন্তর্জাতিক", "gk_international"),  # before "বাংলা", which the first contains
     ("বাংলা", "bangla"), ("english", "english"), ("সাধারণ জ্ঞান", "gk_bangladesh"), ("সাধারন জ্ঞান", "gk_bangladesh"), ("তথ্য", "ict"),
-    ("বুদ্ধিমত্তা", "iq"), ("মনোবিজ্ঞান", "psychology"),  # before "বিজ্ঞান", which it contains
+    ("বুদ্ধিমত্তা", "iq"), ("মানসিক", "iq"), ("নৈতিক", "ethics"), ("মনোবিজ্ঞান", "psychology"),  # before "বিজ্ঞান", which it contains
     ("পরিসংখ্যান", "statistics"), ("হিসাব", "accounting"), ("অর্থনীতি", "economics"), ("ভূগোল", "geography"), ("বিজ্ঞান", "general_science"),
 ]
 MEDICAL = {"MAT", "DAT", "Nursing"}

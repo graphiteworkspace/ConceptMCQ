@@ -3,18 +3,21 @@
 // is downloaded only when it is first needed, so the first load stays light.
 const SUPABASE_SDK = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
 const ADMISSION_EXAMS = ["university_admission", "medical_admission", "engineering_admission"];
+// Job mode also practises admission questions of the same subject. false = job mode shows job-exam questions only.
+const JOB_SHARES_ADMISSION = true;
+const MODE_EXAMS = { admission: ADMISSION_EXAMS, job: JOB_SHARES_ADMISSION ? ["job", ...ADMISSION_EXAMS] : ["job"] };
 // The app's subject -> the subjects of the question bank
 const BANK_SUBJECTS = {
   physics: ["physics"], chemistry: ["chemistry"], higher_math: ["math"], biology: ["biology"],
   bangla_1: ["bangla"], bangla_2: ["bangla"], english_1: ["english"], english_2: ["english"],
   bd_world: ["gk_bangladesh"], intl_affairs: ["gk_international"],
   general_knowledge: ["gk_bangladesh", "gk_international"], ict: ["ict"],
-  math: ["math"], general_science: ["general_science"], iq: ["iq"],  // job subjects
+  math: ["math"], general_science: ["general_science"], iq: ["iq"], ethics: ["ethics"],  // job subjects
   psychology: ["psychology"], economics: ["economics"], geography: ["geography"], statistics: ["statistics"]
 };
 const BANK_LABELS = {
   physics: "পদার্থ", chemistry: "রসায়ন", math: "গণিত", biology: "জীববিজ্ঞান", bangla: "বাংলা", english: "English",
-  gk_bangladesh: "বাংলাদেশ", gk_international: "আন্তর্জাতিক", ict: "আইসিটি", iq: "আইকিউ", psychology: "মনোবিজ্ঞান", general_science: "সাধারণ বিজ্ঞান",
+  gk_bangladesh: "বাংলাদেশ", gk_international: "আন্তর্জাতিক", ict: "আইসিটি", iq: "আইকিউ", psychology: "মনোবিজ্ঞান", general_science: "সাধারণ বিজ্ঞান", ethics: "নৈতিকতা",
   economics: "অর্থনীতি", geography: "ভূগোল", statistics: "পরিসংখ্যান"
 };
 const UNIVERSITIES = [
@@ -231,59 +234,61 @@ const cloud = (() => {
 
   // ---------- Question bank ----------
   const bank = (() => {
-    let counts = null;       // { subject: { total, free } } for admission exams
-    let rows = new Map();    // id -> row
+    let counts = null;       // { admission | job: { subject: { total, free } } }
+    let rows = { admission: new Map(), job: new Map() };  // id -> row, kept apart for each mode
     const sampled = new Set();
     let converted = null;
+    const mode = () => access.getTrack();
 
     const dbSubjectsFor = (ids) => [...new Set(ids.flatMap(id => BANK_SUBJECTS[id] || []))];
-    const key = () => (state.premium ? "p" : "f");
+    const key = () => `${mode()}:${state.premium ? "p" : "f"}`;
 
     async function loadCounts() {
       if (!FEATURES.questionBank || counts) return counts;
       const c = await client();
       if (!c) return null;
-      const { data, error } = await c.rpc("qbank_counts");
-      if (error || !data) return null;
-      counts = {};
-      data.filter(r => ADMISSION_EXAMS.includes(r.exam_type)).forEach(r => {
-        const entry = counts[r.subject] || (counts[r.subject] = { total: 0, free: 0 });
-        entry.total += Number(r.total);
-        entry.free += Number(r.free);
-      });
+      const loaded = {};
+      for (const [name, types] of Object.entries(MODE_EXAMS)) {
+        const { data, error } = await c.rpc("qbank_mode_counts", { p_exam_types: types });
+        if (error || !data) return null;
+        loaded[name] = Object.fromEntries(data.map(r => [r.subject, { total: Number(r.total), free: Number(r.free) }]));
+      }
+      counts = loaded;
       return counts;
     }
 
     // How many questions exist for these app subjects, and how many of them are locked
     function totals(ids) {
       if (!counts) return { total: 0, free: 0, locked: 0 };
-      const subjects = dbSubjectsFor(ids);
-      const total = subjects.reduce((n, s) => n + (counts[s]?.total || 0), 0);
-      const free = subjects.reduce((n, s) => n + (counts[s]?.free || 0), 0);
+      const subjects = dbSubjectsFor(ids), mine = counts[mode()];
+      const total = subjects.reduce((n, s) => n + (mine[s]?.total || 0), 0);
+      const free = subjects.reduce((n, s) => n + (mine[s]?.free || 0), 0);
       return { total, free, locked: state.premium ? 0 : total - free };
     }
 
     async function sample(ids, per = 40) {
       if (!FEATURES.questionBank) return;
-      const subjects = dbSubjectsFor(ids).filter(s => counts?.[s]);
+      const current = mode();
+      const subjects = dbSubjectsFor(ids).filter(s => counts?.[current]?.[s]);
       const todo = subjects.filter(s => !sampled.has(`${key()}:${s}:${per}`));
       if (!todo.length) return;
       const c = await client();
       if (!c) return;
-      const { data, error } = await c.rpc("qbank_sample", { p_subjects: todo, p_exam_types: ADMISSION_EXAMS, p_per_subject: per });
+      const { data, error } = await c.rpc("qbank_sample", { p_subjects: todo, p_exam_types: MODE_EXAMS[current], p_per_subject: per });
       if (error) return console.warn("Question bank:", error.message);
       todo.forEach(s => sampled.add(`${key()}:${s}:${per}`));
-      (data || []).forEach(r => rows.set(r.id, r));
+      (data || []).forEach(r => rows[current].set(r.id, r));
       converted = null;
     }
 
     // The loaded questions, shaped for the exam screen, for the unit the student is in
     function questions(unitIds) {
-      if (!rows.size) return [];
-      const memo = unitIds.join();
+      const mine = rows[mode()];
+      if (!mine.size) return [];
+      const memo = `${mode()}:${unitIds.join()}`;
       if (!converted || converted.memo !== memo) {
         const out = [];
-        rows.forEach(r => {
+        mine.forEach(r => {
           const subjectId = unitIds.find(id => (BANK_SUBJECTS[id] || []).includes(r.subject));
           if (!subjectId) return;
           out.push({
@@ -298,7 +303,7 @@ const cloud = (() => {
       return converted.list;
     }
 
-    function reset() { rows = new Map(); sampled.clear(); converted = null; }
+    function reset() { rows = { admission: new Map(), job: new Map() }; sampled.clear(); converted = null; }
     return { loadCounts, totals, sample, questions, reset, get ready() { return !!counts; } };
   })();
 
