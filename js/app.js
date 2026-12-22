@@ -1364,6 +1364,7 @@ function drawTopicPage(view, subjectId, page, steps) {
     list = node.children;
   }
   const node = trail[trail.length - 1];
+  if (subjectId === "general_science" && steps.length && page.tree[steps[0]]) return drawParts(view, subjectId, page, steps);
   const route = (depth) => ["/topics", subjectId, ...steps.slice(0, depth)].join("/");
   const total = node ? node.total : cloud.bank.totals([subjectId]).total;
 
@@ -1400,9 +1401,135 @@ function drawTopicPage(view, subjectId, page, steps) {
     if (!picked) return;
     const index = Number(picked.dataset.node);
     const next = list[index];
-    if (!next.children.length) return run(next.keys, next.name);
+    if (!next.children.length && subjectId !== "general_science") return run(next.keys, next.name);
     navigateTo(`${route(trail.length)}/${index}`);
   };
+}
+
+// A branch is cut into parts of 50. Each part can be read, taken as an exam, or practised for its mistakes.
+const PART_SIZE = 50;
+const partName = (i) => toBnNum(String(i + 1).padStart(2, "0"));
+const partIndex = {};  // "<track>:<subject>" -> [{ id, topics }]
+let partMode = "read";  // which button of a part card was pressed: read | exam | mistakes
+
+const readIds = (key) => new Set(JSON.parse(localStorage.getItem(key) || "[]"));
+const writeIds = (key, set) => localStorage.setItem(key, JSON.stringify([...set]));
+
+// Every answer marks the question as seen; a wrong one stays in the part's mistakes until answered right
+function markPartAnswer(id, right) {
+  const seen = readIds("conceptmcq_part_seen"), wrong = readIds("conceptmcq_part_wrong");
+  seen.add(id);
+  wrong[right ? "delete" : "add"](id);
+  writeIds("conceptmcq_part_seen", seen);
+  writeIds("conceptmcq_part_wrong", wrong);
+}
+
+async function drawParts(view, subjectId, page, steps) {
+  const [branchStep, partStep] = steps;
+  const branch = page.tree[branchStep];
+  const path = location.pathname;
+  const back = partStep === undefined ? `/topics/${subjectId}` : `/topics/${subjectId}/${branchStep}`;
+  const header = (title, sub) => `
+    <button type="button" class="vuc-back" data-route="${back}">← পেছনে</button>
+    <h1 class="qb-title">${title}<small>${sub}</small></h1>`;
+  const fail = () => { view.innerHTML = header(branch.name, page.name) + '<p class="qb-empty">প্রশ্ন আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</p>'; };
+
+  view.onclick = null;
+  const key = topicKey(subjectId);
+  if (!partIndex[key]) {
+    view.innerHTML = header(branch.name, page.name) + '<p class="qb-empty">লোড হচ্ছে…</p>';
+    const rows = await cloud.bank.index(subjectIdsOf(subjectId));
+    if (location.pathname !== path) return;
+    if (!rows.length) return fail();
+    partIndex[key] = rows;
+  }
+  const keys = new Set(branch.keys);
+  const ids = partIndex[key].filter(q => q.topics.length ? q.topics.some(t => keys.has(t)) : keys.has("")).map(q => q.id);
+  const count = Math.ceil(ids.length / PART_SIZE);
+  const seen = readIds("conceptmcq_part_seen"), wrong = readIds("conceptmcq_part_wrong");
+
+  if (partStep === undefined || partStep >= count) {
+    view.innerHTML = header(branch.name, page.name) + Array.from({ length: count }, (_, i) => {
+      const part = ids.slice(i * PART_SIZE, (i + 1) * PART_SIZE);
+      const done = part.filter(id => seen.has(`qb_${id}`)).length, bad = part.filter(id => wrong.has(`qb_${id}`)).length;  // answers are kept under the app id
+      const button = (go, name, label) => `<button type="button" class="pt-${go}" data-part="${i}" data-go="${go}">${icon(name, 18)}<span>${label}</span></button>`;
+      return `<div class="pt-card">
+        <div class="pt-head"><strong>পর্ব ${partName(i)}</strong><span>প্রশ্ন ${toBnNum(i * PART_SIZE + 1)}–${toBnNum(i * PART_SIZE + part.length)} • ${toBnNum(done)}টি শেষ</span></div>
+        <div class="pt-actions">${button("read", "book-open", "পাঠ")}${button("exam", "timer", "যাচাই")}${button("mistakes", "rotate-ccw", `শুধরাই ${toBnNum(bad)}`)}</div>
+      </div>`;
+    }).join("");
+    view.onclick = (e) => {
+      const picked = e.target.closest("[data-part]");
+      if (!picked) return;
+      partMode = picked.dataset.go;
+      navigateTo(`/topics/${subjectId}/${branchStep}/${picked.dataset.part}`);
+    };
+    return;
+  }
+
+  const partIds = ids.slice(partStep * PART_SIZE, (partStep + 1) * PART_SIZE);
+  const title = `পর্ব ${partName(partStep)}`, sub = `${page.name} › ${branch.name}`;
+  view.innerHTML = header(title, sub) + '<p class="qb-empty">লোড হচ্ছে…</p>';
+  const questions = await cloud.bank.byIds(subjectIdsOf(subjectId), partIds);
+  if (location.pathname !== path) return;
+  if (!questions.length) return fail();
+
+  const mode = partMode === "mistakes" ? "mistakes" : "read";
+  if (partMode === "exam") {
+    partMode = "read";  // coming back from the exam shows the questions, not a new exam
+    navigateTo("/");  // the exam screen takes the place of the home page
+    currentQuestions = [...questions].sort(() => Math.random() - 0.5);
+    document.getElementById("exam-category-badge").textContent = `${branch.name} • ${title}`;
+    currentExamMode = "subject";
+    return startExamSession(questions.length * 36);  // 30 minutes for a full part
+  }
+
+  let showAnswers = false;
+  const picked = new Map();  // answers given on this screen
+  const explained = new Set();
+  const atStart = readIds("conceptmcq_part_wrong");  // a corrected question stays on screen until the page is left
+  const list = mode === "mistakes" ? questions.filter(q => atStart.has(q.id)) : questions;
+  const labels = ["ক", "খ", "গ", "ঘ", "ঙ"];
+
+  const card = (q) => {
+    const answer = picked.get(q.id), open = answer !== undefined || showAnswers;
+    return `<article class="pt-q">
+      <div class="pt-text"><b>${toBnNum(questions.indexOf(q) + 1)}</b><div>${q.question}</div></div>
+      <div class="pt-opts">${q.options.map((text, i) => {
+        const state = open && i === q.correctIndex ? "right" : i === answer ? "wrong" : "";
+        return `<button type="button" class="${state}" data-q="${q.id}" data-o="${i}"><i>${labels[i]})</i><span>${text}</span></button>`;
+      }).join("")}</div>
+      <button type="button" class="pt-more" data-explain="${q.id}">${explained.has(q.id) ? "ব্যাখ্যা গুটিয়ে নিন" : "কেন? ব্যাখ্যা পড়ুন"}</button>
+      ${explained.has(q.id) ? `<div class="pt-explain">${q.doubtful ? "<p><em>উত্তর যাচাই করা হচ্ছে</em></p>" : ""}<p>সঠিক উত্তর: <strong>${labels[q.correctIndex]}) ${q.options[q.correctIndex]}</strong></p>${q.explanation}</div>` : ""}
+    </article>`;
+  };
+
+  function draw() {
+    view.innerHTML = header(mode === "mistakes" ? `${title} • শুধরাই` : title, `${sub} • ${toBnNum(list.length)}টি প্রশ্ন`) + `
+      <button type="button" class="pt-toggle ${showAnswers ? "on" : ""}" data-toggle>${showAnswers ? "উত্তর খোলা" : "উত্তর ঢাকা"}</button>
+      <div class="pt-page">${list.length ? list.map(card).join("") : '<p class="qb-empty">চমৎকার! এই পর্বে শুধরানোর কিছু নেই।</p>'}</div>`;
+    renderMath();
+  }
+
+  view.onclick = (e) => {
+    const option = e.target.closest("[data-o]");
+    if (option) {
+      const q = questions.find(x => x.id === option.dataset.q);
+      if (picked.has(q.id)) return;
+      const index = Number(option.dataset.o);
+      picked.set(q.id, index);
+      markPartAnswer(q.id, index === q.correctIndex);
+      if (index !== q.correctIndex) saveToRevisionBank([q]);
+      return draw();
+    }
+    const more = e.target.closest("[data-explain]");
+    if (more) {
+      explained[explained.has(more.dataset.explain) ? "delete" : "add"](more.dataset.explain);
+      return draw();
+    }
+    if (e.target.closest("[data-toggle]")) { showAnswers = !showAnswers; draw(); }
+  };
+  draw();
 }
 
 async function startSubjectExam(subjectId, subjectName, everything) {
@@ -1779,6 +1906,7 @@ function submitExam() {
   currentQuestions.forEach((q, idx) => {
     const ans = userAnswers[idx];
     if (ans && ans.selectedIndex !== undefined) {
+      if (q.bank) markPartAnswer(q.id, ans.selectedIndex === q.correctIndex);
       if (ans.selectedIndex === q.correctIndex) {
         correctCount++;
       } else {

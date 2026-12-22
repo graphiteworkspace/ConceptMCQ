@@ -40,3 +40,33 @@
 /* long working stays inside the screen */
 .qb-card .katex, .qcard .katex { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; }
 .qb-card, .qcard { overflow-wrap: anywhere; min-width: 0; }
+
+/* parts of a topic branch: a card with three buttons, then questions laid out like a book page */
+.pt-card { background: #fff; border: 1px solid var(--border-light, #E7E5E4); border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+.pt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; background: #14304F; color: #fff; }
+.pt-head span { font-size: 12px; opacity: .85; }
+.pt-actions { display: flex; gap: 8px; padding: 9px; }
+.pt-actions button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 11px 0 9px; border: 0; border-radius: 12px; font: inherit; font-size: 14.5px; cursor: pointer; }
+.pt-toggle { margin-bottom: 10px; padding: 5px 14px; border: 1px solid var(--border-light, #E7E5E4); border-radius: 999px; background: #fff; font: inherit; font-size: 13px; cursor: pointer; }
+.pt-toggle.on { color: #0F6B34; border-color: #16A34A; background: #ECFDF3; }
+.pt-page { background: #fff; border: 1px solid var(--border-light, #E7E5E4); border-radius: 14px; padding: 2px 12px; }
+.pt-q { padding: 12px 0; }
+.pt-q + .pt-q { border-top: 1px solid var(--border-light, #E7E5E4); }
+.pt-text { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; }
+.pt-text b { flex: none; min-width: 24px; padding: 0 6px; border-radius: 6px; background: #14304F; color: #fff; font-size: 12.5px; font-weight: 500; text-align: center; }
+.pt-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin: 6px 0 4px; }
+.pt-opts button { display: flex; gap: 6px; align-items: baseline; padding: 4px 6px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 14px; text-align: left; color: var(--text-secondary, #57534E); cursor: pointer; overflow-wrap: anywhere; }
+.pt-opts i { font-style: normal; }
+.pt-opts button.right { background: #ECFDF3; color: #0F6B34; }
+.pt-opts button.wrong { background: #FEF2F2; color: #9B1C1C; }
+.pt-more { border: 0; background: none; padding: 2px 6px; font: inherit; font-size: 12.5px; color: var(--primary-magenta, #D84A05); cursor: pointer; }
+.pt-explain { margin-top: 6px; padding: 10px; border-radius: 8px; background: #F5F7FA; font-size: 14px; }
+.pt-text img, .pt-opts img, .pt-explain img { max-width: 100%; height: auto; }
+#topics-view .pt-actions .pt-read { background: #E4EEFD !important; color: #174EA6 !important; }
+#topics-view .pt-actions .pt-exam { background: #E2F6EA !important; color: #11663A !important; }
+#topics-view .pt-actions .pt-mistakes { background: #FDE8E8 !important; color: #A32020 !important; }
+#topics-view .pt-actions button * { color: inherit !important; }
+#topics-view .pt-more { color: #D84A05 !important; }
+/* a book face for the part pages */
+#topics-view .pt-head strong, #topics-view .pt-actions button, #topics-view .pt-actions button *, #topics-view .pt-text, #topics-view .pt-opts button, #topics-view .pt-more { font-family: 'Tiro Bangla', serif !important; }
+#topics-view .pt-head strong { font-size: 17px; font-weight: 400; letter-spacing: .3px; }

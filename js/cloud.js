@@ -324,6 +324,30 @@ const cloud = (() => {
       return (data || []).map(r => toQuestion(r, ids[0]));
     }
 
+    // Parts of a subject: every question's id with its topic keys, oldest first, so a part keeps its questions
+    async function index(ids) {
+      const c = FEATURES.questionBank && await client();
+      if (!c) return [];
+      const all = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await c.from("qbank_questions").select("id, qbank_question_topics(topic_key)")
+          .in("subject", dbSubjectsFor(ids)).order("created_at").order("id").range(from, from + 999);
+        if (error) { console.warn("Question bank:", error.message); return []; }
+        all.push(...data.map(r => ({ id: r.id, topics: r.qbank_question_topics.map(t => t.topic_key) })));
+        if (data.length < 1000) return all;
+      }
+    }
+
+    async function byIds(ids, list) {
+      const c = await client();
+      if (!c) return [];
+      const { data, error } = await c.from("qbank_questions").select("*").in("id", list);
+      if (error) console.warn("Question bank:", error.message);
+      const found = new Map((data || []).map(r => [r.id, r]));
+      return list.filter(id => found.has(id))
+        .map(id => ({ ...toQuestion(found.get(id), ids[0]), doubtful: found.get(id).quality_flag === "needs_review" }));
+    }
+
     // Question bank by exam (js/qbank.js). Each call throws when the data cannot be fetched.
     async function call(name, args) {
       const c = FEATURES.questionBank && await client();
@@ -359,7 +383,7 @@ const cloud = (() => {
     }
 
     function reset() { rows = { admission: new Map(), job: new Map() }; sampled.clear(); converted = null; }
-    return { past, loadCounts, totals, sample, topics, topicSample, englishPart, questions, reset, get ready() { return !!counts; } };
+    return { past, loadCounts, totals, sample, topics, topicSample, index, byIds, englishPart, questions, reset, get ready() { return !!counts; } };
   })();
 
   // ---------- Packages and payments ----------
