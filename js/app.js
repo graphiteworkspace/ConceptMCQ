@@ -1221,13 +1221,61 @@ function hasSubjectContent(subjectId) {
     (FEATURES.questionBank && cloud.bank.totals([subjectId]).total > 0);
 }
 
-async function startSubjectExam(subjectId, subjectName) {
+const ENGLISH_PARTS = [
+  ["all", "সব প্রশ্ন", "তিন ভাগ একসাথে", "languages"],
+  ["grammar", "Grammar", "Preposition, Verb, Voice", "book-text"],
+  ["vocabulary", "Vocabulary", "Synonym, Antonym, Idiom", "book-a"],
+  ["literature", "Literature", "কবি, লেখক ও সাহিত্য", "book-open"]
+];
+
+async function openEnglishParts(subjectId, subjectName) {
+  const ids = [subjectId, subjectId === "english_1" ? "english_2" : ""].filter(Boolean);
+  showToast("প্রশ্ন আনা হচ্ছে...", "info");
+  await cloud.bank.sample(ids, 200);
+  const loaded = getBankQuestions(ids);
+  const count = (part) => (part === "all" ? loaded.length : loaded.filter(q => q.part === part).length);
+
+  const sheet = document.createElement("div");
+  sheet.className = "modal-backdrop";
+  sheet.innerHTML = `
+    <div class="modal-card unit-sheet" role="dialog" aria-modal="true" aria-label="ইংরেজির ভাগ">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="modal-header">
+        <div><h3 class="modal-title">ইংরেজি</h3><p class="modal-subtitle">কোন অংশ অনুশীলন করবেন?</p></div>
+        <button class="modal-close-btn" data-close aria-label="বন্ধ করুন">✕</button>
+      </div>
+      <div class="targets-list unit-list">${ENGLISH_PARTS.map(([part, title, desc, ico]) => `
+        <button type="button" class="unit-option" data-part="${part}">
+          <span class="unit-option-icon">${icon(ico, 22)}</span>
+          <span class="unit-option-text"><strong>${title}</strong><small>${desc} • ${count(part) ? `${toBnNum(count(part))}টি প্রশ্ন` : "শীঘ্রই"}</small></span>
+        </button>`).join("")}
+      </div>
+    </div>`;
+  sheet.addEventListener("click", (e) => {
+    if (e.target === sheet || e.target.closest("[data-close]")) return sheet.remove();
+    const part = e.target.closest("[data-part]")?.dataset.part;
+    if (!part) return;
+    if (!count(part)) return showToast("এই অংশের প্রশ্ন শীঘ্রই যোগ হবে", "info");
+    sheet.remove();
+    startSubjectExam(subjectId, part === "all" ? subjectName : `${subjectName} • ${ENGLISH_PARTS.find(p => p[0] === part)[1]}`, part);
+  });
+  document.body.appendChild(sheet);
+}
+
+async function startSubjectExam(subjectId, subjectName, part) {
+  if (!part && /^english_/.test(subjectId) && FEATURES.questionBank && cloud.bank.totals([subjectId]).total) {
+    return openEnglishParts(subjectId, subjectName);
+  }
   const ids = [subjectId, { bangla_1: "bangla_2", english_1: "english_2" }[subjectId]].filter(Boolean);
   let filtered = ALL_SAMPLE_QUESTIONS.filter(q => ids.includes(q.subjectId));
   if (FEATURES.questionBank) {
     showToast("প্রশ্ন আনা হচ্ছে...", "info");
-    await cloud.bank.sample(ids, 40);
-    const fromBank = getBankQuestions(ids);
+    await cloud.bank.sample(ids, part ? 200 : 40);
+    let fromBank = getBankQuestions(ids);
+    if (part && part !== "all") {  // built-in sample questions have no part
+      fromBank = fromBank.filter(q => q.part === part);
+      filtered = [];
+    }
     filtered = [...filtered, ...fromBank.sort(() => Math.random() - 0.5).slice(0, 30)];
   }
   if (filtered.length === 0) {

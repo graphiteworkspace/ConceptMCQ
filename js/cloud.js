@@ -6,6 +6,19 @@ const ADMISSION_EXAMS = ["university_admission", "medical_admission", "engineeri
 // Job mode also practises admission questions of the same subject. false = job mode shows job-exam questions only.
 const JOB_SHARES_ADMISSION = true;
 const MODE_EXAMS = { admission: ADMISSION_EXAMS, job: JOB_SHARES_ADMISSION ? ["job", ...ADMISSION_EXAMS] : ["job"] };
+// English is one subject on the source site; its part comes from the topic tag, or from the wording when there is none
+function englishPart(topic, question) {
+  const t = String(topic || "");
+  if (t) {
+    if (/\(\d{4}\s*[-–]\s*\d{0,4}\)|literature|literary|poet|poem|novel|drama|period|\bage\b|figure of speech|shakespeare/i.test(t)) return "literature";
+    return /idiom|synonym|antonym|spelling|substitution|analog|vocabulary|meaning|phrasal|group verb/i.test(t) ? "vocabulary" : "grammar";
+  }
+  const q = String(question || "");
+  if (/who (wrote|is the (author|poet|writer))|written by|author of|\b(poem|poet|novel|novelist|drama|playwright|tragedy|sonnet)\b|shakespeare|metaphor|simile|personification|is an example of/i.test(q)) return "literature";
+  if (/synonym|antonym|idiom|\bmeaning\b|\bmeans\b|mis-?spel|correct(ly)? spel|spelling|one[- ]word|analogy|phrase that|expresses/i.test(q)) return "vocabulary";
+  return /preposition|fill in|\bgap\b|correct (sentence|form)|\b(voice|narration|tense|article|verb|noun|adjective|adverb|clause|plural|gender|participle|gerund)\b|_{2,}/i.test(q) ? "grammar" : "";  // a blank to fill is grammar
+}
+
 // The app's subject -> the subjects of the question bank
 const BANK_SUBJECTS = {
   physics: ["physics"], chemistry: ["chemistry"], higher_math: ["math"], biology: ["biology"],
@@ -294,6 +307,7 @@ const cloud = (() => {
           out.push({
             id: "qb_" + r.id, bank: true, subjectId,
             category: `${BANK_LABELS[r.subject] || r.subject} • প্রশ্নব্যাংক`,
+            part: r.subject === "english" ? englishPart(r.topic, r.question) : "",
             question: safeHtml(r.question), options: (r.options || []).map(safeHtml), correctIndex: r.correct_index,
             explanation: safeHtml(r.explanation)
           });
