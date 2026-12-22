@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="css/dialog.css?v=0.18.0">
   <link rel="stylesheet" href="css/wordsmart.css?v=0.18.0" />
   <link rel="stylesheet" href="css/vocabhome.css?v=0.18.0" />
+  <link rel="stylesheet" href="css/qbank.css?v=0.18.0" />
   <link rel="stylesheet" href="css/membership.css?v=0.18.0">
   <link rel="stylesheet" href="css/job.css?v=0.18.0">
   
@@ -191,6 +192,13 @@
                   <span>Vocabulary</span>
                 </button>
               </div>
+              <div class="home-list qb-home">
+                <button type="button" class="home-row" data-route="/qbank">
+                  <span class="practice-icon"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7z M14 3v4h4 M10 12h5 M10 16h5" /></svg></span>
+                  <span class="home-row-text"><strong>প্রশ্নব্যাংক</strong><small>আগের বছরের প্রশ্ন, পরীক্ষা ও সাল ধরে</small></span>
+                  <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                </button>
+              </div>
             </section>
 
             <!-- Subjects of the selected unit -->
@@ -213,10 +221,10 @@
                   <span class="home-row-text"><strong>আজকের লাইভ মডেল টেস্ট</strong><small>সময় ধরে পরীক্ষা, নেগেটিভ মার্কিং সহ</small></span>
                   <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
                 </button>
-                <button type="button" class="home-row" id="home-test-past" disabled>
+                <button type="button" class="home-row" id="home-test-past" data-route="/qbank">
                   <span class="practice-icon"><svg class="ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></svg></span>
-                  <span class="home-row-text"><strong>বিগত বছরের প্রশ্ন</strong><small>ঢাবি, গুচ্ছ ও মেডিকেল</small></span>
-                  <span class="home-soon">শীঘ্রই</span>
+                  <span class="home-row-text"><strong>বিগত বছরের প্রশ্ন</strong><small>ভর্তি পরীক্ষার প্রশ্ন, সাল ধরে</small></span>
+                  <svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
                 </button>
               </div>
             </section>
@@ -882,6 +890,7 @@
   <script src="js/wordsmart-data.js?v=0.18.0"></script>
   <script src="js/wordsmart.js?v=0.18.0"></script>
   <script src="js/vocabhome.js?v=0.18.0"></script>
+  <script src="js/qbank.js?v=0.18.0"></script>
   <script src="js/job.js?v=0.18.0"></script>
 </body>
 </html>

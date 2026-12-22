@@ -523,7 +523,7 @@ const jobDash = (() => {
       ${featRow("daily", "timer", "bg-rose-soft", "Daily Quiz", "10 questions, 10 minutes, keeps your streak", "Start")}
       ${featRow("subjects", "book-text", "bg-purple-soft", "Subject Practice", "Pick a subject from the home screen", "Go")}
       ${featRow("vocab", "book-a", "bg-amber-soft", "English Vocabulary", "Lessons, meanings, synonyms and quizzes", "Read")}
-      ${featRow("prev", "landmark", "bg-gray-soft", "Previous Questions", "BCS and bank exam questions", "", true)}
+      ${featRow("prev", "landmark", "bg-gray-soft", "Previous Questions", "BCS and bank exam questions", "Open")}
       ${featRow("affairs", "newspaper", "bg-gray-soft", "Current Affairs", "Fresh MCQs every week", "", true)}
     </div>`;
     listEl.prepend(group);
@@ -537,6 +537,7 @@ const jobDash = (() => {
       else if (k === "daily") dailyQuiz();
       else if (k === "subjects") scrollTo("#job-lower");
       else if (k === "vocab") navigateTo("/vocabulary");
+      else if (k === "prev") navigateTo("/qbank");
     });
     // groups that would be empty for a job seeker
     listEl.querySelectorAll(".feature-category-group:not(.job-only)").forEach(g => {

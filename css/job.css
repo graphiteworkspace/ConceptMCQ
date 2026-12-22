@@ -2,7 +2,6 @@
 .job-dashboard { display: grid; gap: 16px; margin-bottom: 20px; --job-navy: #0F2A47; --job-teal: #0E9F8E; }
 .job-dashboard[hidden] { display: none; }
 body.track-job .telco-main-card:not(.job-main-card),
-body.track-job .qb-home,
 body.track-job #home-practice ~ .home-section { display: none; }
 
 /* Folder tabs and card: same shape as admission, in navy and teal */

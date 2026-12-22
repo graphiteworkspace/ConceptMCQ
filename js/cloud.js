@@ -318,6 +318,23 @@ const cloud = (() => {
       return (data || []).map(r => toQuestion(r, ids[0]));
     }
 
+    // Question bank by exam (js/qbank.js). Each call throws when the data cannot be fetched.
+    async function call(name, args) {
+      const c = FEATURES.questionBank && await client();
+      if (!c) throw new Error("offline");
+      const { data, error } = await c.rpc(name, args);
+      if (error) throw new Error(error.message);
+      return data || [];
+    }
+    const past = {
+      exams: async (category) => (await call("qbank_exam_list", { p_category: category })).map(r => ({ ...r, total: Number(r.total) })),
+      subjects: async (exams) => (await call("qbank_exam_subjects", { p_exams: exams }))
+        .map(r => ({ subject: r.subject, total: Number(r.total), label: BANK_LABELS[r.subject] || r.subject })),
+      questions: async (exams, subject, offset, limit) =>
+        (await call("qbank_exam_questions", { p_exams: exams, p_subject: subject, p_offset: offset, p_limit: limit }))
+          .map(r => ({ ...toQuestion(r, r.subject), ai: r.quality_flag === "ai_explanation", doubtful: r.quality_flag === "needs_review" }))
+    };
+
     // The loaded questions, shaped for the exam screen, for the unit the student is in
     function questions(unitIds) {
       const mine = rows[mode()];
@@ -336,7 +353,7 @@ const cloud = (() => {
     }
 
     function reset() { rows = { admission: new Map(), job: new Map() }; sampled.clear(); converted = null; }
-    return { loadCounts, totals, sample, topics, topicSample, englishPart, questions, reset, get ready() { return !!counts; } };
+    return { past, loadCounts, totals, sample, topics, topicSample, englishPart, questions, reset, get ready() { return !!counts; } };
   })();
 
   // ---------- Packages and payments ----------

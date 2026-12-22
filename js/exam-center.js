@@ -39,9 +39,8 @@ function getExamSources() {
       list: pool.filter(q => weak.includes(q.subjectId)) },
     { id: "mistakes", icon: "rotate-ccw", title: "ভুল প্রশ্ন আবার", text: "আগে যেগুলো ভুল হয়েছিল", list: mine(getRevisionBank()) },
     { id: "bookmarks", icon: "bookmark", title: "বুকমার্ক", text: "আপনার সেভ করা প্রশ্ন", list: mine(getBookmarks()) },
-    examJob()
-      ? { id: "past", icon: "graduation-cap", title: "বিগত বছরের প্রশ্ন (BCS, ব্যাংক)", text: "শীঘ্রই যোগ হবে", list: [] }
-      : { id: "past", icon: "graduation-cap", title: "বিগত বছরের প্রশ্ন", text: getPastQuestions().length ? "Vocabulary" : "শীঘ্রই যোগ হবে", list: getPastQuestions() }
+    ...(examJob() ? []  // job seekers get the question bank row below
+      : [{ id: "past", icon: "graduation-cap", title: "বিগত বছরের প্রশ্ন", text: getPastQuestions().length ? "Vocabulary" : "শীঘ্রই যোগ হবে", list: getPastQuestions() }])
   ];
 }
 
@@ -97,6 +96,11 @@ function renderExamCenter() {
             <div class="ec-chips">${subjects.map(sub => `
               <button type="button" data-subject-chip="${sub.id}" aria-pressed="${examSetup.subjects.includes(sub.id)}">${sub.name}</button>`).join("")}
             </div>` : ""}`).join("")}
+        ${FEATURES.questionBank ? `<button type="button" class="ec-row" data-qbank>
+          <span class="ec-icon">${icon("graduation-cap", 18)}</span>
+          <span class="ec-text"><strong>প্রশ্নব্যাংক</strong><small>${examJob() ? "BCS, ব্যাংক ও অন্য পরীক্ষা, সাল ধরে" : "আগের বছরের ভর্তি প্রশ্ন, সাল ধরে"}</small></span>
+          <span class="ec-next">${icon("chevron-right", 18)}</span>
+        </button>` : ""}
         <button type="button" class="ec-row" data-chapters>
           <span class="ec-icon">${icon("book-text", 18)}</span>
           <span class="ec-text"><strong>অধ্যায় ও কনসেপ্ট ধরে</strong><small>নির্দিষ্ট টপিক থেকে কুইজ</small></span>
@@ -165,6 +169,10 @@ examSheet.addEventListener("click", (e) => {
   if (hit.hasAttribute("data-premium")) {
     closeExamCenter();
     return navigateTo("/packages");
+  }
+  if (hit.hasAttribute("data-qbank")) {
+    closeExamCenter();
+    return navigateTo("/qbank");
   }
   if (hit.hasAttribute("data-chapters")) {
     closeExamCenter();

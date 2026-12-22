@@ -2363,7 +2363,8 @@ function showPage(viewId) {
     "vocab-unit-view",
     "vocab-practice-view",
     "member-view",
-    "ws-view"
+    "ws-view",
+    "qbank-view"
   ];
 
   views.forEach(id => {
@@ -2378,7 +2379,7 @@ function showPage(viewId) {
   });
 
   // Focused full-screen compact mode across ALL Vocabulary views (keeps Banglalink Home untouched)
-  const vocabViews = ["vocab-home-view", "vocab-units-view", "vocab-unit-view", "vocab-practice-view", "ws-view"];
+  const vocabViews = ["vocab-home-view", "vocab-units-view", "vocab-unit-view", "vocab-practice-view", "ws-view", "qbank-view"];
   const isFocusedVocab = vocabViews.includes(viewId);
   const telcoHeader = document.querySelector(".header.telco-header");
   const mobileDock = document.getElementById("mobile-dock");
@@ -2408,6 +2409,12 @@ function handleRoute(pathname) {
     renderProfilePage();
     showPage("profile-view");
     setActiveDockItem("dock-profile-btn");
+    return;
+  }
+
+  // Question bank (js/qbank.js)
+  if (typeof renderQbankRoute === "function" && renderQbankRoute(cleanPath)) {
+    showPage("qbank-view");
     return;
   }
 
