@@ -8,10 +8,10 @@ const SUPABASE_CONFIG = {
 // Switch these on once the Supabase side is set up (docs/setup-login-payment.md).
 // While they are false the app behaves exactly as before and never contacts Supabase.
 const FEATURES = {
-  questionBank: false,  // questions stored in Supabase
+  questionBank: true,   // questions stored in Supabase
   accounts: false,      // Google login, packages and manual bKash payment
   ...(window.__ENV__?.FEATURES || {})
 };
 
 // Changed by tools/release.py on every release. The profile page shows it, so you can see which version a phone has.
-const APP_VERSION = "0.14.1";
+const APP_VERSION = "0.15.0";
