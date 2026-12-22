@@ -311,6 +311,13 @@ def main(files):
     for qid, code in read_json(os.path.join(SIDE, "subject_overrides.json"), {}).items():
         if qid in store:
             store[qid]["subject_code"] = code
+    # the topic path read from the site for every topic: {topic_key: [[name, path], ...]}
+    paths = read_json(os.path.join(SIDE, "topic_paths.json"), {})
+    for row in store.values():
+        for _, path in row.get("tags", []):
+            chain = paths.get(path.removeprefix("/all-mcq/")) if path.startswith("/all-mcq/") else None
+            if chain:
+                row["chains"] = union(row.get("chains", []), [chain])
     totals = write_tables(store, built)
     write_app(store, built)
 

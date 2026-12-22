@@ -1221,62 +1221,136 @@ function hasSubjectContent(subjectId) {
     (FEATURES.questionBank && cloud.bank.totals([subjectId]).total > 0);
 }
 
-const ENGLISH_PARTS = [
-  ["all", "সব প্রশ্ন", "তিন ভাগ একসাথে", "languages"],
-  ["grammar", "Grammar", "Preposition, Verb, Voice", "book-text"],
-  ["vocabulary", "Vocabulary", "Synonym, Antonym, Idiom", "book-a"],
-  ["literature", "Literature", "কবি, লেখক ও সাহিত্য", "book-open"]
+// Topic-wise practice. The branch of a topic (grammar / literature) comes from the source site;
+// the smaller groups below are ours, matched by the topic's name. A topic no rule knows stays visible as "অন্যান্য".
+const BANGLA_GRAMMAR_GROUPS = [
+  ["শব্দার্থ", /প্রতিশব্দ|সমার্থক|বিপরীত|বাগধারা|অর্থ|এক কথায়|প্রবাদ|পারিভাষিক/],
+  ["বানান ও পরিভাষা", /বানান|পরিভাষা|অপপ্রয়োগ/],
+  ["সন্ধি", /সন্ধি/],
+  ["সমাস", /সমাস|তৎপুরুষ|দ্বন্দ্ব|কর্মধারয়|বহুব্রীহি|দ্বিগু|অব্যয়ীভাব/],
+  ["ধ্বনি ও বর্ণ", /ধ্বনি|বর্ণ|ণত্ব|ণ-ত্ব|স্বরসঙ্গতি/],
+  ["শব্দ গঠন", /উপসর্গ|প্রত্যয়|দ্বিরুক্তি|শব্দ/],
+  ["বাক্য", /বাক্য/],
+  ["পদ ও কাল", /বিশেষ্য|বিশেষণ|সর্বনাম|ক্রিয়া|অব্যয়|কাল|পদ/]
 ];
+const BANGLA_LITERATURE_GROUPS = [
+  ["প্রাচীন যুগ", /চর্যাপদ|প্রাচীন যুগ/],
+  ["লোকসাহিত্য", /গীতিকা|বাউল|লালন|লোক/],
+  ["মধ্যযুগ", /মধ্যযুগ|অন্ধকার|শ্রীকৃষ্ণকীর্তন|মঙ্গল|প্রণয়|পুঁথি|আলাওল|সৈয়দ সুলতান|জীবনী সাহিত্য|বৈষ্ণব|পদাবলী/],
+  ["বিবিধ", /উপাধি|গ্রন্থ|বাজেয়াপ্ত|একাডেমি|পত্রিকা/],
+  ["আধুনিক যুগ", /./]
+];
+const ENGLISH_BRANCHES = { grammar: "Grammar", vocabulary: "Vocabulary", literature: "Literature" };
 
-async function openEnglishParts(subjectId, subjectName) {
-  const ids = [subjectId, subjectId === "english_1" ? "english_2" : ""].filter(Boolean);
-  showToast("প্রশ্ন আনা হচ্ছে...", "info");
-  await cloud.bank.sample(ids, 200);
-  const loaded = getBankQuestions(ids);
-  const count = (part) => (part === "all" ? loaded.length : loaded.filter(q => q.part === part).length);
+// Rows of cloud.bank.topics() -> a tree: [{ name, total, keys, children }]
+function topicTree(rows, english) {
+  const root = [];
+  const add = (list, name, row) => {
+    let node = list.find(n => n.name === name);
+    if (!node) list.push(node = { name, total: 0, keys: [], children: [] });
+    node.total += row.total;
+    node.keys.push(row.topic_key);
+    return node;
+  };
+  rows.forEach(row => {
+    if (!row.topic_key) return add(root, "অন্যান্য", row);
+    let branch, group = "";
+    if (english) {
+      branch = ENGLISH_BRANCHES[cloud.bank.englishPart(row.name, "")];
+    } else {
+      const parent = row.path[1] || "";
+      // only Bangla is split in two; other subjects list their topics straight away
+      branch = /ব্যাকরণ|ভাষা/.test(parent) ? "ব্যাকরণ" : /সাহিত্য/.test(parent) ? "সাহিত্য" : "";
+      if (!branch) return add(root, row.name, row);
+      const rules = branch === "ব্যাকরণ" ? BANGLA_GRAMMAR_GROUPS : branch === "সাহিত্য" ? BANGLA_LITERATURE_GROUPS : null;
+      if (rules) group = (rules.find(([, pattern]) => pattern.test(row.name)) || ["অন্যান্য"])[0];
+    }
+    const top = add(root, branch, row);
+    add(group ? add(top.children, group, row).children : top.children, row.name, row);
+  });
+  const order = ["ব্যাকরণ", "সাহিত্য", "Grammar", "Vocabulary", "Literature", "প্রাচীন যুগ", "মধ্যযুগ", "আধুনিক যুগ", "লোকসাহিত্য"];
+  const rank = (name) => (name === "অন্যান্য" ? 99 : order.includes(name) ? order.indexOf(name) : 50);
+  const sort = (list) => list.sort((a, b) => rank(a.name) - rank(b.name) || b.total - a.total).forEach(n => sort(n.children));
+  sort(root);
+  // a level with a single choice is skipped
+  let top = root;
+  while (top.length === 1 && top[0].children.length) top = top[0].children;
+  return top;
+}
 
+function openTopicSheet(subjectId, subjectName, tree) {
+  const escape = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const total = cloud.bank.totals([subjectId]).total;
+  const trail = [];  // the nodes opened so far
   const sheet = document.createElement("div");
   sheet.className = "modal-backdrop";
-  sheet.innerHTML = `
-    <div class="modal-card unit-sheet" role="dialog" aria-modal="true" aria-label="ইংরেজির ভাগ">
-      <div class="sheet-grabber" aria-hidden="true"></div>
-      <div class="modal-header">
-        <div><h3 class="modal-title">ইংরেজি</h3><p class="modal-subtitle">কোন অংশ অনুশীলন করবেন?</p></div>
-        <button class="modal-close-btn" data-close aria-label="বন্ধ করুন">✕</button>
-      </div>
-      <div class="targets-list unit-list">${ENGLISH_PARTS.map(([part, title, desc, ico]) => `
-        <button type="button" class="unit-option" data-part="${part}">
-          <span class="unit-option-icon">${icon(ico, 22)}</span>
-          <span class="unit-option-text"><strong>${title}</strong><small>${desc} • ${count(part) ? `${toBnNum(count(part))}টি প্রশ্ন` : "শীঘ্রই"}</small></span>
-        </button>`).join("")}
-      </div>
-    </div>`;
+
+  const option = (attr, title, count, ico) => `
+    <button type="button" class="unit-option" ${attr}>
+      <span class="unit-option-icon">${icon(ico, 22)}</span>
+      <span class="unit-option-text"><strong>${escape(title)}</strong><small>${toBnNum(count)}টি প্রশ্ন</small></span>
+    </button>`;
+
+  function draw() {
+    const node = trail[trail.length - 1];
+    const list = node ? node.children : tree;
+    sheet.innerHTML = `
+      <div class="modal-card unit-sheet" role="dialog" aria-modal="true" aria-label="টপিক বাছাই">
+        <div class="sheet-grabber" aria-hidden="true"></div>
+        <div class="modal-header">
+          <div><h3 class="modal-title">${escape(node ? node.name : subjectName)}</h3>
+            <p class="modal-subtitle">${escape([subjectName, ...trail.slice(0, -1).map(n => n.name)].join(" › "))}${node ? "" : " • কোন অংশ অনুশীলন করবেন?"}</p></div>
+          <button class="modal-close-btn" data-close aria-label="বন্ধ করুন">✕</button>
+        </div>
+        <div class="targets-list unit-list" style="max-height:60vh;overflow-y:auto">
+          ${trail.length ? '<button type="button" class="vuc-back" data-back>← পেছনে</button>' : ""}
+          ${option("data-all", "সব প্রশ্ন", node ? node.total : total, "languages")}
+          ${list.map((n, i) => option(`data-node="${i}"`, n.name, n.total, n.children.length ? "book-open" : "book-text")).join("")}
+        </div>
+      </div>`;
+  }
+
+  async function run(keys, label) {
+    sheet.remove();
+    if (!keys) return startSubjectExam(subjectId, subjectName, true);
+    showToast("প্রশ্ন আনা হচ্ছে...", "info");
+    const ids = [subjectId, { bangla_1: "bangla_2", english_1: "english_2" }[subjectId]].filter(Boolean);
+    const picked = await cloud.bank.topicSample(ids, keys, 30);
+    if (!picked.length) return showToast("এই টপিকের প্রশ্ন আনা যায়নি", "info");
+    currentQuestions = picked;
+    document.getElementById("exam-category-badge").textContent = `${subjectName} • ${label}`;
+    currentExamMode = "subject";
+    startExamSession(15 * 60);
+  }
+
   sheet.addEventListener("click", (e) => {
     if (e.target === sheet || e.target.closest("[data-close]")) return sheet.remove();
-    const part = e.target.closest("[data-part]")?.dataset.part;
-    if (!part) return;
-    if (!count(part)) return showToast("এই অংশের প্রশ্ন শীঘ্রই যোগ হবে", "info");
-    sheet.remove();
-    startSubjectExam(subjectId, part === "all" ? subjectName : `${subjectName} • ${ENGLISH_PARTS.find(p => p[0] === part)[1]}`, part);
+    if (e.target.closest("[data-back]")) { trail.pop(); return draw(); }
+    const node = trail[trail.length - 1];
+    if (e.target.closest("[data-all]")) return run(node?.keys, node?.name);
+    const picked = e.target.closest("[data-node]");
+    if (!picked) return;
+    const next = (node ? node.children : tree)[Number(picked.dataset.node)];
+    if (!next.children.length) return run(next.keys, next.name);
+    trail.push(next);
+    draw();
   });
+  draw();
   document.body.appendChild(sheet);
 }
 
-async function startSubjectExam(subjectId, subjectName, part) {
-  if (!part && /^english_/.test(subjectId) && FEATURES.questionBank && cloud.bank.totals([subjectId]).total) {
-    return openEnglishParts(subjectId, subjectName);
-  }
+async function startSubjectExam(subjectId, subjectName, everything) {
   const ids = [subjectId, { bangla_1: "bangla_2", english_1: "english_2" }[subjectId]].filter(Boolean);
+  if (!everything && FEATURES.questionBank && cloud.bank.totals(ids).total) {
+    showToast("টপিক আনা হচ্ছে...", "info");
+    const tree = topicTree(await cloud.bank.topics(ids), /^english_/.test(subjectId));
+    if (tree.some(n => n.name !== "অন্যান্য")) return openTopicSheet(subjectId, subjectName, tree);
+  }
   let filtered = ALL_SAMPLE_QUESTIONS.filter(q => ids.includes(q.subjectId));
   if (FEATURES.questionBank) {
     showToast("প্রশ্ন আনা হচ্ছে...", "info");
-    await cloud.bank.sample(ids, part ? 200 : 40);
-    let fromBank = getBankQuestions(ids);
-    if (part && part !== "all") {  // built-in sample questions have no part
-      fromBank = fromBank.filter(q => q.part === part);
-      filtered = [];
-    }
-    filtered = [...filtered, ...fromBank.sort(() => Math.random() - 0.5).slice(0, 30)];
+    await cloud.bank.sample(ids, 40);
+    filtered = [...filtered, ...getBankQuestions(ids).sort(() => Math.random() - 0.5).slice(0, 30)];
   }
   if (filtered.length === 0) {
     if (FEATURES.accounts && cloud.bank.totals(ids).locked > 0) {

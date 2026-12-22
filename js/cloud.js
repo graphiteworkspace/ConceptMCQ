@@ -294,6 +294,30 @@ const cloud = (() => {
       converted = null;
     }
 
+    const toQuestion = (r, subjectId) => ({
+      id: "qb_" + r.id, bank: true, subjectId,
+      category: `${BANK_LABELS[r.subject] || r.subject} • প্রশ্নব্যাংক`,
+      question: safeHtml(r.question), options: (r.options || []).map(safeHtml), correctIndex: r.correct_index,
+      explanation: safeHtml(r.explanation)
+    });
+
+    // Topics of these app subjects in the current mode: [{ topic_key, name, path, total }]
+    async function topics(ids) {
+      const c = FEATURES.questionBank && await client();
+      if (!c) return [];
+      const { data, error } = await c.rpc("qbank_topic_list", { p_subjects: dbSubjectsFor(ids), p_exam_types: MODE_EXAMS[mode()] });
+      if (error) console.warn("Question bank:", error.message);
+      return (data || []).map(r => ({ ...r, total: Number(r.total) }));
+    }
+
+    async function topicSample(ids, keys, limit = 30) {
+      const c = await client();
+      if (!c) return [];
+      const { data, error } = await c.rpc("qbank_topic_sample", { p_subjects: dbSubjectsFor(ids), p_exam_types: MODE_EXAMS[mode()], p_topics: keys, p_limit: limit });
+      if (error) console.warn("Question bank:", error.message);
+      return (data || []).map(r => toQuestion(r, ids[0]));
+    }
+
     // The loaded questions, shaped for the exam screen, for the unit the student is in
     function questions(unitIds) {
       const mine = rows[mode()];
@@ -304,13 +328,7 @@ const cloud = (() => {
         mine.forEach(r => {
           const subjectId = unitIds.find(id => (BANK_SUBJECTS[id] || []).includes(r.subject));
           if (!subjectId) return;
-          out.push({
-            id: "qb_" + r.id, bank: true, subjectId,
-            category: `${BANK_LABELS[r.subject] || r.subject} • প্রশ্নব্যাংক`,
-            part: r.subject === "english" ? englishPart(r.topic, r.question) : "",
-            question: safeHtml(r.question), options: (r.options || []).map(safeHtml), correctIndex: r.correct_index,
-            explanation: safeHtml(r.explanation)
-          });
+          out.push(toQuestion(r, subjectId));
         });
         converted = { memo, list: out };
       }
@@ -318,7 +336,7 @@ const cloud = (() => {
     }
 
     function reset() { rows = { admission: new Map(), job: new Map() }; sampled.clear(); converted = null; }
-    return { loadCounts, totals, sample, questions, reset, get ready() { return !!counts; } };
+    return { loadCounts, totals, sample, topics, topicSample, englishPart, questions, reset, get ready() { return !!counts; } };
   })();
 
   // ---------- Packages and payments ----------
