@@ -1278,65 +1278,99 @@ function topicTree(rows, english) {
   return top;
 }
 
-function openTopicSheet(subjectId, subjectName, tree) {
-  const escape = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const total = cloud.bank.totals([subjectId]).total;
-  const trail = [];  // the nodes opened so far
-  const sheet = document.createElement("div");
-  sheet.className = "modal-backdrop";
+// The topic chooser is a page of its own: /topics/<subject>[/<branch>[/<group>]]
+const topicPages = {};  // "<track>:<subject>" -> { name, tree }
+const topicKey = (subjectId) => `${access.getTrack()}:${subjectId}`;
+const subjectIdsOf = (subjectId) => [subjectId, { bangla_1: "bangla_2", english_1: "english_2" }[subjectId]].filter(Boolean);
 
-  const option = (attr, title, count, ico) => `
-    <button type="button" class="unit-option" ${attr}>
-      <span class="unit-option-icon">${icon(ico, 22)}</span>
-      <span class="unit-option-text"><strong>${escape(title)}</strong><small>${toBnNum(count)}টি প্রশ্ন</small></span>
-    </button>`;
+function openTopicPage(subjectId, subjectName, tree) {
+  topicPages[topicKey(subjectId)] = { name: subjectName, tree };
+  sessionStorage.setItem(`conceptmcq_topic_name_${subjectId}`, subjectName);
+  navigateTo(`/topics/${subjectId}`);
+}
 
-  function draw() {
-    const node = trail[trail.length - 1];
-    const list = node ? node.children : tree;
-    sheet.innerHTML = `
-      <div class="modal-card unit-sheet" role="dialog" aria-modal="true" aria-label="টপিক বাছাই">
-        <div class="sheet-grabber" aria-hidden="true"></div>
-        <div class="modal-header">
-          <div><h3 class="modal-title">${escape(node ? node.name : subjectName)}</h3>
-            <p class="modal-subtitle">${escape([subjectName, ...trail.slice(0, -1).map(n => n.name)].join(" › "))}${node ? "" : " • কোন অংশ অনুশীলন করবেন?"}</p></div>
-          <button class="modal-close-btn" data-close aria-label="বন্ধ করুন">✕</button>
-        </div>
-        <div class="targets-list unit-list" style="max-height:60vh;overflow-y:auto">
-          ${trail.length ? '<button type="button" class="vuc-back" data-back>← পেছনে</button>' : ""}
-          ${option("data-all", "সব প্রশ্ন", node ? node.total : total, "languages")}
-          ${list.map((n, i) => option(`data-node="${i}"`, n.name, n.total, n.children.length ? "book-open" : "book-text")).join("")}
-        </div>
-      </div>`;
+// Returns true when the path is a topic page
+function renderTopicRoute(path) {
+  const match = /^\/topics\/([a-z0-9_]+)((?:\/\d+)*)$/.exec(path);
+  if (!match) return false;
+  let view = document.getElementById("topics-view");
+  if (!view) {
+    view = document.createElement("div");
+    view.id = "topics-view";
+    view.className = "hidden";
+    document.querySelector("main").appendChild(view);
   }
+  const [, subjectId, rest] = match;
+  const page = topicPages[topicKey(subjectId)];
+  if (page) {
+    drawTopicPage(view, subjectId, page, rest.split("/").filter(Boolean).map(Number));
+    return true;
+  }
+  // opened by address or reloaded: fetch the topics again
+  view.innerHTML = '<p class="qb-empty">লোড হচ্ছে…</p>';
+  view.onclick = null;
+  cloud.bank.loadCounts()
+    .then(() => cloud.bank.topics(subjectIdsOf(subjectId)))
+    .then((rows) => {
+      if (!rows.length) return navigateTo("/");
+      const name = sessionStorage.getItem(`conceptmcq_topic_name_${subjectId}`) || "বিষয়ভিত্তিক অনুশীলন";
+      topicPages[topicKey(subjectId)] = { name, tree: topicTree(rows, /^english_/.test(subjectId)) };
+      if (location.pathname === BASE_PATH + path) renderTopicRoute(path);
+    })
+    .catch(() => navigateTo("/"));
+  return true;
+}
+
+function drawTopicPage(view, subjectId, page, steps) {
+  const escape = (s) => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const trail = [];  // the nodes opened so far
+  let list = page.tree;
+  for (const step of steps) {
+    const node = list[step];
+    if (!node) break;
+    trail.push(node);
+    list = node.children;
+  }
+  const node = trail[trail.length - 1];
+  const route = (depth) => ["/topics", subjectId, ...steps.slice(0, depth)].join("/");
+  const total = node ? node.total : cloud.bank.totals([subjectId]).total;
+
+  const row = (attr, title, count) =>
+    `<button type="button" class="qb-set" ${attr}><span><strong>${escape(title)}</strong></span><em>${toBnNum(count)}টি প্রশ্ন ›</em></button>`;
+
+  view.innerHTML = `
+    <button type="button" class="vuc-back" data-route="${trail.length ? route(trail.length - 1) : "/"}">← ${trail.length ? "পেছনে" : "হোম"}</button>
+    <h1 class="qb-title">${escape(node ? node.name : page.name)}
+      <small>${escape(node ? [page.name, ...trail.slice(0, -1).map(n => n.name)].join(" › ") : "কোন অংশ অনুশীলন করবেন?")}</small></h1>
+    <div class="qb-list">
+      ${row("data-all", "সব প্রশ্ন", total)}
+      ${list.map((n, i) => row(`data-node="${i}"`, n.name, n.total)).join("")}
+    </div>`;
 
   async function run(keys, label) {
-    sheet.remove();
-    if (!keys) return startSubjectExam(subjectId, subjectName, true);
-    showToast("প্রশ্ন আনা হচ্ছে...", "info");
-    const ids = [subjectId, { bangla_1: "bangla_2", english_1: "english_2" }[subjectId]].filter(Boolean);
-    const picked = await cloud.bank.topicSample(ids, keys, 30);
-    if (!picked.length) return showToast("এই টপিকের প্রশ্ন আনা যায়নি", "info");
+    let picked = null;
+    if (keys) {
+      showToast("প্রশ্ন আনা হচ্ছে...", "info");
+      picked = await cloud.bank.topicSample(subjectIdsOf(subjectId), keys, 30);
+      if (!picked.length) return showToast("এই টপিকের প্রশ্ন আনা যায়নি", "info");
+    }
+    navigateTo("/");  // the exam screen takes the place of the home page; "back" returns here
+    if (!picked) return startSubjectExam(subjectId, page.name, true);
     currentQuestions = picked;
-    document.getElementById("exam-category-badge").textContent = `${subjectName} • ${label}`;
+    document.getElementById("exam-category-badge").textContent = `${page.name} • ${label}`;
     currentExamMode = "subject";
     startExamSession(15 * 60);
   }
 
-  sheet.addEventListener("click", (e) => {
-    if (e.target === sheet || e.target.closest("[data-close]")) return sheet.remove();
-    if (e.target.closest("[data-back]")) { trail.pop(); return draw(); }
-    const node = trail[trail.length - 1];
+  view.onclick = (e) => {
     if (e.target.closest("[data-all]")) return run(node?.keys, node?.name);
     const picked = e.target.closest("[data-node]");
     if (!picked) return;
-    const next = (node ? node.children : tree)[Number(picked.dataset.node)];
+    const index = Number(picked.dataset.node);
+    const next = list[index];
     if (!next.children.length) return run(next.keys, next.name);
-    trail.push(next);
-    draw();
-  });
-  draw();
-  document.body.appendChild(sheet);
+    navigateTo(`${route(trail.length)}/${index}`);
+  };
 }
 
 async function startSubjectExam(subjectId, subjectName, everything) {
@@ -1344,7 +1378,7 @@ async function startSubjectExam(subjectId, subjectName, everything) {
   if (!everything && FEATURES.questionBank && cloud.bank.totals(ids).total) {
     showToast("টপিক আনা হচ্ছে...", "info");
     const tree = topicTree(await cloud.bank.topics(ids), /^english_/.test(subjectId));
-    if (tree.some(n => n.name !== "অন্যান্য")) return openTopicSheet(subjectId, subjectName, tree);
+    if (tree.some(n => n.name !== "অন্যান্য")) return openTopicPage(subjectId, subjectName, tree);
   }
   let filtered = ALL_SAMPLE_QUESTIONS.filter(q => ids.includes(q.subjectId));
   if (FEATURES.questionBank) {
@@ -2364,7 +2398,8 @@ function showPage(viewId) {
     "vocab-practice-view",
     "member-view",
     "ws-view",
-    "qbank-view"
+    "qbank-view",
+    "topics-view"
   ];
 
   views.forEach(id => {
@@ -2379,7 +2414,7 @@ function showPage(viewId) {
   });
 
   // Focused full-screen compact mode across ALL Vocabulary views (keeps Banglalink Home untouched)
-  const vocabViews = ["vocab-home-view", "vocab-units-view", "vocab-unit-view", "vocab-practice-view", "ws-view", "qbank-view"];
+  const vocabViews = ["vocab-home-view", "vocab-units-view", "vocab-unit-view", "vocab-practice-view", "ws-view", "qbank-view", "topics-view"];
   const isFocusedVocab = vocabViews.includes(viewId);
   const telcoHeader = document.querySelector(".header.telco-header");
   const mobileDock = document.getElementById("mobile-dock");
@@ -2409,6 +2444,12 @@ function handleRoute(pathname) {
     renderProfilePage();
     showPage("profile-view");
     setActiveDockItem("dock-profile-btn");
+    return;
+  }
+
+  // Topic chooser of subject practice
+  if (renderTopicRoute(cleanPath)) {
+    showPage("topics-view");
     return;
   }
 
