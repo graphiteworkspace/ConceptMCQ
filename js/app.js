@@ -62,7 +62,7 @@ function icon(name, size = 20) {
 }
 
 const SUBJECT_ICONS = {
-  psychology: "brain",
+  psychology: "brain", statistics: "sigma", geography: "map", economics: "landmark",
   physics: "atom", chemistry: "flask-conical", higher_math: "sigma", biology: "dna",
   bangla_1: "book-text", english_1: "languages", bd_world: "map", vocabulary: "book-a",
   accounting: "calculator", intl_affairs: "globe", current_affairs: "newspaper", finance: "landmark", marketing: "megaphone", general_knowledge: "brain", business_org: "briefcase", english_2: "languages"
@@ -98,6 +98,9 @@ const TARGET_CONFIGS = {
         { id: "intl_affairs", name: "আন্তর্জাতিক", pastel: "pastel-blue" },
         { id: "current_affairs", name: "সাম্প্রতিক", pastel: "pastel-blue" },
         { id: "psychology", name: "মনোবিজ্ঞান", pastel: "pastel-blue" },
+        { id: "economics", name: "অর্থনীতি", pastel: "pastel-blue" },
+        { id: "geography", name: "ভূগোল", pastel: "pastel-blue" },
+        { id: "statistics", name: "পরিসংখ্যান", pastel: "pastel-blue" },
         { id: "vocabulary", name: "Vocabulary", pastel: "pastel-blue" }
       ],
       c_unit: [
