@@ -7,6 +7,7 @@ const ASSETS_TO_CACHE = [
   './css/profile.css?v=0.23.1',
   './css/header.css?v=0.23.1',
   './js/config.js?v=0.23.1',
+  './js/back.js?v=0.23.1',
   './js/vocab-questions.js?v=0.23.1',
   './js/app.js?v=0.23.1',
   './js/picker.js?v=0.23.1',
