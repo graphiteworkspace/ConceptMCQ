@@ -206,7 +206,7 @@ def write_tables(store, built):
     for qid, item in built.items():
         row = store[qid]
         questions.append({"source_key": item["id"], "question": item["q"], "options": json.dumps(item["o"], ensure_ascii=False), "correct_index": item["a"],
-                          "explanation": item["e"], "subject": subject_code(row.get("subject")), "sub_subject": "", "chapter": "", "topic": row.get("topic", ""),
+                          "explanation": item["e"], "subject": row.get("subject_code") or subject_code(row.get("subject")), "sub_subject": "", "chapter": "", "topic": row.get("topic", ""),
                           "exam_type": exam_type(row), "access": "premium", "images": json.dumps(item["images"]), "verified": "false",
                           "quality_flag": "ai_explanation" if item["ai"] else "", "source": "sattacademy"})
         own_exams, own_topics, linked = tags_of(row)
@@ -307,6 +307,10 @@ def main(files):
             built[qid] = item
         else:
             skipped.append((qid, why))
+    # subjects corrected by hand (the source files every general knowledge question under one name)
+    for qid, code in read_json(os.path.join(SIDE, "subject_overrides.json"), {}).items():
+        if qid in store:
+            store[qid]["subject_code"] = code
     totals = write_tables(store, built)
     write_app(store, built)
 
