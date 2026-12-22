@@ -1293,7 +1293,7 @@ function topicTree(rows, subjectId) {
       const parent = row.path[1] || "";
       // only Bangla is split in two; other subjects list their topics straight away
       branch = /ব্যাকরণ|ভাষা/.test(parent) ? "ব্যাকরণ" : /সাহিত্য/.test(parent) ? "সাহিত্য" : "";
-      if (!branch) return add(root, row.name, row);
+      if (!branch) return add(root, /bangla/.test(subjectId) ? "অন্যান্য" : row.name, row);
       const rules = branch === "ব্যাকরণ" ? BANGLA_GRAMMAR_GROUPS : branch === "সাহিত্য" ? BANGLA_LITERATURE_GROUPS : null;
       if (rules) group = (rules.find(([, pattern]) => pattern.test(row.name)) || ["অন্যান্য"])[0];
     }
@@ -1364,7 +1364,11 @@ function drawTopicPage(view, subjectId, page, steps) {
     list = node.children;
   }
   const node = trail[trail.length - 1];
-  if (subjectId === "general_science" && steps.length && page.tree[steps[0]]) return drawParts(view, subjectId, page, steps);
+  if (!/math/.test(subjectId)) {
+    const branched = page.tree.some(n => n.children.length);
+    if (!branched) return drawSubjectParts(view, subjectId, page, ALL_BRANCH, steps[1]);
+    if (steps.length) return drawSubjectParts(view, subjectId, page, steps[0], steps[1]);
+  }
   const route = (depth) => ["/topics", subjectId, ...steps.slice(0, depth)].join("/");
   const total = node ? node.total : cloud.bank.totals([subjectId]).total;
 
@@ -1396,12 +1400,12 @@ function drawTopicPage(view, subjectId, page, steps) {
   }
 
   view.onclick = (e) => {
-    if (e.target.closest("[data-all]")) return run(node?.keys, node?.name);
+    if (e.target.closest("[data-all]")) return /math/.test(subjectId) ? run(node?.keys, node?.name) : navigateTo(`/topics/${subjectId}/${ALL_BRANCH}`);
     const picked = e.target.closest("[data-node]");
     if (!picked) return;
     const index = Number(picked.dataset.node);
     const next = list[index];
-    if (!next.children.length && subjectId !== "general_science") return run(next.keys, next.name);
+    if (!next.children.length && /math/.test(subjectId)) return run(next.keys, next.name);
     navigateTo(`${route(trail.length)}/${index}`);
   };
 }
@@ -1424,35 +1428,56 @@ function markPartAnswer(id, right) {
   writeIds("conceptmcq_part_wrong", wrong);
 }
 
-async function drawParts(view, subjectId, page, steps) {
-  const [branchStep, partStep] = steps;
-  const branch = page.tree[branchStep];
+const ALL_BRANCH = 99;  // the route step for a whole subject
+
+// The parts of a subject, or of one of its branches
+async function drawSubjectParts(view, subjectId, page, branchStep, partStep) {
+  const branch = page.tree[branchStep];  // undefined: the whole subject
+  const branched = page.tree.some(n => n.children.length);
+  const name = branch ? branch.name : page.name;
   const path = location.pathname;
-  const back = partStep === undefined ? `/topics/${subjectId}` : `/topics/${subjectId}/${branchStep}`;
-  const header = (title, sub) => `
-    <button type="button" class="vuc-back" data-route="${back}">← পেছনে</button>
-    <h1 class="qb-title">${title}<small>${sub}</small></h1>`;
-  const fail = () => { view.innerHTML = header(branch.name, page.name) + '<p class="qb-empty">প্রশ্ন আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</p>'; };
+  const list = branched ? `/topics/${subjectId}/${branchStep}` : `/topics/${subjectId}`;
+  const header = `<button type="button" class="vuc-back" data-route="${branched ? `/topics/${subjectId}` : "/"}">← ${branched ? "পেছনে" : "হোম"}</button><h1 class="qb-title">${name}</h1>`;
 
   view.onclick = null;
   const key = topicKey(subjectId);
   if (!partIndex[key]) {
-    view.innerHTML = header(branch.name, page.name) + '<p class="qb-empty">লোড হচ্ছে…</p>';
+    view.innerHTML = header + '<p class="qb-empty">লোড হচ্ছে…</p>';
     const rows = await cloud.bank.index(subjectIdsOf(subjectId));
     if (location.pathname !== path) return;
-    if (!rows.length) return fail();
+    if (!rows.length) return void (view.innerHTML = header + PARTS_FAILED);
     partIndex[key] = rows;
   }
-  const keys = new Set(branch.keys);
-  const ids = partIndex[key].filter(q => q.topics.length ? q.topics.some(t => keys.has(t)) : keys.has("")).map(q => q.id);
+  const keys = branch && new Set(branch.keys);
+  const ids = partIndex[key].filter(q => !keys || (q.topics.length ? q.topics.some(t => keys.has(t)) : keys.has(""))).map(q => q.id);
+  drawParts(view, {
+    ids, partStep, name,
+    load: (part) => cloud.bank.byIds(subjectIdsOf(subjectId), part),
+    sub: branch && branched ? page.name : "বিষয়ভিত্তিক অনুশীলন",
+    back: branched ? `/topics/${subjectId}` : "/",
+    listRoute: list,
+    partRoute: (i) => `/topics/${subjectId}/${branch ? branchStep : ALL_BRANCH}/${i}`
+  });
+}
+
+const PARTS_FAILED = '<p class="qb-empty">প্রশ্ন আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।</p>';
+
+// Part cards, or one part's reading page (subject practice only; the question bank has its own pages)
+// set: { ids, partStep, name, sub, back, listRoute, partRoute(i), load(ids) }
+async function drawParts(view, set) {
+  const { ids, partStep, name } = set;
+  const path = location.pathname;
+  const header = (title, sub, back) => `
+    <button type="button" class="vuc-back" data-route="${back}">← ${back === "/" ? "হোম" : "পেছনে"}</button>
+    <h1 class="qb-title">${title}<small>${sub}</small></h1>`;
   const count = Math.ceil(ids.length / PART_SIZE);
   const seen = readIds("conceptmcq_part_seen"), wrong = readIds("conceptmcq_part_wrong");
 
   if (partStep === undefined || partStep >= count) {
-    view.innerHTML = header(branch.name, page.name) + Array.from({ length: count }, (_, i) => {
+    view.innerHTML = header(name, set.sub, set.back) + Array.from({ length: count }, (_, i) => {
       const part = ids.slice(i * PART_SIZE, (i + 1) * PART_SIZE);
       const done = part.filter(id => seen.has(`qb_${id}`)).length, bad = part.filter(id => wrong.has(`qb_${id}`)).length;  // answers are kept under the app id
-      const button = (go, name, label) => `<button type="button" class="pt-${go}" data-part="${i}" data-go="${go}">${icon(name, 18)}<span>${label}</span></button>`;
+      const button = (go, mark, label) => `<button type="button" class="pt-${go}" data-part="${i}" data-go="${go}">${icon(mark, 18)}<span>${label}</span></button>`;
       return `<div class="pt-card">
         <div class="pt-head"><strong>পর্ব ${partName(i)}</strong><span>প্রশ্ন ${toBnNum(i * PART_SIZE + 1)}–${toBnNum(i * PART_SIZE + part.length)} • ${toBnNum(done)}টি শেষ</span></div>
         <div class="pt-actions">${button("read", "book-open", "পাঠ")}${button("exam", "timer", "যাচাই")}${button("mistakes", "rotate-ccw", `শুধরাই ${toBnNum(bad)}`)}</div>
@@ -1464,20 +1489,21 @@ async function drawParts(view, subjectId, page, steps) {
       const index = Number(picked.dataset.part);
       if (picked.dataset.go === "exam") {
         const part = ids.slice(index * PART_SIZE, (index + 1) * PART_SIZE);
-        return openPartExam(view, subjectId, `${branch.name} • পর্ব ${partName(index)}`, part);
+        return openPartExam(view, `${name} • পর্ব ${partName(index)}`, part, set.load);
       }
       partMode = picked.dataset.go;
-      navigateTo(`/topics/${subjectId}/${branchStep}/${index}`);
+      navigateTo(set.partRoute(index));
     };
     return;
   }
 
   const partIds = ids.slice(partStep * PART_SIZE, (partStep + 1) * PART_SIZE);
-  const title = `পর্ব ${partName(partStep)}`, sub = `${page.name} › ${branch.name}`;
-  view.innerHTML = header(title, sub) + '<p class="qb-empty">লোড হচ্ছে…</p>';
-  const questions = await cloud.bank.byIds(subjectIdsOf(subjectId), partIds);
+  const title = `পর্ব ${partName(partStep)}`, sub = `${set.sub} › ${name}`;
+  view.onclick = null;
+  view.innerHTML = header(title, sub, set.listRoute) + '<p class="qb-empty">লোড হচ্ছে…</p>';
+  const questions = await set.load(partIds);
   if (location.pathname !== path) return;
-  if (!questions.length) return fail();
+  if (!questions.length) return void (view.innerHTML = header(title, sub, set.listRoute) + PARTS_FAILED);
 
   const mode = partMode === "mistakes" ? "mistakes" : "read";
   const wrongNow = readIds("conceptmcq_part_wrong");
@@ -1503,7 +1529,7 @@ async function drawParts(view, subjectId, page, steps) {
 
   function draw() {
     watcher.disconnect();
-    view.innerHTML = header(mode === "mistakes" ? `${title} • শুধরাই` : title, `${sub} • ${toBnNum(list.length)}টি প্রশ্ন`) +
+    view.innerHTML = header(mode === "mistakes" ? `${title} • শুধরাই` : title, `${sub} • ${toBnNum(list.length)}টি প্রশ্ন`, set.listRoute) +
       `<div class="pt-page">${list.length ? list.map(card).join("") : '<p class="qb-empty">চমৎকার! এই পর্বে শুধরানোর কিছু নেই।</p>'}</div>`;
     view.querySelectorAll(".pt-q").forEach(el => watcher.observe(el));
     renderMath();
@@ -1519,7 +1545,7 @@ async function drawParts(view, subjectId, page, steps) {
 }
 
 // The exam of a part is set up in a sheet that rises over the part list
-function openPartExam(view, subjectId, label, partIds) {
+function openPartExam(view, label, partIds, load) {
   const wrong = readIds("conceptmcq_part_wrong");
   const pools = { all: partIds, wrong: partIds.filter(id => wrong.has(`qb_${id}`)) };
   let pool = "all", count = Math.min(20, partIds.length), minutes = 0, ownTime = false;
@@ -1559,7 +1585,7 @@ function openPartExam(view, subjectId, label, partIds) {
     else {
       button.disabled = true;
       const chosen = [...pools[pool]].sort(() => Math.random() - 0.5).slice(0, count);
-      const questions = await cloud.bank.byIds(subjectIdsOf(subjectId), chosen);
+      const questions = await load(chosen);
       if (!sheet.isConnected) return;  // the user left while the questions were loading
       if (!questions.length) { button.disabled = false; return showToast("প্রশ্ন আনা যায়নি", "info"); }
       sheet.remove();
@@ -1579,7 +1605,8 @@ async function startSubjectExam(subjectId, subjectName, everything) {
   if (!everything && FEATURES.questionBank && cloud.bank.totals(ids).total) {
     showToast("টপিক আনা হচ্ছে...", "info");
     const tree = topicTree(await cloud.bank.topics(ids), subjectId);
-    if (tree.some(n => n.name !== "অন্যান্য")) return openTopicPage(subjectId, subjectName, tree);
+    // with bank questions every subject is studied in parts; math keeps its topic list
+    if (/math/.test(subjectId) ? tree.some(n => n.name !== "অন্যান্য") : tree.length) return openTopicPage(subjectId, subjectName, tree);
   }
   let filtered = ALL_SAMPLE_QUESTIONS.filter(q => ids.includes(q.subjectId));
   if (FEATURES.questionBank) {
