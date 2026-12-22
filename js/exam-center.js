@@ -126,7 +126,7 @@ function openExamCenter() {
   // Questions of the question bank arrive a moment later; draw again when they do
   if (FEATURES.questionBank) {
     cloud.bank.loadCounts()
-      .then(() => cloud.bank.sample(getUnitSubjects().map(s => s.id), 40))
+      .then(() => cloud.bank.sample(examSubjects().map(s => s.id), 40))
       .then(() => { refreshQuestionCounts(); if (!examSheet.classList.contains("hidden")) renderExamCenter(); });
   }
   examSheet.classList.remove("hidden");

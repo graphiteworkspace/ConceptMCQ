@@ -174,10 +174,14 @@ const jobDash = (() => {
   const dueClass = (left) => (left === null ? "n" : left <= 1 ? "r" : left <= 7 ? "a" : "n");
   const dueText = (left) => (left === null ? "Open" : left === 0 ? "Today" : `${left}d`);
 
-  const examPoolSize = () => {
+  // Built-in questions of the target plus what the question bank has for the same subjects
+  const samplePool = () => {
     const ids = JOB_SUBJECTS[target()] || [];
-    return ALL_SAMPLE_QUESTIONS.filter(q => ids.includes(q.subjectId) && q.options && q.correctIndex !== undefined).length;
+    return ALL_SAMPLE_QUESTIONS.filter(q => ids.includes(q.subjectId) && q.options && q.correctIndex !== undefined);
   };
+  const jobPool = () => [...samplePool(), ...getBankQuestions(JOB_SUBJECTS[target()] || [])];
+  const examPoolSize = () => samplePool().length +
+    (FEATURES.questionBank ? cloud.bank.totals(JOB_SUBJECTS[target()] || []).total : 0);
 
   function noticesButton() {
     const list = allNotices();
@@ -400,9 +404,9 @@ const jobDash = (() => {
     lower.innerHTML = subjectsCard() + patternCard();
   }
 
-  function dailyQuiz() {
-    const ids = JOB_SUBJECTS[target()] || [];
-    const pool = ALL_SAMPLE_QUESTIONS.filter(q => ids.includes(q.subjectId)).sort(() => Math.random() - 0.5).slice(0, 10);
+  async function dailyQuiz() {
+    if (FEATURES.questionBank) await cloud.bank.sample(JOB_SUBJECTS[target()] || [], 40);
+    const pool = jobPool().sort(() => Math.random() - 0.5).slice(0, 10);
     if (!pool.length) return showToast("এই লক্ষ্যের প্রশ্ন শীঘ্রই যোগ হবে", "info");
     bumpStreak();
     currentQuestions = pool;
@@ -425,7 +429,7 @@ const jobDash = (() => {
     if (!sub) return;
     const id = sub.dataset.jobsub;
     if (!hasSubjectContent(id)) return showToast(`${sub.dataset.name}: প্রশ্ন শীঘ্রই যোগ হবে`, "info");
-    if (SUBJECT_CHAPTERS_MAP[id]) openCustomQuizModal(id);
+    if (SUBJECT_CHAPTERS_MAP[id] && !(FEATURES.questionBank && cloud.bank.totals([id]).total)) openCustomQuizModal(id);
     else startSubjectExam(id, sub.dataset.name);
   };
   root.addEventListener("click", onClick);
@@ -490,10 +494,7 @@ const jobDash = (() => {
   window.jobExam = {
     label: () => `${JOB_TARGET_NAMES[target()]} · চাকরি`,
     subjects: () => (JOB_SUBJECTS[target()] || []).map(id => ({ id, name: JOB_SUBJECT_INFO[id]?.[0] || id })),
-    pool: () => {
-      const ids = JOB_SUBJECTS[target()] || [];
-      return ALL_SAMPLE_QUESTIONS.filter(q => ids.includes(q.subjectId) && q.options && q.correctIndex !== undefined);
-    }
+    pool: jobPool
   };
 
   // Custom quiz: only subjects of this target
