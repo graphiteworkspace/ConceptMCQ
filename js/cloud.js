@@ -8,11 +8,12 @@ const BANK_SUBJECTS = {
   physics: ["physics"], chemistry: ["chemistry"], higher_math: ["math"], biology: ["biology"],
   bangla_1: ["bangla"], bangla_2: ["bangla"], english_1: ["english"], english_2: ["english"],
   bd_world: ["gk_bangladesh"], intl_affairs: ["gk_international"],
-  general_knowledge: ["gk_bangladesh", "gk_international"], ict: ["ict"]
+  general_knowledge: ["gk_bangladesh", "gk_international"], ict: ["ict"],
+  psychology: ["psychology"]
 };
 const BANK_LABELS = {
   physics: "পদার্থ", chemistry: "রসায়ন", math: "গণিত", biology: "জীববিজ্ঞান", bangla: "বাংলা", english: "English",
-  gk_bangladesh: "বাংলাদেশ", gk_international: "আন্তর্জাতিক", ict: "আইসিটি", iq: "আইকিউ"
+  gk_bangladesh: "বাংলাদেশ", gk_international: "আন্তর্জাতিক", ict: "আইসিটি", iq: "আইকিউ", psychology: "মনোবিজ্ঞান"
 };
 const UNIVERSITIES = [
   ["du", "ঢাকা বিশ্ববিদ্যালয়"], ["ru", "রাজশাহী"], ["cu", "চট্টগ্রাম"], ["ju", "জাহাঙ্গীরনগর"],

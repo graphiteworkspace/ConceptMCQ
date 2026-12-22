@@ -22,7 +22,8 @@ DOWNLOADS = os.path.join(os.path.expanduser("~"), "Downloads")
 SUBJECTS = [  # word found in SATT's subject name -> the app's subject code
     ("পদার্থ", "physics"), ("রসায়ন", "chemistry"), ("গণিত", "math"), ("জীব", "biology"), ("উদ্ভিদ", "biology"), ("প্রাণি", "biology"),
     ("বাংলা", "bangla"), ("english", "english"), ("সাধারণ জ্ঞান", "gk_bangladesh"), ("সাধারন জ্ঞান", "gk_bangladesh"), ("তথ্য", "ict"),
-    ("বুদ্ধিমত্তা", "iq"), ("পরিসংখ্যান", "statistics"), ("হিসাব", "accounting"), ("অর্থনীতি", "economics"), ("ভূগোল", "geography"), ("বিজ্ঞান", "general_science"),
+    ("বুদ্ধিমত্তা", "iq"), ("মনোবিজ্ঞান", "psychology"),  # before "বিজ্ঞান", which it contains
+    ("পরিসংখ্যান", "statistics"), ("হিসাব", "accounting"), ("অর্থনীতি", "economics"), ("ভূগোল", "geography"), ("বিজ্ঞান", "general_science"),
 ]
 MEDICAL = {"MAT", "DAT", "Nursing"}
 SHOW_MAT_IN_APP = True  # MAT questions also have their own table (qbank_mat_questions); which sections show is decided in the app
