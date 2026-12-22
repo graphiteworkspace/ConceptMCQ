@@ -62,7 +62,7 @@ function icon(name, size = 20) {
 }
 
 const SUBJECT_ICONS = {
-  psychology: "brain", statistics: "sigma", geography: "map", economics: "landmark",
+  psychology: "brain", statistics: "sigma", geography: "map", economics: "landmark", ict: "atom",
   physics: "atom", chemistry: "flask-conical", higher_math: "sigma", biology: "dna",
   bangla_1: "book-text", english_1: "languages", bd_world: "map", vocabulary: "book-a",
   accounting: "calculator", intl_affairs: "globe", current_affairs: "newspaper", finance: "landmark", marketing: "megaphone", general_knowledge: "brain", business_org: "briefcase", english_2: "languages"
@@ -97,6 +97,7 @@ const TARGET_CONFIGS = {
         { id: "bd_world", name: "বাংলাদেশ", pastel: "pastel-blue" },
         { id: "intl_affairs", name: "আন্তর্জাতিক", pastel: "pastel-blue" },
         { id: "current_affairs", name: "সাম্প্রতিক", pastel: "pastel-blue" },
+        { id: "ict", name: "আইসিটি", pastel: "pastel-blue" },
         { id: "psychology", name: "মনোবিজ্ঞান", pastel: "pastel-blue" },
         { id: "economics", name: "অর্থনীতি", pastel: "pastel-blue" },
         { id: "geography", name: "ভূগোল", pastel: "pastel-blue" },
@@ -1146,8 +1147,8 @@ function renderTargetUI() {
         navigateTo("/vocabulary/units");
       } else if (!hasSubjectContent(subId)) {
         showToast(`${card.dataset.name}: প্রশ্ন শীঘ্রই যোগ হবে`, "info");
-      } else if (SUBJECT_CHAPTERS_MAP[subId]) {
-        openCustomQuizModal(subId);
+      } else if (SUBJECT_CHAPTERS_MAP[subId] && !(FEATURES.questionBank && cloud.bank.totals([subId]).total)) {
+        openCustomQuizModal(subId);  // chapter quizzes use built-in questions only
       } else {
         startSubjectExam(subId, card.dataset.name);
       }
