@@ -1410,7 +1410,7 @@ function drawTopicPage(view, subjectId, page, steps) {
 const PART_SIZE = 50;
 const partName = (i) => toBnNum(String(i + 1).padStart(2, "0"));
 const partIndex = {};  // "<track>:<subject>" -> [{ id, topics }]
-let partMode = "read";  // which button of a part card was pressed: read | exam | mistakes
+let partMode = "read";  // which button of a part card opened the page: read | mistakes
 
 const readIds = (key) => new Set(JSON.parse(localStorage.getItem(key) || "[]"));
 const writeIds = (key, set) => localStorage.setItem(key, JSON.stringify([...set]));
@@ -1461,8 +1461,13 @@ async function drawParts(view, subjectId, page, steps) {
     view.onclick = (e) => {
       const picked = e.target.closest("[data-part]");
       if (!picked) return;
+      const index = Number(picked.dataset.part);
+      if (picked.dataset.go === "exam") {
+        const part = ids.slice(index * PART_SIZE, (index + 1) * PART_SIZE);
+        return openPartExam(view, subjectId, `${branch.name} • পর্ব ${partName(index)}`, part);
+      }
       partMode = picked.dataset.go;
-      navigateTo(`/topics/${subjectId}/${branchStep}/${picked.dataset.part}`);
+      navigateTo(`/topics/${subjectId}/${branchStep}/${index}`);
     };
     return;
   }
@@ -1475,59 +1480,96 @@ async function drawParts(view, subjectId, page, steps) {
   if (!questions.length) return fail();
 
   const mode = partMode === "mistakes" ? "mistakes" : "read";
-  if (partMode === "exam") {
-    partMode = "read";  // coming back from the exam shows the questions, not a new exam
-    navigateTo("/");  // the exam screen takes the place of the home page
-    currentQuestions = [...questions].sort(() => Math.random() - 0.5);
-    document.getElementById("exam-category-badge").textContent = `${branch.name} • ${title}`;
-    currentExamMode = "subject";
-    return startExamSession(questions.length * 36);  // 30 minutes for a full part
-  }
-
-  let showAnswers = false;
-  const picked = new Map();  // answers given on this screen
+  const wrongNow = readIds("conceptmcq_part_wrong");
+  const list = mode === "mistakes" ? questions.filter(q => wrongNow.has(q.id)) : questions;
   const explained = new Set();
-  const atStart = readIds("conceptmcq_part_wrong");  // a corrected question stays on screen until the page is left
-  const list = mode === "mistakes" ? questions.filter(q => atStart.has(q.id)) : questions;
   const labels = ["ক", "খ", "গ", "ঘ", "ঙ"];
 
-  const card = (q) => {
-    const answer = picked.get(q.id), open = answer !== undefined || showAnswers;
-    return `<article class="pt-q">
+  // Reading page: the right answer is already marked, nothing has to be tapped
+  const card = (q) => `<article class="pt-q" data-id="${q.id}">
       <div class="pt-text"><b>${toBnNum(questions.indexOf(q) + 1)}</b><div>${q.question}</div></div>
-      <div class="pt-opts">${q.options.map((text, i) => {
-        const state = open && i === q.correctIndex ? "right" : i === answer ? "wrong" : "";
-        return `<button type="button" class="${state}" data-q="${q.id}" data-o="${i}"><i>${labels[i]})</i><span>${text}</span></button>`;
-      }).join("")}</div>
+      <div class="pt-opts">${q.options.map((text, i) =>
+        `<span class="${i === q.correctIndex ? "right" : ""}"><i>${i === q.correctIndex ? "✓" : `${labels[i]})`}</i><span>${text}</span></span>`).join("")}</div>
       <button type="button" class="pt-more" data-explain="${q.id}">${explained.has(q.id) ? "ব্যাখ্যা গুটিয়ে নিন" : "কেন? ব্যাখ্যা পড়ুন"}</button>
-      ${explained.has(q.id) ? `<div class="pt-explain">${q.doubtful ? "<p><em>উত্তর যাচাই করা হচ্ছে</em></p>" : ""}<p>সঠিক উত্তর: <strong>${labels[q.correctIndex]}) ${q.options[q.correctIndex]}</strong></p>${q.explanation}</div>` : ""}
+      ${explained.has(q.id) ? `<div class="pt-explain">${q.doubtful ? "<p><em>উত্তর যাচাই করা হচ্ছে</em></p>" : ""}${q.explanation}</div>` : ""}
     </article>`;
-  };
+
+  // a question counts as done once it has been on the screen
+  const watcher = new IntersectionObserver((entries) => {
+    const seenNow = readIds("conceptmcq_part_seen");
+    entries.filter(x => x.isIntersecting).forEach(x => { seenNow.add(x.target.dataset.id); watcher.unobserve(x.target); });
+    writeIds("conceptmcq_part_seen", seenNow);
+  }, { threshold: 0.6 });
 
   function draw() {
-    view.innerHTML = header(mode === "mistakes" ? `${title} • শুধরাই` : title, `${sub} • ${toBnNum(list.length)}টি প্রশ্ন`) + `
-      <button type="button" class="pt-toggle ${showAnswers ? "on" : ""}" data-toggle>${showAnswers ? "উত্তর খোলা" : "উত্তর ঢাকা"}</button>
-      <div class="pt-page">${list.length ? list.map(card).join("") : '<p class="qb-empty">চমৎকার! এই পর্বে শুধরানোর কিছু নেই।</p>'}</div>`;
+    watcher.disconnect();
+    view.innerHTML = header(mode === "mistakes" ? `${title} • শুধরাই` : title, `${sub} • ${toBnNum(list.length)}টি প্রশ্ন`) +
+      `<div class="pt-page">${list.length ? list.map(card).join("") : '<p class="qb-empty">চমৎকার! এই পর্বে শুধরানোর কিছু নেই।</p>'}</div>`;
+    view.querySelectorAll(".pt-q").forEach(el => watcher.observe(el));
     renderMath();
   }
 
   view.onclick = (e) => {
-    const option = e.target.closest("[data-o]");
-    if (option) {
-      const q = questions.find(x => x.id === option.dataset.q);
-      if (picked.has(q.id)) return;
-      const index = Number(option.dataset.o);
-      picked.set(q.id, index);
-      markPartAnswer(q.id, index === q.correctIndex);
-      if (index !== q.correctIndex) saveToRevisionBank([q]);
-      return draw();
-    }
     const more = e.target.closest("[data-explain]");
-    if (more) {
-      explained[explained.has(more.dataset.explain) ? "delete" : "add"](more.dataset.explain);
-      return draw();
+    if (!more) return;
+    explained[explained.has(more.dataset.explain) ? "delete" : "add"](more.dataset.explain);
+    draw();
+  };
+  draw();
+}
+
+// The exam of a part is set up in a sheet that rises over the part list
+function openPartExam(view, subjectId, label, partIds) {
+  const wrong = readIds("conceptmcq_part_wrong");
+  const pools = { all: partIds, wrong: partIds.filter(id => wrong.has(`qb_${id}`)) };
+  let pool = "all", count = Math.min(20, partIds.length), minutes = 0, ownTime = false;
+  const sheet = document.createElement("div");
+  sheet.className = "pt-veil";
+  view.querySelector(".pt-veil")?.remove();
+  view.appendChild(sheet);
+
+  function draw() {
+    const size = pools[pool].length;
+    count = Math.max(1, Math.min(count, size));
+    if (!ownTime) minutes = Math.max(1, Math.round(count * 0.6));  // 36 seconds a question until the user sets a time
+    const chips = [...[10, 20, 30].filter(n => n < size), size];
+    sheet.innerHTML = `<div class="pt-sheet" role="dialog" aria-label="${label} যাচাই">
+      <i class="pt-grab"></i>
+      <h2>${label}</h2>
+      <div class="pt-seg">
+        <button type="button" class="${pool === "all" ? "on" : ""}" data-pool="all">সব ${toBnNum(pools.all.length)}</button>
+        <button type="button" class="${pool === "wrong" ? "on" : ""}" data-pool="wrong" ${pools.wrong.length ? "" : "disabled"}>ভুল ${toBnNum(pools.wrong.length)}</button>
+      </div>
+      <p>প্রশ্ন</p>
+      <div class="pt-chips">${chips.map(n => `<button type="button" class="${n === count ? "on" : ""}" data-count="${n}">${toBnNum(n)}</button>`).join("")}</div>
+      <p>সময়</p>
+      <div class="pt-step"><button type="button" data-time="-1" aria-label="এক মিনিট কমান">−</button><strong>${toBnNum(minutes)} মিনিট</strong><button type="button" data-time="1" aria-label="এক মিনিট বাড়ান">+</button></div>
+      <button type="button" class="pt-start">শুরু করুন</button>
+    </div>`;
+  }
+
+  sheet.onclick = async (e) => {
+    e.stopPropagation();
+    if (e.target === sheet) return sheet.remove();
+    const button = e.target.closest("button");
+    if (!button) return;
+    if (button.dataset.pool) { pool = button.dataset.pool; count = Math.min(20, pools[pool].length); }
+    else if (button.dataset.count) count = Number(button.dataset.count);
+    else if (button.dataset.time) { ownTime = true; minutes = Math.max(1, Math.min(180, minutes + Number(button.dataset.time))); }
+    else {
+      button.disabled = true;
+      const chosen = [...pools[pool]].sort(() => Math.random() - 0.5).slice(0, count);
+      const questions = await cloud.bank.byIds(subjectIdsOf(subjectId), chosen);
+      if (!sheet.isConnected) return;  // the user left while the questions were loading
+      if (!questions.length) { button.disabled = false; return showToast("প্রশ্ন আনা যায়নি", "info"); }
+      sheet.remove();
+      navigateTo("/");  // the exam screen takes the place of the home page; "back" returns to the parts
+      currentQuestions = questions;
+      document.getElementById("exam-category-badge").textContent = label;
+      currentExamMode = "subject";
+      return startExamSession(minutes * 60);
     }
-    if (e.target.closest("[data-toggle]")) { showAnswers = !showAnswers; draw(); }
+    draw();
   };
   draw();
 }
