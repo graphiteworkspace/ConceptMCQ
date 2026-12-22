@@ -66,4 +66,4 @@ dialogBox.addEventListener("cancel", (e) => {
   e.preventDefault();
   closeAppDialog();
 });
-window.addEventListener("popstate", () => closeAppDialog());
+// the back button closes this dialog through js/back.js

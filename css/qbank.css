@@ -54,7 +54,8 @@
 .pt-text b { flex: none; min-width: 24px; padding: 0 6px; border-radius: 6px; background: #14304F; color: #fff; font-size: 12.5px; font-weight: 500; text-align: center; }
 .pt-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin: 6px 0 4px; }
 .pt-opts > span { display: flex; gap: 6px; align-items: baseline; padding: 4px 6px; border-radius: 6px; font-size: 14px; color: var(--text-secondary, #57534E); overflow-wrap: anywhere; }
-.pt-opts i { font-style: normal; }
+.pt-opts i { flex: none; white-space: nowrap; font-style: normal; }  /* "খ)" never breaks apart */
+.pt-opts > span > span { min-width: 0; }
 .pt-opts > span.right { background: #E2F6EA; color: #11663A; font-weight: 600; }
 .pt-more { border: 0; background: none; padding: 2px 6px; font: inherit; font-size: 12.5px; color: var(--primary-magenta, #D84A05); cursor: pointer; }
 .pt-explain { margin-top: 6px; padding: 10px; border-radius: 8px; background: #F5F7FA; font-size: 14px; }

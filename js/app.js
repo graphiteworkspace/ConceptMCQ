@@ -1391,7 +1391,7 @@ function drawTopicPage(view, subjectId, page, steps) {
       picked = await cloud.bank.topicSample(subjectIdsOf(subjectId), keys, 30);
       if (!picked.length) return showToast("এই টপিকের প্রশ্ন আনা যায়নি", "info");
     }
-    navigateTo("/");  // the exam screen takes the place of the home page; "back" returns here
+    showPage("dashboard-view");  // the exam screen takes this page's place; leaving it returns here
     if (!picked) return startSubjectExam(subjectId, page.name, true);
     currentQuestions = picked;
     document.getElementById("exam-category-badge").textContent = `${page.name} • ${label}`;
@@ -1589,7 +1589,7 @@ function openPartExam(view, label, partIds, load) {
       if (!sheet.isConnected) return;  // the user left while the questions were loading
       if (!questions.length) { button.disabled = false; return showToast("প্রশ্ন আনা যায়নি", "info"); }
       sheet.remove();
-      navigateTo("/");  // the exam screen takes the place of the home page; "back" returns to the parts
+      showPage("dashboard-view");  // leaving the exam comes back to the parts
       currentQuestions = questions;
       document.getElementById("exam-category-badge").textContent = label;
       currentExamMode = "subject";
@@ -2737,7 +2737,7 @@ function handleRoute(pathname) {
 
 function navigateTo(path, push = true) {
   if (push && window.location.pathname !== BASE_PATH + path) {
-    window.history.pushState({ path }, "", BASE_PATH + path);
+    window.history[window.history.state?.layer ? "replaceState" : "pushState"]({ path }, "", BASE_PATH + path);
   }
   handleRoute(path);
 }
@@ -3819,8 +3819,7 @@ function setupEventListeners() {
       if (!yes) return;
       clearInterval(examTimer);
       examView.classList.add("hidden");
-      dashboardView.classList.remove("hidden");
-      setActiveDockItem("dock-home-btn");
+      handleRoute(window.location.pathname);  // back to where the exam was started
     });
   });
 
@@ -3857,8 +3856,7 @@ function setupEventListeners() {
   });
 
   backHomeBtn.addEventListener("click", () => {
-    resultView.classList.add("hidden");
-    dashboardView.classList.remove("hidden");
+    navigateTo("/");
     setActiveDockItem("dock-home-btn");
   });
 
