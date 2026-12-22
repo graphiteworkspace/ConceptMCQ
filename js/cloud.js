@@ -56,7 +56,9 @@ const MATHML_TAGS = new Set(["math", "mi", "mn", "mo", "mtext", "mrow", "mfrac",
 
 function safeHtml(html) {
   if (!html) return "";
-  const doc = new DOMParser().parseFromString(`<body>${html}`, "text/html");
+  // letters like 𝜃 and the sign ⸫ make the maths renderer give up on the whole page
+  const plain = String(html).replace(/[\u{1D400}-\u{1D7FF}]/gu, c => c.normalize("NFKC")).replace(/⸫/g, "∴");
+  const doc = new DOMParser().parseFromString(`<body>${plain}`, "text/html");
   const imageBase = `${SUPABASE_CONFIG.url}/storage/v1/object/public/`;
   const clean = (node) => {
     [...node.childNodes].forEach(child => {
@@ -294,11 +296,15 @@ const cloud = (() => {
       converted = null;
     }
 
+    // "Which exams it appeared in", shown with every explanation
+    const sourceLine = (text) => text ? `<p class="q-source">এসেছে: ${String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;")}</p>` : "";
+
     const toQuestion = (r, subjectId) => ({
       id: "qb_" + r.id, bank: true, subjectId,
       category: `${BANK_LABELS[r.subject] || r.subject} • প্রশ্নব্যাংক`,
       question: safeHtml(r.question), options: (r.options || []).map(safeHtml), correctIndex: r.correct_index,
-      explanation: safeHtml(r.explanation)
+      explanation: safeHtml(r.explanation) + sourceLine(r.appeared_in),
+      solution: safeHtml(r.explanation), source: sourceLine(r.appeared_in)
     });
 
     // Topics of these app subjects in the current mode: [{ topic_key, name, path, total }]

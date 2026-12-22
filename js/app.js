@@ -1241,9 +1241,17 @@ const BANGLA_LITERATURE_GROUPS = [
   ["আধুনিক যুগ", /./]
 ];
 const ENGLISH_BRANCHES = { grammar: "Grammar", vocabulary: "Vocabulary", literature: "Literature" };
+// Maths has five parts. Series and probability are picked out by name, the rest by the source site's branch.
+const MATH_PARTS = [
+  ["ধারা ও সম্ভাবনা", /ধারা(?!ণ)|সম্ভাব্যতা|সম্ভাবনা|বিন্যাস|সমাবেশ|Sequence|Progression/],
+  ["পাটিগণিত", /পাটিগণিত|নল ও|খুঁটি|সময় ও কাজ|সরলীকরণ|গ\.সা|ল\.সা|ভাজ্য|ভাগশেষ|জোড়|বিজোড়|পঞ্জিকা|ঘড়ি|গণনা পদ্ধতি|উপাত্ত/],
+  ["বীজগণিত", /বীজগণিত|পরমমান|উৎপাদক|ফাংশন|উপসেট|সমীকরণ/],
+  ["জ্যামিতি ও পরিমিতি", /জ্যামিতি|পরিমিতি|ত্রিকোণমিতি|ত্রিভুজ|ক্ষেত্রফল|বৃত্ত|কোণ|রম্বস|পিথাগোরাস|ঢাল|ব্যাস/]
+];
 
 // Rows of cloud.bank.topics() -> a tree: [{ name, total, keys, children }]
-function topicTree(rows, english) {
+function topicTree(rows, subjectId) {
+  const english = /^english_/.test(subjectId), math = /math/.test(subjectId);
   const root = [];
   const add = (list, name, row) => {
     let node = list.find(n => n.name === name);
@@ -1255,7 +1263,10 @@ function topicTree(rows, english) {
   rows.forEach(row => {
     if (!row.topic_key) return add(root, "অন্যান্য", row);
     let branch, group = "";
-    if (english) {
+    if (math) {
+      const text = [...(row.path || []).slice(1), row.name].join(" ");
+      branch = (MATH_PARTS.find(([, pattern]) => pattern.test(text)) || ["অন্যান্য"])[0];
+    } else if (english) {
       branch = ENGLISH_BRANCHES[cloud.bank.englishPart(row.name, "")];
     } else {
       const parent = row.path[1] || "";
@@ -1268,7 +1279,7 @@ function topicTree(rows, english) {
     const top = add(root, branch, row);
     add(group ? add(top.children, group, row).children : top.children, row.name, row);
   });
-  const order = ["ব্যাকরণ", "সাহিত্য", "Grammar", "Vocabulary", "Literature", "প্রাচীন যুগ", "মধ্যযুগ", "আধুনিক যুগ", "লোকসাহিত্য"];
+  const order = ["পাটিগণিত", "বীজগণিত", "জ্যামিতি ও পরিমিতি", "ধারা ও সম্ভাবনা", "ব্যাকরণ", "সাহিত্য", "Grammar", "Vocabulary", "Literature", "প্রাচীন যুগ", "মধ্যযুগ", "আধুনিক যুগ", "লোকসাহিত্য"];
   const rank = (name) => (name === "অন্যান্য" ? 99 : order.includes(name) ? order.indexOf(name) : 50);
   const sort = (list) => list.sort((a, b) => rank(a.name) - rank(b.name) || b.total - a.total).forEach(n => sort(n.children));
   sort(root);
@@ -1314,7 +1325,7 @@ function renderTopicRoute(path) {
     .then((rows) => {
       if (!rows.length) return navigateTo("/");
       const name = sessionStorage.getItem(`conceptmcq_topic_name_${subjectId}`) || "বিষয়ভিত্তিক অনুশীলন";
-      topicPages[topicKey(subjectId)] = { name, tree: topicTree(rows, /^english_/.test(subjectId)) };
+      topicPages[topicKey(subjectId)] = { name, tree: topicTree(rows, subjectId) };
       if (location.pathname === BASE_PATH + path) renderTopicRoute(path);
     })
     .catch(() => navigateTo("/"));
@@ -1377,7 +1388,7 @@ async function startSubjectExam(subjectId, subjectName, everything) {
   const ids = [subjectId, { bangla_1: "bangla_2", english_1: "english_2" }[subjectId]].filter(Boolean);
   if (!everything && FEATURES.questionBank && cloud.bank.totals(ids).total) {
     showToast("টপিক আনা হচ্ছে...", "info");
-    const tree = topicTree(await cloud.bank.topics(ids), /^english_/.test(subjectId));
+    const tree = topicTree(await cloud.bank.topics(ids), subjectId);
     if (tree.some(n => n.name !== "অন্যান্য")) return openTopicPage(subjectId, subjectName, tree);
   }
   let filtered = ALL_SAMPLE_QUESTIONS.filter(q => ids.includes(q.subjectId));
