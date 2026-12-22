@@ -80,7 +80,8 @@ const TARGET_CONFIGS = {
       { id: "a_unit", label: "ক-ইউনিট (বিজ্ঞান)", title: "ক-ইউনিট", desc: "বিজ্ঞান", short: "ক", icon: "atom", banner: "ক-ইউনিট (বিজ্ঞান)" },
       { id: "b_unit", label: "খ-ইউনিট (মানবিক)", title: "খ-ইউনিট", desc: "মানবিক", short: "খ", icon: "book-open", banner: "খ-ইউনিট (মানবিক)" },
       { id: "c_unit", label: "গ-ইউনিট (বাণিজ্য)", title: "গ-ইউনিট", desc: "বাণিজ্য", short: "গ", icon: "briefcase", banner: "গ-ইউনিট (বাণিজ্য)" },
-      { id: "med_core", label: "মেডিকেল", title: "মেডিকেল", desc: "মেডিকেল ও ডেন্টাল ভর্তি", short: "মেড", icon: "stethoscope", banner: "মেডিকেল" }
+      { id: "med_core", label: "মেডিকেল", title: "মেডিকেল", desc: "মেডিকেল ও ডেন্টাল ভর্তি", short: "মেড", icon: "stethoscope", banner: "মেডিকেল" },
+      { id: "bp_unit", label: "বিভাগ পরিবর্তন", title: "বিভাগ পরিবর্তন", desc: "ইউনিট পরিবর্তন ভর্তি", short: "বিপ", icon: "book-open", banner: "বিভাগ পরিবর্তন" }
     ],
     subjects: {
       a_unit: [
@@ -111,6 +112,16 @@ const TARGET_CONFIGS = {
         { id: "marketing", name: "মার্কেটিং", pastel: "pastel-blue" },
         { id: "bangla_1", name: "বাংলা", pastel: "pastel-blue" },
         { id: "english_2", name: "ইংরেজি", pastel: "pastel-blue" }
+      ],
+      bp_unit: [
+        { id: "bangla_1", name: "বাংলা", pastel: "pastel-blue" },
+        { id: "english_1", name: "ইংরেজি", pastel: "pastel-blue" },
+        { id: "higher_math", name: "গণিত", pastel: "pastel-blue" },
+        { id: "ict", name: "আইসিটি", pastel: "pastel-blue" },
+        { id: "economics", name: "অর্থনীতি", pastel: "pastel-blue" },
+        { id: "geography", name: "ভূগোল", pastel: "pastel-blue" },
+        { id: "psychology", name: "মনোবিজ্ঞান", pastel: "pastel-blue" },
+        { id: "statistics", name: "পরিসংখ্যান", pastel: "pastel-blue" }
       ],
       med_core: [
         { id: "biology", name: "জীববিজ্ঞান", pastel: "pastel-blue" },

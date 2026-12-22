@@ -11,7 +11,7 @@ const PREFS_KEY = "conceptmcq_prefs";
 const HISTORY_LIMIT = 100;
 const PHOTO_SIZE = 256;
 const TEXT_SIZES = [["sm", "Small"], ["md", "Medium"], ["lg", "Large"]];
-const UNIT_NAMES = { a_unit: "A Unit", b_unit: "B Unit", c_unit: "C Unit", med_core: "Medical" };
+const UNIT_NAMES = { a_unit: "A Unit", b_unit: "B Unit", c_unit: "C Unit", med_core: "Medical", bp_unit: "Unit Change" };
 const SUBJECT_NAMES = {
   physics: "Physics", chemistry: "Chemistry", higher_math: "Higher Math", biology: "Biology",
   bangla: "Bangla", english: "English", general_knowledge: "General Knowledge",
