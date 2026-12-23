@@ -274,3 +274,21 @@ body.track-job .feature-category-group.job-hide { display: none !important; }
 .jn-hrow b { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jn-hrow small { font-size: 11.5px; color: #64748B; }
 .jn-hmore { justify-content: center; font-size: 12.5px; font-weight: 700; color: #0F2A47; }
+
+/* Compact circular cards */
+.jn-bar { padding: 10px 12px 8px; gap: 8px; border-radius: 0 0 18px 18px; }
+.jn-head h2 { flex: 1; font-size: 17px; }
+.jn-head .jn-back { width: 32px; height: 32px; margin: 0; padding: 0; place-items: center; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, .08); }
+.jn-findbox { display: none; align-items: center; gap: 10px; }
+.jn-page.finding .jn-findbox { display: flex; }
+.jn-findbox .jn-search { flex: 1; min-width: 0; padding: 7px 12px; }
+.jn-findbox .jn-sw { white-space: nowrap; }
+.jn-tabs { gap: 6px; padding: 0; background: none; overflow-x: auto; scrollbar-width: none; }
+.jn-tabs button { flex: none; padding: 4px 12px; border-radius: 14px; background: #fff; font-size: 12px; }
+.jn-tabs button.on { background: #141824; color: #fff; }
+.jn-scroll { padding: 100px 12px 24px; }
+.jn-page.finding .jn-scroll { padding-top: 144px; }
+.jn-row { padding: 8px 10px; margin-bottom: 7px; border-radius: 14px; }
+.jn-mono { width: 36px; height: 36px; border-radius: 11px; }
+.jn-pill { flex: none; font: 700 11px var(--jn-font); white-space: nowrap; padding: 4px 9px; border-radius: 10px; background: #f0efff; color: #4a46b8; }
+.jn-pill.hot { background: #fff0ea; color: #c2441c; }

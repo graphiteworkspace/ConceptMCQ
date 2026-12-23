@@ -5,10 +5,7 @@ const JOB_CONFIG = {
   examDates: { bcs: "", bank: "", primary: "", other: "" },
   // Who may apply, by age. Check the latest circular before changing; rules change.
   ageLimit: { years: 32, note: "২০২৪ সালের ডিসেম্বরের গেজেট অনুযায়ী সরকারি চাকরিতে ৩২। সার্কুলার মিলিয়ে নেবেন।", targets: ["bcs", "primary", "other"] },
-  // Notices. Add one line per circular. type: gov | bank | corp. Only title, org and deadline are needed.
-  // Optional: short (2-4 letters for the logo), posts, ageMax, edu, fee, exam, published (YYYY-MM-DD), url.
-  // { type: "gov", short: "BPSC", org: "Bangladesh Public Service Commission", title: "51st BCS", posts: 1000, ageMax: 32,
-  //   edu: "Graduate", fee: "700 BDT", exam: "2027-05-10", published: "2027-02-01", deadline: "2027-03-14", url: "https://bpsc.gov.bd" }
+  // Filled from the job_notices table in Supabase. Add circulars there (Table Editor) and tick "approved".
   notices: [],
   // Marks cut for each wrong answer in mock tests and quizzes. BCS cuts 0.5; the others keep the app's 0.25 until checked.
   negative: { bcs: 0.5, bank: 0.25, primary: 0.25, other: 0.25 },
@@ -204,21 +201,41 @@ const jobDash = (() => {
       </div>`;
   }
 
+  // Read again at most every 5 minutes, so a new circular shows without restarting the app
+  let noticesAt = 0;
+  async function loadNotices() {
+    if (Date.now() - noticesAt < 300000) return;
+    noticesAt = Date.now();
+    const c = await cloud.client();
+    const res = c && await c.from("job_notices").select("*").eq("approved", true).gte("deadline", dayKey()).order("deadline").limit(200);
+    if (!res || res.error) { noticesAt = 0; return; } // offline: the next visit tries again
+    JOB_CONFIG.notices = res.data.map(({ age_max, ...n }) => ({ ...n, ageMax: age_max }));
+    if (access.getTrack() === "job") render();
+    redrawList();
+    const all = page.querySelector('[data-jntab="all"]');
+    if (all) all.textContent = `সব ${bnNum(allNotices().length)}`;
+    if (typeof updateNotifBadge === "function") updateNotifBadge();
+  }
+
   const page = document.createElement("div");
   page.id = "jn-page";
   page.className = "jn-page";
   page.setAttribute("aria-hidden", "true");
   document.body.appendChild(page);
-  const ui = { type: "all", elig: false, q: "", sheet: null };
+  const ui = { type: "all", elig: false, q: "", find: false, sheet: null };
+
+  const bnNum = (v) => String(v).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
+  const LOGO_TONES = ["#5b5bd6", "#c2621f", "#178a72", "#b8456b", "#2f7fc1", "#7a6a3a"];
+  const tone = (org) => LOGO_TONES[[...org].reduce((sum, c) => sum + c.charCodeAt(0), 0) % LOGO_TONES.length];
 
   function rowHtml(n, i) {
     const left = n.deadline ? daysUntil(n.deadline) : null;
-    const ok = eligible(n);
-    const meta = [n.posts ? `${n.posts} posts` : "", n.ageMax ? `Age ≤ ${n.ageMax}` : "", n.edu || ""].filter(Boolean).join(" · ");
+    const meta = [n.org, n.posts ? `${bnNum(n.posts)} পদ` : ""].filter(Boolean).join(" · ");
+    const color = tone(n.org);
     return `<button type="button" class="jn-row" data-jn="${i}">
-      <span class="jn-mono">${escapeText(n.short || n.org.slice(0, 3).toUpperCase())}</span>
-      <span class="jn-rt"><b>${escapeText(n.title)}</b><small>${escapeText(meta || n.org)}${ok === null ? "" : ` · <span class="${ok ? "jn-ok" : "jn-no"}">${ok ? "Eligible" : "Age over"}</span>`}</small></span>
-      <span class="jn-due ${dueClass(left)}">${dueText(left)}</span></button>`;
+      <span class="jn-mono" style="background:${color}1c;color:${color}">${escapeText(n.short || n.org.slice(0, 3).toUpperCase())}</span>
+      <span class="jn-rt"><b>${escapeText(n.title)}</b><small>${escapeText(meta)}${eligible(n) === false ? ` · <span class="jn-no">বয়স পার</span>` : ""}</small></span>
+      <span class="jn-pill ${left !== null && left <= 7 ? "hot" : ""}">${left === null ? "চলছে" : left === 0 ? "আজ শেষ" : `${bnNum(left)} দিন`}</span></button>`;
   }
 
   function listHtml(rows) {
@@ -228,12 +245,7 @@ const jobDash = (() => {
         ${srcs.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name} ${icon("arrow-right", 14)}</a>`).join("")}</div>`;
     }
     if (!rows.length) return `<div class="jn-empty"><b>Nothing matches</b><p>Try another filter.</p></div>`;
-    const groups = [["CLOSING SOON", r => r.left !== null && r.left <= 3], ["THIS WEEK", r => r.left !== null && r.left > 3 && r.left <= 7],
-      ["LATER", r => r.left !== null && r.left > 7], ["OPEN", r => r.left === null]];
-    return groups.map(([name, fn]) => {
-      const part = rows.filter(fn);
-      return part.length ? `<div class="jn-g">${name}</div>${part.map(r => rowHtml(r.n, r.i)).join("")}` : "";
-    }).join("");
+    return rows.map(r => rowHtml(r.n, r.i)).join("");
   }
 
   const visible = () => {
@@ -246,13 +258,17 @@ const jobDash = (() => {
   };
 
   function renderPage() {
-    const tabs = [["all", "All"], ["gov", "Govt"], ["bank", "Bank"], ["corp", "Corporate"], ["saved", "Saved"]];
+    const tabs = [["all", `সব ${bnNum(allNotices().length)}`], ["gov", "সরকারি"], ["bank", "ব্যাংক"], ["corp", "কর্পোরেট"], ["saved", "♡"]];
+    page.classList.toggle("finding", ui.find);
     page.innerHTML = `
       <div class="jn-bar">
-        <div class="jn-head"><button type="button" class="jn-back" id="jn-back" aria-label="Back">${icon("arrow-left", 20)}</button><h2>Job Circulars</h2></div>
-        <input type="search" class="jn-search" id="jn-search" placeholder="Search organisation or post" value="${escapeText(ui.q)}" autocomplete="off">
-        <div class="jn-tabs">${tabs.map(([id, name]) => `<button type="button" data-jntab="${id}" class="${ui.type === id ? "on" : ""}">${name}</button>`).join("")}</div>
-        <div class="jn-flt"><button type="button" class="jn-sw ${ui.elig ? "on" : ""}" id="jn-elig" aria-pressed="${ui.elig}"><i></i>Eligible only</button><span>Sorted by deadline</span></div>
+        <div class="jn-head"><button type="button" class="jn-back" id="jn-back" aria-label="Back">${icon("arrow-left", 18)}</button><h2>Job Circulars</h2>
+          <button type="button" class="jn-back" id="jn-find" aria-label="Search" aria-expanded="${ui.find}">${icon("search", 17)}</button></div>
+        <div class="jn-findbox">
+          <input type="search" class="jn-search" id="jn-search" placeholder="প্রতিষ্ঠান বা পদ খুঁজুন" value="${escapeText(ui.q)}" autocomplete="off">
+          <button type="button" class="jn-sw ${ui.elig ? "on" : ""}" id="jn-elig" aria-pressed="${ui.elig}"><i></i>আমার বয়সে</button>
+        </div>
+        <div class="jn-tabs">${tabs.map(([id, name]) => `<button type="button" data-jntab="${id}" class="${ui.type === id ? "on" : ""}"${id === "saved" ? ' aria-label="Saved"' : ""}>${name}</button>`).join("")}</div>
       </div>
       <div class="jn-scroll" id="jn-list">${listHtml(visible())}</div>
       <div class="jn-dim" id="jn-dim"></div><div class="jn-sheet" id="jn-sheet"></div>`;
@@ -283,6 +299,7 @@ const jobDash = (() => {
   const JOB_SHORT = { bcs: "BCS", bank: "Bank exams", primary: "Primary", other: "your exam" };
 
   function openPage() {
+    loadNotices();
     renderPage();
     page.setAttribute("aria-hidden", "false");
     document.body.classList.add("jn-open");
@@ -301,6 +318,18 @@ const jobDash = (() => {
   const redrawList = () => { const l = document.getElementById("jn-list"); if (l) l.innerHTML = listHtml(visible()); };
   page.addEventListener("click", (e) => {
     if (e.target.closest("#jn-back")) return closePage();
+    const find = e.target.closest("#jn-find");
+    if (find) {
+      ui.find = !ui.find;
+      page.classList.toggle("finding", ui.find);
+      find.setAttribute("aria-expanded", ui.find);
+      const input = document.getElementById("jn-search");
+      if (ui.find) return input.focus();
+      // closing the search also drops its filters, so nothing stays hidden unseen
+      ui.q = ""; input.value = ""; ui.elig = false;
+      const off = document.getElementById("jn-elig"); off.classList.remove("on"); off.setAttribute("aria-pressed", "false");
+      return redrawList();
+    }
     const tab = e.target.closest("[data-jntab]");
     if (tab) { ui.type = tab.dataset.jntab; page.querySelectorAll("[data-jntab]").forEach(b => b.classList.toggle("on", b === tab)); return redrawList(); }
     const sw = e.target.closest("#jn-elig");
@@ -570,7 +599,7 @@ const jobDash = (() => {
     document.body.classList.toggle("track-job", job);
     root.hidden = !job;
     lower.hidden = !job;
-    if (job) render();
+    if (job) { render(); loadNotices(); }
     vocabLabels(job);
     if (typeof updateNotifBadge === "function") updateNotifBadge();
     if (job && currentTargetLabel) {
