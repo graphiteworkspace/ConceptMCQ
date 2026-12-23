@@ -87,3 +87,6 @@
 .pt-step strong { font-size: 21px; }
 #topics-view .pt-step button { width: 42px; height: 42px; border: 1px solid #E5E7EB; border-radius: 50%; background: #fff !important; color: #111827 !important; font-size: 21px; }
 #topics-view .pt-sheet .pt-start { width: 100%; margin-top: 18px; padding: 14px; border-radius: 14px; background: #111827 !important; color: #fff !important; font-weight: 700; font-size: 15.5px; }
+
+.q-passage { background: #FFF3EC; border-left: 4px solid #D84A05; border-radius: 10px; padding: 12px 14px; margin: 0 0 12px; font-size: 14px; line-height: 1.65; color: #1E2533; }
+.q-passage b { display: block; margin-bottom: 4px; color: #D84A05; }

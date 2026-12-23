@@ -51,7 +51,7 @@
   const sum = (list) => list.reduce((n, e) => n + e.total, 0);
 
   const card = (q, i) =>
-    `<article class="qb-card" data-i="${i}"><div class="qb-q"><b>${bn(i + 1)}.</b> <span>${q.question}</span></div>${q.source}<div class="qb-opts">${q.options.map((o, k) => `<button type="button" class="qb-opt" data-k="${k}"><i>${LETTERS[k] || k + 1}</i><span>${o}</span></button>`).join("")}</div>${q.doubtful ? '<p class="qb-doubt">এই প্রশ্নের উত্তর যাচাই করা হচ্ছে।</p>' : ""}<div class="qb-exp" hidden></div></article>`;
+    `${q.passage && shown[i - 1]?.passage !== q.passage ? `<div class="q-passage"><b>অনুচ্ছেদ</b><div>${q.passage}</div></div>` : ""}<article class="qb-card" data-i="${i}"><div class="qb-q"><b>${bn(i + 1)}.</b> <span>${q.question}</span></div>${q.source}<div class="qb-opts">${q.options.map((o, k) => `<button type="button" class="qb-opt" data-k="${k}"><i>${LETTERS[k] || k + 1}</i><span>${o}</span></button>`).join("")}</div>${q.doubtful ? '<p class="qb-doubt">এই প্রশ্নের উত্তর যাচাই করা হচ্ছে।</p>' : ""}<div class="qb-exp" hidden></div></article>`;
 
   // ---- pages ----
   async function home(path) {

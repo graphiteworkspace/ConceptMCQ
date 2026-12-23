@@ -302,6 +302,7 @@ const cloud = (() => {
     const toQuestion = (r, subjectId) => ({
       id: "qb_" + r.id, bank: true, subjectId,
       category: `${BANK_LABELS[r.subject] || r.subject} • প্রশ্নব্যাংক`,
+      passage: safeHtml(r.passage),
       question: safeHtml(r.question), options: (r.options || []).map(safeHtml), correctIndex: r.correct_index,
       explanation: safeHtml(r.explanation) + sourceLine(r.appeared_in),
       solution: safeHtml(r.explanation), source: sourceLine(r.appeared_in)

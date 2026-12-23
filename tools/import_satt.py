@@ -31,7 +31,7 @@ SHOW_MAT_IN_APP = True  # MAT questions also have their own table (qbank_mat_que
 MAT_COLUMNS = ["source_key", "question", "options", "correct_index", "explanation", "explanation_type", "mat_year", "mat_unit",
                "subject_raw", "subject", "source_url", "source_tags", "images", "show_in_app"]
 ENGINEERING = {"BUET", "CUET", "KUET", "RUET", "BUTEX"}
-QUESTION_COLUMNS = ["source_key", "question", "options", "correct_index", "explanation", "subject", "sub_subject", "chapter", "topic",
+QUESTION_COLUMNS = ["source_key", "question", "options", "correct_index", "explanation", "passage", "subject", "sub_subject", "chapter", "topic",
                     "exam_type", "access", "images", "verified", "quality_flag", "source"]
 
 csv.field_size_limit(10 ** 9)
@@ -165,9 +165,11 @@ class Pictures:
 def build(row):
     """One stored row -> (question for the app and the database, None) or (None, why not)."""
     options = [row.get("option_" + c, "").strip() for c in "abcd"]
-    if row.get("status") == "failed" or not row.get("question") or not all(options) or row.get("option_e"):
-        return None, "not a 4 option question"
-    if row.get("answer") not in ("A", "B", "C", "D"):
+    if row.get("status") == "failed" or not row.get("question") or not all(options):
+        return None, "not a 4 or 5 option question"
+    if row.get("option_e", "").strip():
+        options.append(row["option_e"].strip())
+    if row.get("answer") not in tuple("ABCDE"[:len(options)]):
         return None, "no correct answer"
     asked, explained = Pictures(row, "image_file", "q"), Pictures(row, "explanation_image_file", "e")
     question = asked.place(safe(row["question"]))
@@ -175,11 +177,11 @@ def build(row):
     explanation = explained.place(safe(row.get("explanation")))
     if asked.missing:
         return None, "a picture was not downloaded"
-    if len(set(options)) < 4:
+    if len(set(options)) < len(options):
         return None, "an option is repeated"
     question += asked.rest()
     explanation = explanation.replace("[image]", "") + explained.rest()
-    return {"id": "satt:" + row["id"], "q": question, "o": options, "a": "ABCD".index(row["answer"]), "e": explanation,
+    return {"id": "satt:" + row["id"], "q": question, "o": options, "a": "ABCDE".index(row["answer"]), "e": explanation, "p": safe(row.get("passage")),
             "ai": row.get("explanation_type") == "ai", "images": asked.used + explained.used}, None
 
 
@@ -212,7 +214,7 @@ def write_tables(store, built):
     for qid, item in built.items():
         row = store[qid]
         questions.append({"source_key": item["id"], "question": item["q"], "options": json.dumps(item["o"], ensure_ascii=False), "correct_index": item["a"],
-                          "explanation": item["e"], "subject": row.get("subject_code") or subject_code(row.get("subject")), "sub_subject": "", "chapter": "", "topic": row.get("topic", ""),
+                          "explanation": item["e"], "passage": item["p"], "subject": row.get("subject_code") or subject_code(row.get("subject")), "sub_subject": "", "chapter": "", "topic": row.get("topic", ""),
                           "exam_type": exam_type(row), "access": "premium", "images": json.dumps(item["images"]), "verified": "false",
                           "quality_flag": "ai_explanation" if item["ai"] else "", "source": "sattacademy"})
         own_exams, own_topics, linked = tags_of(row)

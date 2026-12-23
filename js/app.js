@@ -1521,7 +1521,7 @@ async function drawParts(view, set) {
   const title = `পর্ব ${partName(partStep)}`, sub = `${set.sub} › ${name}`;
   view.onclick = null;
   view.innerHTML = header(title, sub, set.listRoute) + '<p class="qb-empty">লোড হচ্ছে…</p>';
-  const questions = await set.load(partIds);
+  const questions = groupByPassage(await set.load(partIds));
   if (location.pathname !== path) return;
   if (!questions.length) return void (view.innerHTML = header(title, sub, set.listRoute) + PARTS_FAILED);
 
@@ -1533,7 +1533,7 @@ async function drawParts(view, set) {
 
   // Reading page: the right answer is already marked, nothing has to be tapped
   const card = (q) => `<article class="pt-q" data-id="${q.id}">
-      <div class="pt-text"><b>${toBnNum(questions.indexOf(q) + 1)}</b><div>${q.question}</div></div>
+      <div class="pt-text"><b>${toBnNum(list.indexOf(q) + 1)}</b><div>${q.question}</div></div>
       <div class="pt-opts">${q.options.map((text, i) =>
         `<span class="${i === q.correctIndex ? "right" : ""}"><i>${i === q.correctIndex ? "✓" : `${labels[i]})`}</i><span>${text}</span></span>`).join("")}</div>
       <button type="button" class="pt-more" data-explain="${q.id}">${explained.has(q.id) ? "ব্যাখ্যা গুটিয়ে নিন" : "কেন? ব্যাখ্যা পড়ুন"}</button>
@@ -1550,7 +1550,7 @@ async function drawParts(view, set) {
   function draw() {
     watcher.disconnect();
     view.innerHTML = header(mode === "mistakes" ? `${title} • শুধরাই` : title, `${sub} • ${toBnNum(list.length)}টি প্রশ্ন`, set.listRoute) +
-      `<div class="pt-page">${list.length ? list.map(card).join("") : '<p class="qb-empty">চমৎকার! এই পর্বে শুধরানোর কিছু নেই।</p>'}</div>`;
+      `<div class="pt-page">${list.length ? list.map((q, i) => passageCard(list, i) + card(q)).join("") : '<p class="qb-empty">চমৎকার! এই পর্বে শুধরানোর কিছু নেই।</p>'}</div>`;
     view.querySelectorAll(".pt-q").forEach(el => watcher.observe(el));
     renderMath();
   }
@@ -1610,7 +1610,7 @@ function openPartExam(view, label, partIds, load) {
       if (!questions.length) { button.disabled = false; return showToast("প্রশ্ন আনা যায়নি", "info"); }
       sheet.remove();
       showPage("dashboard-view");  // leaving the exam comes back to the parts
-      currentQuestions = questions;
+      currentQuestions = groupByPassage(questions);
       document.getElementById("exam-category-badge").textContent = label;
       currentExamMode = "subject";
       return startExamSession(minutes * 60);
@@ -1717,12 +1717,28 @@ function updateTimerDisplay() {
 }
 
 // All questions are listed on one scrolling page
-const OPTION_LETTERS = ["ক", "খ", "গ", "ঘ"];
+const OPTION_LETTERS = ["ক", "খ", "গ", "ঘ", "ঙ"];
+
+// Questions on the same passage stand together, where the first of them stood
+function groupByPassage(list) {
+  const first = new Map();
+  list.forEach((q, i) => { if (q.passage && !first.has(q.passage)) first.set(q.passage, i); });
+  return list.map((q, i) => [q.passage ? first.get(q.passage) : i, i, q]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+}
+
+// The passage card, printed once above the first question of its group
+function passageCard(list, i) {
+  const text = list[i].passage;
+  if (!text || (i && list[i - 1].passage === text)) return "";
+  let last = i;
+  while (list[last + 1]?.passage === text) last++;
+  return `<div class="q-passage"><b>অনুচ্ছেদ · প্রশ্ন ${toBnNum(i + 1)}${last > i ? `–${toBnNum(last + 1)}` : ""}</b><div>${text}</div></div>`;
+}
 
 function renderExam() {
   const bookmarks = getBookmarks();
   examQuestionList.classList.toggle("blurred", isBlurModeActive);
-  examQuestionList.innerHTML = currentQuestions.map((q, i) => `
+  examQuestionList.innerHTML = currentQuestions.map((q, i) => passageCard(currentQuestions, i) + `
     <article class="qcard" data-q="${i}">
       <div class="qcard-head">
         <span class="qcard-num">${toBnNum(i + 1)}।</span>
@@ -3504,7 +3520,7 @@ function renderVocabUnitPracticePage(unitId) {
     });
   }
 
-  const bnOptionLetters = ['ক', 'খ', 'গ', 'ঘ'];
+  const bnOptionLetters = ['ক', 'খ', 'গ', 'ঘ', 'ঙ'];
 
   // Render Questions list
   function renderQuestionsList() {
