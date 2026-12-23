@@ -308,6 +308,10 @@ def main(files):
                 came[merge(store, row)] += 1
     write_json(store_path, store)
 
+    # passages read from the site for questions saved before the scraper took them: {id: text}
+    for qid, text in read_json(os.path.join(SIDE, "passages.json"), {}).items():
+        if qid in store and not store[qid].get("passage"):
+            store[qid]["passage"] = text
     built, skipped = {}, []
     for qid, row in store.items():
         item, why = build(row)
