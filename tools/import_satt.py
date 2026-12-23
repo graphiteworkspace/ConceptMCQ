@@ -128,6 +128,8 @@ def tags_of(row):
             topics[key] = (name, parent)
             parent = key
         linked.add(parent)
+    # a subject page lists itself among the tags; that is the subject, not a topic of this question
+    linked = (linked - {"english", "বাংলা"}) or linked
     return exams, topics, linked
 
 
@@ -187,7 +189,11 @@ def subject_code(name):
 
 
 def exam_type(row):
-    if row.get("category") == "job":
+    category = row.get("category", "")
+    if not category:  # read from a subject page: the bank links among the tags say which it is
+        paths = [path for _, path in row.get("tags", [])]
+        category = "job" if any(p.startswith("/question-bank/") for p in paths) else ""
+    if category == "job":
         return "job"
     university = row.get("university", "")
     return "medical_admission" if university in MEDICAL else "engineering_admission" if university in ENGINEERING else "university_admission"

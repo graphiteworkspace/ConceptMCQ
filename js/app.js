@@ -1240,7 +1240,19 @@ const BANGLA_LITERATURE_GROUPS = [
   ["বিবিধ", /উপাধি|গ্রন্থ|বাজেয়াপ্ত|একাডেমি|পত্রিকা/],
   ["আধুনিক যুগ", /./]
 ];
-const ENGLISH_BRANCHES = { grammar: "Grammar", vocabulary: "Vocabulary", literature: "Literature" };
+// English follows the headings of the BCS preliminary syllabus; Preposition has a chapter of its own.
+// [branch, chapter, pattern of the topic's name]; the first match wins.
+const ENGLISH_CHAPTERS = [
+  ["Literature", "", /\(\d{4}\s*[-–]\s*\d{0,4}\)|literature|literary|poet|poem|novel|drama|period|\bage\b|figure of speech|shakespeare|T\. ?S\.? Eliot|elegy|epic|sonnet|paradox|metaphor|limerick|quotation|mariner|tragedy|comedy|writers|ballad|eulogy|digression|rainbow/i],
+  ["Grammar", "Preposition", /preposition|since and for/i],
+  ["Grammar", "Corrections", /correction|agreement|pin ?point|right form|parallelism/i],
+  ["Vocabulary", "Idioms & Phrases", /idiom|^phrase$|meanings? of phrase|proverb|foreign phrase|expression/i],
+  ["Vocabulary", "Words", /definition of words|synonym|antonym|spelling|meaning|substitution|analog|vocabulary|prefix|suffix|translation/i],
+  ["Grammar", "Clauses", /clause/i],
+  ["Grammar", "Sentences & Transformations", /sentence|voice|narration|(?<!parts? of )speech|degree|comparative|superlative|conditional|question|transformation|complex|compound|subjunctive|inversion|punctuation/i],
+  ["Grammar", "Parts of Speech", /noun|determiner|article|gender|number|verb|gerund|participle|infinitive|modal|causative|tense|adjective|adverb|conjunction|connector|parts? of speech|modifier/i]
+];
+const SUBJECT_TAGS = ["english", "বাংলা"];  // the source's tag for the whole subject, not a topic
 // Maths has five parts. Series and probability are picked out by name, the rest by the source site's branch.
 const MATH_PARTS = [
   ["ধারা ও সম্ভাবনা", /ধারা(?!ণ)|সম্ভাব্যতা|সম্ভাবনা|বিন্যাস|সমাবেশ|Sequence|Progression/],
@@ -1279,6 +1291,7 @@ function topicTree(rows, subjectId) {
     return node;
   };
   rows.forEach(row => {
+    if (SUBJECT_TAGS.includes(row.topic_key)) return;
     if (!row.topic_key) return add(root, "অন্যান্য", row);
     let branch, group = "";
     if (math) {
@@ -1288,7 +1301,7 @@ function topicTree(rows, subjectId) {
       const part = SCIENCE_PARTS.find(([, pattern]) => pattern.test(row.name.normalize()));
       branch = part ? part[0] : "অন্যান্য";
     } else if (english) {
-      branch = ENGLISH_BRANCHES[cloud.bank.englishPart(row.name, "")];
+      [branch, group] = ENGLISH_CHAPTERS.find(([, , pattern]) => pattern.test(row.name)) || ["Grammar", "অন্যান্য"];
     } else {
       const parent = row.path[1] || "";
       // only Bangla is split in two; other subjects list their topics straight away
@@ -1298,9 +1311,10 @@ function topicTree(rows, subjectId) {
       if (rules) group = (rules.find(([, pattern]) => pattern.test(row.name)) || ["অন্যান্য"])[0];
     }
     const top = add(root, branch, row);
+    if (english && group) top.chapters = true;  // its chapters are a page of their own before the parts
     add(group ? add(top.children, group, row).children : top.children, row.name, row);
   });
-  const order = ["ভৌত বিজ্ঞান", "জীববিজ্ঞান", "আধুনিক বিজ্ঞান", "পাটিগণিত", "বীজগণিত", "জ্যামিতি ও পরিমিতি", "ধারা ও সম্ভাবনা", "ব্যাকরণ", "সাহিত্য", "Grammar", "Vocabulary", "Literature", "প্রাচীন যুগ", "মধ্যযুগ", "আধুনিক যুগ", "লোকসাহিত্য"];
+  const order = ["ভৌত বিজ্ঞান", "জীববিজ্ঞান", "আধুনিক বিজ্ঞান", "পাটিগণিত", "বীজগণিত", "জ্যামিতি ও পরিমিতি", "ধারা ও সম্ভাবনা", "ব্যাকরণ", "সাহিত্য", "Grammar", "Vocabulary", "Literature", "Parts of Speech", "Preposition", "Clauses", "Corrections", "Sentences & Transformations", "Words", "Idioms & Phrases", "প্রাচীন যুগ", "মধ্যযুগ", "আধুনিক যুগ", "লোকসাহিত্য"];
   const rank = (name) => (name === "অন্যান্য" ? 99 : order.includes(name) ? order.indexOf(name) : 50);
   const sort = (list) => list.sort((a, b) => rank(a.name) - rank(b.name) || b.total - a.total).forEach(n => sort(n.children));
   sort(root);
@@ -1367,7 +1381,9 @@ function drawTopicPage(view, subjectId, page, steps) {
   if (!/math/.test(subjectId)) {
     const branched = page.tree.some(n => n.children.length);
     if (!branched) return drawSubjectParts(view, subjectId, page, ALL_BRANCH, steps[1]);
-    if (steps.length) return drawSubjectParts(view, subjectId, page, steps[0], steps[1]);
+    const chaptered = page.tree[steps[0]]?.chapters;
+    if (chaptered && steps.length > 1) return drawSubjectParts(view, subjectId, page, steps[0], steps[2], steps[1]);
+    if (steps.length && !chaptered) return drawSubjectParts(view, subjectId, page, steps[0], steps[1]);
   }
   const route = (depth) => ["/topics", subjectId, ...steps.slice(0, depth)].join("/");
   const total = node ? node.total : cloud.bank.totals([subjectId]).total;
@@ -1400,7 +1416,7 @@ function drawTopicPage(view, subjectId, page, steps) {
   }
 
   view.onclick = (e) => {
-    if (e.target.closest("[data-all]")) return /math/.test(subjectId) ? run(node?.keys, node?.name) : navigateTo(`/topics/${subjectId}/${ALL_BRANCH}`);
+    if (e.target.closest("[data-all]")) return /math/.test(subjectId) ? run(node?.keys, node?.name) : navigateTo(node ? `${route(trail.length)}/${ALL_BRANCH}` : `/topics/${subjectId}/${ALL_BRANCH}`);
     const picked = e.target.closest("[data-node]");
     if (!picked) return;
     const index = Number(picked.dataset.node);
@@ -1431,13 +1447,17 @@ function markPartAnswer(id, right) {
 const ALL_BRANCH = 99;  // the route step for a whole subject
 
 // The parts of a subject, or of one of its branches
-async function drawSubjectParts(view, subjectId, page, branchStep, partStep) {
-  const branch = page.tree[branchStep];  // undefined: the whole subject
+async function drawSubjectParts(view, subjectId, page, branchStep, partStep, chapterStep) {
+  const top = page.tree[branchStep];  // undefined: the whole subject
+  const chapter = top?.children[chapterStep];  // undefined: the whole branch
+  const branch = chapterStep === undefined || !chapter ? top : chapter;
   const branched = page.tree.some(n => n.children.length);
   const name = branch ? branch.name : page.name;
   const path = location.pathname;
-  const list = branched ? `/topics/${subjectId}/${branchStep}` : `/topics/${subjectId}`;
-  const header = `<button type="button" class="vuc-back" data-route="${branched ? `/topics/${subjectId}` : "/"}">← ${branched ? "পেছনে" : "হোম"}</button><h1 class="qb-title">${name}</h1>`;
+  const own = chapterStep === undefined ? `${branchStep}` : `${branchStep}/${chapterStep}`;
+  const back = chapterStep !== undefined ? `/topics/${subjectId}/${branchStep}` : branched ? `/topics/${subjectId}` : "/";
+  const list = branched ? `/topics/${subjectId}/${own}` : `/topics/${subjectId}`;
+  const header = `<button type="button" class="vuc-back" data-route="${back}">← ${back === "/" ? "হোম" : "পেছনে"}</button><h1 class="qb-title">${name}</h1>`;
 
   view.onclick = null;
   const key = topicKey(subjectId);
@@ -1453,10 +1473,10 @@ async function drawSubjectParts(view, subjectId, page, branchStep, partStep) {
   drawParts(view, {
     ids, partStep, name,
     load: (part) => cloud.bank.byIds(subjectIdsOf(subjectId), part),
-    sub: branch && branched ? page.name : "বিষয়ভিত্তিক অনুশীলন",
-    back: branched ? `/topics/${subjectId}` : "/",
+    sub: chapter ? `${page.name} › ${top.name}` : branch && branched ? page.name : "বিষয়ভিত্তিক অনুশীলন",
+    back,
     listRoute: list,
-    partRoute: (i) => `/topics/${subjectId}/${branch ? branchStep : ALL_BRANCH}/${i}`
+    partRoute: (i) => `/topics/${subjectId}/${branch ? own : ALL_BRANCH}/${i}`
   });
 }
 
