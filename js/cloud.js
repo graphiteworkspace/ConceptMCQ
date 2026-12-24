@@ -339,6 +339,22 @@ const cloud = (() => {
       }
     }
 
+    // Subject, topics and past exams of every question, for choosing what a test is made of
+    async function outline() {
+      const c = FEATURES.questionBank && await client();
+      if (!c) throw new Error("offline");
+      const all = [];
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await c.from("qbank_questions")
+          .select("id, subject, exam_type, qbank_question_topics(topic_key), qbank_question_exams(exam_key)")
+          .order("created_at").order("id").range(from, from + 999);
+        if (error) throw new Error(error.message);
+        all.push(...data.map(r => ({ id: r.id, subject: r.subject, type: r.exam_type,
+          topics: r.qbank_question_topics.map(t => t.topic_key), exams: r.qbank_question_exams.map(e => e.exam_key) })));
+        if (data.length < 1000) return all;
+      }
+    }
+
     async function byIds(ids, list) {
       const c = await client();
       if (!c) return [];
@@ -384,7 +400,7 @@ const cloud = (() => {
     }
 
     function reset() { rows = { admission: new Map(), job: new Map() }; sampled.clear(); converted = null; }
-    return { past, loadCounts, totals, sample, topics, topicSample, index, byIds, englishPart, questions, reset, get ready() { return !!counts; } };
+    return { past, outline, dbSubjects: dbSubjectsFor, loadCounts, totals, sample, topics, topicSample, index, byIds, englishPart, questions, reset, get ready() { return !!counts; } };
   })();
 
   // ---------- Packages and payments ----------
