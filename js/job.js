@@ -157,6 +157,7 @@ const jobDash = (() => {
   const daysLeft = (iso) => daysUntil(iso) - 1;
   const allNotices = () => (localStorage.getItem(DEMO_KEY) ? DEMO : JOB_CONFIG.notices)
     .filter(n => !n.deadline || daysLeft(n.deadline) >= 0);
+  window.jobCirculars = allNotices; // the notebook offers these when an exam is added
   const nid = (n) => `${n.org}|${n.title}`;
   const saved = () => { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"); } catch (e) { return []; } };
   const dayDiff = (iso) => Math.floor((new Date() - new Date(iso + "T00:00:00")) / 86400000);
@@ -199,6 +200,10 @@ const jobDash = (() => {
         <button type="button" class="jn-entry" id="jn-mock">
           <span class="jn-entry-ico jn-ico-alt">${icon("timer", 18)}</span>
           <span class="jn-entry-txt"><b>Mock Test</b><small>${mockCount ? `${mockCount} questions ready` : "Questions coming soon"}</small></span>
+        </button>
+        <button type="button" class="jn-entry jn-wide" id="jn-khata">
+          <span class="jn-entry-ico">${icon("book-open", 18)}</span>
+          <span class="jn-entry-txt"><b>আমার খাতা</b><small>${jobKhata.count() ? `${bnNum(jobKhata.count())}টি পরীক্ষার হিসাব` : "কোন পরীক্ষা কোন ধাপে, ID ও পাসওয়ার্ড"}</small></span>
         </button>
       </div>`;
   }
@@ -505,6 +510,7 @@ const jobDash = (() => {
       return apply();
     }
     if (e.target.closest("#jn-open")) return openPage();
+    if (e.target.closest("#jn-khata")) return jobKhata.open();
     if (e.target.closest("#jn-mock")) return openExamCenter();
     if (e.target.closest("#job-daily-btn")) return dailyQuiz();
     const sub = e.target.closest("[data-jobsub]");
