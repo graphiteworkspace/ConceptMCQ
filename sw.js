@@ -25,6 +25,7 @@ const ASSETS_TO_CACHE = [
   './js/wordsmart.js?v=0.28.0',
   './js/vocabhome.js?v=0.28.0',
   './js/qbank.js?v=0.28.0',
+  './js/khata.js?v=0.28.0',
   './js/job.js?v=0.28.0',
   './css/job.css?v=0.28.0',
   './css/qbank.css?v=0.28.0',
