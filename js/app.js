@@ -1942,18 +1942,19 @@ function getRevisionBank() {
 function saveToRevisionBank(wrongQuestions) {
   const currentBank = getRevisionBank();
   const now = Date.now();
-  const threeDaysLater = now + (3 * 24 * 60 * 60 * 1000);
 
   wrongQuestions.forEach(q => {
     const existingIdx = currentBank.findIndex(item => item.id === q.id);
     if (existingIdx > -1) {
-      currentBank[existingIdx].reviewDate = threeDaysLater;
+      currentBank[existingIdx].reviewDate = now;
+      currentBank[existingIdx].round = 1;
       currentBank[existingIdx].attemptCount = (currentBank[existingIdx].attemptCount || 1) + 1;
     } else {
       currentBank.push({
         ...q,
         addedDate: now,
-        reviewDate: threeDaysLater,
+        reviewDate: now,
+        round: 1,
         attemptCount: 1
       });
     }
@@ -2022,7 +2023,8 @@ function submitExam() {
     }
   });
 
-  // Save to 3-day revision bank if any wrong
+  // Right answers move saved mistakes on a round; wrong ones (re)enter round 1
+  window.mistakeBank?.advance(currentQuestions.filter((q, i) => userAnswers[i]?.selectedIndex === q.correctIndex));
   if (failedQuestions.length > 0) {
     saveToRevisionBank(failedQuestions);
   }
@@ -2507,15 +2509,10 @@ function setupKeyboardShortcuts() {
 }
 
 function handleMistakeBankTrigger() {
-  const bank = getRevisionBank();
-  if (bank.length === 0) {
+  if (!window.mistakeBank.hasAny()) {
     showToast("আপনার ভুল উত্তর ব্যাংক বর্তমানে খালি! পরীক্ষায় ভুল করা প্রশ্নগুলো এখানে জমা হবে।", "info");
   } else {
-    currentQuestions = [...bank];
-    document.getElementById("exam-category-badge").textContent = `ভুল উত্তর ব্যাংক (${bank.length}টি প্রশ্ন)`;
-    currentExamMode = "mistake_bank";
-    startExamSession(10 * 60);
-    showToast(`ভুল উত্তর ব্যাংক থেকে ${bank.length}টি প্রশ্ন লোড করা হয়েছে`, "success");
+    window.mistakeBank.open();
   }
 }
 
