@@ -89,9 +89,12 @@
 .ex-knob:disabled { opacity: 0.55; cursor: default; }
 .ex-shackle { transform-origin: 16px 11px; transition: transform 0.45s cubic-bezier(0.2, 1.8, 0.4, 1); }
 .ex-track.open .ex-shackle { transform: translateY(-2px) rotate(-38deg); }
-@media (prefers-reduced-motion: reduce) { 
+@media (prefers-reduced-motion: reduce) {
+  .ex-knob, .ex-shackle, .ex-track * { transition: none !important; }
+}
+
 /* Exam mode: a picked option, before the answers are shown */
-.qopt.selected { border-color: var(--primary-magenta); background: var(--primary-light); }
-.qopt.selected .qopt-key { border-color: var(--primary-magenta); background: var(--primary-magenta); color: #FFFFFF; }
+.qopt.selected { background: #FDE7EF; color: #9D1F47; }
+.qopt.selected .qopt-key { border-color: #F7C3D5; background: #F7C3D5; color: #9D1F47; }
 
 .result-actions { flex-wrap: wrap; }
