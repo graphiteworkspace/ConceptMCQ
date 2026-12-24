@@ -153,8 +153,10 @@ const jobDash = (() => {
   })();
   if (/[?&]jobdemo=1\b/.test(location.search)) localStorage.setItem(DEMO_KEY, "1");
   if (/[?&]jobdemo=0\b/.test(location.search)) localStorage.removeItem(DEMO_KEY);
+  // Calendar days to a deadline: 0 means it closes today
+  const daysLeft = (iso) => daysUntil(iso) - 1;
   const allNotices = () => (localStorage.getItem(DEMO_KEY) ? DEMO : JOB_CONFIG.notices)
-    .filter(n => !n.deadline || daysUntil(n.deadline) >= 0);
+    .filter(n => !n.deadline || daysLeft(n.deadline) >= 0);
   const nid = (n) => `${n.org}|${n.title}`;
   const saved = () => { try { return JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"); } catch (e) { return []; } };
   const dayDiff = (iso) => Math.floor((new Date() - new Date(iso + "T00:00:00")) / 86400000);
@@ -182,7 +184,7 @@ const jobDash = (() => {
 
   function noticesButton() {
     const list = allNotices();
-    const closing = list.filter(n => n.deadline && daysUntil(n.deadline) <= 3).length;
+    const closing = list.filter(n => n.deadline && daysLeft(n.deadline) <= 3).length;
     const fresh = list.filter(n => n.published && dayDiff(n.published) <= 7).length;
     const bits = [];
     if (closing) bits.push(`<span class="jn-dot"></span>${closing} closing soon`);
@@ -207,7 +209,7 @@ const jobDash = (() => {
     if (Date.now() - noticesAt < 300000) return;
     noticesAt = Date.now();
     const c = await cloud.client();
-    const res = c && await c.from("job_notices").select("*").eq("approved", true).gte("deadline", dayKey()).order("deadline").limit(200);
+    const res = c && await c.from("job_notices").select("*").eq("approved", true).gte("deadline", dayKey()).order("deadline").limit(1000);
     if (!res || res.error) { noticesAt = 0; return; } // offline: the next visit tries again
     JOB_CONFIG.notices = res.data.map(({ age_max, ...n }) => ({ ...n, ageMax: age_max }));
     if (access.getTrack() === "job") render();
@@ -222,20 +224,64 @@ const jobDash = (() => {
   page.className = "jn-page";
   page.setAttribute("aria-hidden", "true");
   document.body.appendChild(page);
-  const ui = { type: "all", elig: false, q: "", find: false, sheet: null };
+  const ui = { type: "all", elig: false, q: "", find: false, sheet: null, when: "", open: new Set() };
 
   const bnNum = (v) => String(v).replace(/\d/g, d => "০১২৩৪৫৬৭৮৯"[d]);
   const LOGO_TONES = ["#5b5bd6", "#c2621f", "#178a72", "#b8456b", "#2f7fc1", "#7a6a3a"];
   const tone = (org) => LOGO_TONES[[...org].reduce((sum, c) => sum + c.charCodeAt(0), 0) % LOGO_TONES.length];
 
   function rowHtml(n, i) {
-    const left = n.deadline ? daysUntil(n.deadline) : null;
+    const left = n.deadline ? daysLeft(n.deadline) : null;
     const meta = [n.org, n.posts ? `${bnNum(n.posts)} পদ` : ""].filter(Boolean).join(" · ");
     const color = tone(n.org);
     return `<button type="button" class="jn-row" data-jn="${i}">
       <span class="jn-mono" style="background:${color}1c;color:${color}">${escapeText(n.short || n.org.slice(0, 3).toUpperCase())}</span>
       <span class="jn-rt"><b>${escapeText(n.title)}</b><small>${escapeText(meta)}${eligible(n) === false ? ` · <span class="jn-no">বয়স পার</span>` : ""}</small></span>
-      <span class="jn-pill ${left !== null && left <= 7 ? "hot" : ""}">${left === null ? "চলছে" : left === 0 ? "আজ শেষ" : `${bnNum(left)} দিন`}</span></button>`;
+      ${duePill(left)}</button>`;
+  }
+
+  // Deadline board: four counters and the coming week. A tap narrows the cards below; a second tap clears it.
+  const inWhen = (r, when) => !when ? true
+    : when === "today" ? r.left === 0
+    : when === "soon" ? r.left !== null && r.left <= 3
+    : when === "new" ? r.n.published === dayKey()
+    : r.n.deadline === when;
+
+  function boardHtml(rows) {
+    const count = (when) => bnNum(rows.filter(r => inWhen(r, when)).length);
+    const stat = (when, label, extra = "") =>
+      `<button type="button" class="jn-stat ${extra} ${ui.when === when ? "on" : ""}" data-jnwhen="${when}" aria-pressed="${ui.when === when}"><b>${count(when)}</b>${label}</button>`;
+    const days = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(); d.setDate(d.getDate() + i);
+      const key = dayKey(d);
+      return `<button type="button" class="jn-day ${ui.when === key ? "on" : ""}" data-jnwhen="${key}" aria-pressed="${ui.when === key}">
+        ${i ? d.toLocaleDateString("bn-BD", { weekday: "short" }) : "আজ"}<b>${bnNum(d.getDate())}</b><em>${count(key)}</em></button>`;
+    });
+    return `<div class="jn-stats">${stat("today", "আজ শেষ", "red")}${stat("soon", "৩ দিনে শেষ")}${stat("new", "আজ নতুন")}${stat("", "সব")}</div>
+      <div class="jn-days">${days.join("")}</div>`;
+  }
+
+  const duePill = (left) => `<span class="jn-pill ${left !== null && left <= 7 ? "hot" : ""}">${left === null ? "চলছে" : left === 0 ? "আজ শেষ" : `${bnNum(left)} দিন`}</span>`;
+
+  // One card for each organisation; its posts open under it
+  function groupsHtml(rows) {
+    if (!rows.length) return `<div class="jn-empty"><b>কিছু পাওয়া যায়নি</b><p>অন্য বাছাই দিয়ে দেখুন।</p></div>`;
+    const groups = new Map();
+    rows.forEach(r => { if (!groups.has(r.n.org)) groups.set(r.n.org, []); groups.get(r.n.org).push(r); });
+    return [...groups].map(([org, list]) => {
+      if (list.length === 1) return rowHtml(list[0].n, list[0].i);
+      const open = ui.open.has(org);
+      const people = list.reduce((sum, r) => sum + (Number(r.n.posts) || 0), 0);
+      const color = tone(org);
+      return `<div class="jn-org ${open ? "open" : ""}">
+        <button type="button" class="jn-orghead" data-jnorg="${escapeText(org)}" aria-expanded="${open}">
+          <span class="jn-mono" style="background:${color}1c;color:${color}">${escapeText(list[0].n.short || org.slice(0, 3))}</span>
+          <span class="jn-rt"><b>${escapeText(org)}</b><small>${bnNum(list.length)}টি পদ${people ? ` · ${bnNum(people)} জন` : ""} ${open ? "▴" : "▾"}</small></span>
+          ${duePill(Math.min(...list.map(r => r.left ?? 9999)) === 9999 ? null : Math.min(...list.map(r => r.left ?? 9999)))}</button>
+        ${open ? list.map(r => `<button type="button" class="jn-post" data-jn="${r.i}">
+          <span>${escapeText(r.n.title)}</span><small>${r.n.posts ? `${bnNum(r.n.posts)} জন · ` : ""}${r.left === null ? "চলছে" : r.left === 0 ? "আজ শেষ" : `${bnNum(r.left)} দিন`}</small></button>`).join("") : ""}
+      </div>`;
+    }).join("");
   }
 
   function listHtml(rows) {
@@ -244,13 +290,12 @@ const jobDash = (() => {
       return `<div class="jn-empty"><b>No circulars yet</b><p>New circulars will appear here. Until then, check the official sources.</p>
         ${srcs.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name} ${icon("arrow-right", 14)}</a>`).join("")}</div>`;
     }
-    if (!rows.length) return `<div class="jn-empty"><b>Nothing matches</b><p>Try another filter.</p></div>`;
-    return rows.map(r => rowHtml(r.n, r.i)).join("");
+    return boardHtml(rows) + groupsHtml(rows.filter(r => inWhen(r, ui.when)));
   }
 
   const visible = () => {
     const savedIds = saved();
-    return allNotices().map((n, i) => ({ n, i, left: n.deadline ? daysUntil(n.deadline) : null }))
+    return allNotices().map((n, i) => ({ n, i, left: n.deadline ? daysLeft(n.deadline) : null }))
       .filter(r => (ui.type === "all" || (ui.type === "saved" ? savedIds.includes(nid(r.n)) : r.n.type === ui.type))
         && (!ui.elig || eligible(r.n) !== false)
         && (!ui.q || `${r.n.title} ${r.n.org}`.toLowerCase().includes(ui.q)))
@@ -275,7 +320,7 @@ const jobDash = (() => {
   }
 
   function sheetHtml(n) {
-    const left = n.deadline ? daysUntil(n.deadline) : null;
+    const left = n.deadline ? daysLeft(n.deadline) : null;
     const age = ageAt(n.deadline);
     const ok = eligible(n);
     const cell = (k, v) => v ? `<div>${k}<b>${v}</b></div>` : "";
@@ -337,6 +382,14 @@ const jobDash = (() => {
       if (!localStorage.getItem(JOB_BIRTH_KEY)) return showToast("Set your birth date on Home to use this", "info");
       ui.elig = !ui.elig; sw.classList.toggle("on", ui.elig); sw.setAttribute("aria-pressed", ui.elig); return redrawList();
     }
+    const when = e.target.closest("[data-jnwhen]");
+    if (when) { ui.when = ui.when === when.dataset.jnwhen ? "" : when.dataset.jnwhen; return redrawList(); }
+    const org = e.target.closest("[data-jnorg]");
+    if (org) {
+      const name = org.dataset.jnorg;
+      if (!ui.open.delete(name)) ui.open.add(name);
+      return redrawList();
+    }
     const row = e.target.closest("[data-jn]");
     if (row) {
       ui.sheet = allNotices()[Number(row.dataset.jn)];
@@ -378,7 +431,7 @@ const jobDash = (() => {
     const box = input.getBoundingClientRect();
     hres.style.top = `${box.bottom + 14}px`;
     hres.innerHTML = `<div class="jn-g">CIRCULARS</div>${found.slice(0, 4).map(r => {
-      const left = r.n.deadline ? daysUntil(r.n.deadline) : null;
+      const left = r.n.deadline ? daysLeft(r.n.deadline) : null;
       return `<button type="button" class="jn-hrow" data-jnres="${r.i}"><span><b>${escapeText(r.n.title)}</b><small>${escapeText(r.n.org)}</small></span><i class="jn-due ${dueClass(left)}">${dueText(left)}</i></button>`;
     }).join("")}${found.length > 4 ? `<button type="button" class="jn-hmore" data-jnall="${escapeText(q)}">See all ${found.length}</button>` : ""}`;
     hres.hidden = false;
@@ -478,7 +531,7 @@ const jobDash = (() => {
   window.jobNotifications = () => {
     const t = target();
     const list = allNotices();
-    const closing = list.filter(n => n.deadline && daysUntil(n.deadline) >= 0 && daysUntil(n.deadline) <= 3).length;
+    const closing = list.filter(n => n.deadline && daysLeft(n.deadline) >= 0 && daysLeft(n.deadline) <= 3).length;
     const items = [];
     items.push({
       id: `jn-${closing}-${list.length}-${dayKey()}`, icon: "briefcase",

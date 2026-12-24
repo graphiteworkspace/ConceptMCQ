@@ -292,3 +292,22 @@ body.track-job .feature-category-group.job-hide { display: none !important; }
 .jn-mono { width: 36px; height: 36px; border-radius: 11px; }
 .jn-pill { flex: none; font: 700 11px var(--jn-font); white-space: nowrap; padding: 4px 9px; border-radius: 10px; background: #f0efff; color: #4a46b8; }
 .jn-pill.hot { background: #fff0ea; color: #c2441c; }
+
+/* Deadline board and organisation cards */
+.jn-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+.jn-stat, .jn-day { border: 0; background: #fff; color: #6b7187; cursor: pointer; font: 600 10.5px var(--jn-font); box-shadow: 0 3px 10px rgba(42, 47, 85, .06); }
+.jn-stat { border-radius: 13px; padding: 8px 2px; }
+.jn-stat b { display: block; font-size: 19px; color: #4a46b8; }
+.jn-stat.red b { color: #c2441c; }
+.jn-stat.on, .jn-day.on { background: #141824; color: #c3c6dd; }
+.jn-stat.on b { color: #fff; }
+.jn-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 10px; }
+.jn-day { border-radius: 11px; padding: 5px 0; }
+.jn-day b { display: block; font-size: 14px; color: #141824; }
+.jn-day em { display: block; font-style: normal; font-size: 10px; color: #c2441c; }
+.jn-day.on b { color: #fff; } .jn-day.on em { color: #ffb59a; }
+.jn-org { background: #fff; border-radius: 14px; margin-bottom: 7px; box-shadow: 0 4px 12px rgba(42, 47, 85, .06); overflow: hidden; }
+.jn-orghead, .jn-post { display: flex; align-items: center; width: 100%; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.jn-orghead { gap: 10px; padding: 8px 10px; }
+.jn-post { justify-content: space-between; gap: 10px; padding: 9px 12px; border-top: 1px solid #eef0f5; font: 600 12.5px var(--jn-font); }
+.jn-post small { flex: none; font-size: 11px; color: #8a8fa3; }
